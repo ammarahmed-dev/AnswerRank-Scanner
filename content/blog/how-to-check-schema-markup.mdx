@@ -2,20 +2,25 @@
 title: "How to Check Schema Markup on Any Website (JSON-LD Guide)"
 description: "Learn how to check JSON-LD schema markup, identify missing fields, and distinguish a schema check from Google's rich-result eligibility test."
 date: "2026-11-16"
+updated: "2026-11-29"
 slug: "how-to-check-schema-markup"
-author: "Ammar Ahmed"
+author: "AEOCheck Team"
 tags: ["schema markup", "json-ld checker", "structured data", "technical seo"]
 coverImage: "/images/blog/how-to-check-schema-markup.svg"
 coverImageAlt: "Illustration of structured data nodes being checked against a JSON-LD document"
 faqs:
   - question: "How do I check schema markup on a website?"
-    answer: "Enter the public URL in a JSON-LD checker to extract structured data blocks and review types and properties. Then use Google's Rich Results Test if you need to check eligibility for a supported Google search enhancement."
-  - question: "Is valid JSON-LD enough for a Google rich result?"
-    answer: "No. Syntax, supported type-specific properties, visible content, Google guidelines and eligibility all matter. Google does not guarantee a rich result even for valid markup."
-  - question: "What if the checker reports no JSON-LD?"
-    answer: "Check the rendered HTML and look for microdata or RDFa. Some sites publish structured data in formats other than JSON-LD, which a JSON-LD-only checker will not detect."
-  - question: "Can schema markup guarantee AI citations?"
-    answer: "No. Structured data supplies explicit machine-readable context but does not guarantee an AI assistant will mention or cite a page."
+    answer: "Paste a public URL into a checker to see its JSON-LD blocks and types, then use Schema Markup Validator or Google's Rich Results Test for the kind of validation you need."
+  - question: "Does valid JSON-LD guarantee Google rich results?"
+    answer: "No. Google can decline to show a rich result even when technical validation succeeds."
+  - question: "Why does a JSON-LD checker find nothing?"
+    answer: "The page may use Microdata or RDFa, or the structured data might not be present in the HTML that was fetched. Inspect the rendered HTML and use a validator that supports those formats."
+  - question: "Does adding FAQ schema make ChatGPT cite me?"
+    answer: "No. There is no guaranteed connection between adding one schema type and receiving an AI citation."
+  - question: "What does an unassessed schema type mean?"
+    answer: "It was found in the fetched JSON-LD, but this checker has no field checklist for that type. It is neither a pass nor proof of invalid markup; inspect it with Schema Markup Validator and the relevant vocabulary."
+  - question: "Can FAQPage markup still produce a Google FAQ rich result?"
+    answer: "No. Google's changelog says FAQ rich results stopped appearing on May 7, 2026. FAQPage remains a Schema.org type, but its presence does not restore that retired Google feature or guarantee AI citations."
 ---
 
 A **schema markup checker** helps answer a practical question: what structured data does a public webpage actually declare? You can check the JSON-LD on a page in seconds with the [free Schema Markup Checker](/tools/schema-checker), then use the results to find omissions or mismatches.
@@ -39,7 +44,51 @@ JSON-LD is structured data expressed in JSON, often inside an HTML script elemen
 
 A useful checker identifies each JSON-LD block, whether it parses, its declared types and important properties. It can reveal issues such as a missing Article author, an Organization object with no identifying URL, or a FAQPage object lacking readable question-answer pairs. The severity of those findings depends on the schema type and the specific search feature you want to support.
 
-The AEOCheck checker focuses on JSON-LD and common field checks; it is **not** a complete schema.org vocabulary validator or a Google rich-result eligibility test.
+The AEOCheck checker focuses on JSON-LD and selected field-presence checks; it is **not** a complete schema.org vocabulary validator or a Google rich-result eligibility test. Its coverage counts extracted top-level, array and @graph type declarations, not every nested entity. FAQ question/answer checks are a specific exception. It does not expand JSON-LD contexts or resolve an @id graph into one complete entity.
+
+## How do you turn a schema finding into a fix?
+
+Read coverage before interpreting a green result. The [schema checker](/tools/schema-checker) reports which declarations received a checklist and which remain unassessed. Use the reported JSON-LD block and JSON Pointer to find the declaration in the fetched source, then inspect the template or plugin that produced it.
+
+| Finding | What to verify | Next action |
+| --- | --- | --- |
+| No JSON-LD found | Is the exact deployed page using another format or adding markup through JavaScript? | Inspect source and rendered HTML; use a validator that supports the relevant format. |
+| Syntax error | Which script block cannot be parsed? | Fix the JSON syntax in its source template and retest the public URL. |
+| Missing checklist field | Is the value genuinely absent from that declaration, or linked elsewhere by @id? | Check the actual graph and visible page before adding a truthful value. The tool does not resolve linked definitions. |
+| Unassessed type | The declaration was extracted, but no field checklist ran for it. | Check the type in [Schema Markup Validator](https://validator.schema.org/) and its vocabulary. Do not treat it as passed or failed. |
+| Selected checks pass | Only the listed fields were checked. | Review nested values and visible-content agreement manually, then test any currently supported Google feature separately. |
+
+A mixed result can contain both checked and unassessed declarations. A passing Organization does not validate a Recipe elsewhere in the same page. A field marked missing by this tool is a checklist finding, not a universal Schema.org requirement.
+
+### Worked example: locate the organization that needs review
+
+This fictional page is for **Harbor Workshop**, whose visible contact section links to **https://example.com/**. It also has a page named **Workshop contact**. The example deliberately leaves the organization's url out of the JSON-LD so you can follow a finding to a precise declaration. It is illustrative code, not this article's structured data or evidence from a customer scan.
+
+```html
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://example.com/#organization",
+      "name": "Harbor Workshop"
+    },
+    {
+      "@type": "WebPage",
+      "name": "Workshop contact",
+      "publisher": { "@id": "https://example.com/#organization" }
+    }
+  ]
+}
+</script>
+```
+
+With this as the only JSON-LD script, the checker locates Organization at **block 1, /@graph/0** and reports url missing from its selected checklist. The zero is the first array entry, not a source-code line number. The WebPage declaration is at **/@graph/1**; its publisher reference does not add url to the Organization object. If other scripts precede this one, the block number changes. Older saved responses may lack source locations, so do not guess a block from their type name alone.
+
+Before editing, verify the real organization identity and destination against the visible page. In this fictional scenario, add **url: https://example.com/** to the Organization object, keeping its stable @id. Do not copy the placeholder business or invent logos, reviews or profile links to remove warnings. If a plugin already publishes a second definition of the same entity, inspect both before changing either.
+
+Retest the deployed page with the [page JSON-LD checker](/tools/schema-checker), then use [Schema Markup Validator](https://validator.schema.org/) for the broader graph. Its [official documentation](https://schema.org/docs/validator.html) explains its supported formats and graph extraction. A local field checklist clearing does not prove the graph is accurate, that Google has recrawled it, or that an AI assistant cited it.
 
 ## Common schema markup errors and how to fix them
 
@@ -80,7 +129,7 @@ Google's [structured data policies](https://developers.google.com/search/docs/ap
 
 ## Should you add FAQ schema to every article?
 
-No. Add it only when the page actually contains a relevant question-and-answer section and the markup accurately represents the content. Google substantially restricted FAQ rich results to authoritative government and health sites, so a FAQPage block is **not** a shortcut to a visible FAQ result for ordinary websites.
+No. Add it only when the page actually contains a relevant question-and-answer section and the markup accurately represents the content. Google's [May 2026 changelog](https://developers.google.com/search/updates#may-2026) records that FAQ rich results stopped appearing on **May 7, 2026**. The earlier government-and-health restriction is historical guidance, not the current eligibility rule. [FAQPage](https://schema.org/FAQPage) remains a Schema.org type; validating it does not restore Google's retired feature or prove an AI citation.
 
 If you need help formatting it, create the data with the [FAQ schema generator](/tools/faq-schema-generator) and then run the [FAQ schema validator](/tools/faq-schema-validator). The generator and validator solve different problems.
 
@@ -88,11 +137,13 @@ If you need help formatting it, create the data with the [FAQ schema generator](
 
 Structured data gives machines an explicit description of entities and relationships, but no search platform guarantees AI citations because JSON-LD is present. A useful strategy starts with crawlable, clear, original content; schema is an additional clarification layer. The [technical AEO guide](/blog/technical-aeo-guide) covers the other checks to consider.
 
-For a wider diagnosis, [run a free AEO readiness scan](/) on the page after fixing your markup. Treat the readiness score as a technical assessment rather than proof that ChatGPT or Perplexity has actually cited your URL.
+For a wider diagnosis, [run a free AEO readiness scan](/#scanner) on the page after fixing your markup. Treat the readiness score as a technical assessment rather than proof that ChatGPT or Perplexity has actually cited your URL.
 
 ## A sensible verification workflow
 
 Before publishing: test JSON syntax, match each schema claim to visible copy, inspect the page's canonical URL and robots rules, and run the relevant official Google test. After publishing: retest the deployed URL, check for regressions, and use Search Console to monitor indexing and results over time. Avoid attributing traffic changes to one edit without comparison data.
+
+You can [inspect a sample report](/sample-report) before running the scanner. Readiness findings and observed citations are separate evidence; compare [AEOCheck plans](/pricing) only if you need the wider workflow.
 
 **Start with the [free schema markup checker](/tools/schema-checker)**, and address errors that affect real user-facing information before adding more markup.
 
@@ -113,3 +164,12 @@ The page may use Microdata or RDFa, or the structured data might not be present 
 ### Does adding FAQ schema make ChatGPT cite me?
 
 No. There is no guaranteed connection between adding one schema type and receiving an AI citation.
+
+
+### What does an unassessed schema type mean?
+
+It was found in the fetched JSON-LD, but this checker has no field checklist for that type. It is neither a pass nor proof of invalid markup; inspect it with Schema Markup Validator and the relevant vocabulary.
+
+### Can FAQPage markup still produce a Google FAQ rich result?
+
+No. Google's changelog says FAQ rich results stopped appearing on May 7, 2026. FAQPage remains a Schema.org type, but its presence does not restore that retired Google feature or guarantee AI citations.
