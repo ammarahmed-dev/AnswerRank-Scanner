@@ -279,6 +279,34 @@ try {
   await page.waitForURL(origin + '/#scanner');
   await page.getByRole('form', { name: 'Scan a website', exact: true }).waitFor();
   checks.push('Product recommendation guide: inert Product/Organization example, visible/structured FAQ agreement, original publication/updated date/canonical, source and schema/scanner/sample paths at desktop/mobile/320px; no inclusion promise');
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await goto('/blog/how-to-check-schema-markup');
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://www.aeocheck.co/blog/how-to-check-schema-markup');
+    const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent())['@graph'];
+    const post = graph.find(node => node['@type'] === 'BlogPosting');
+    assert.match(post.datePublished, /^2026-11-16/); assert.match(post.dateModified, /^2026-11-29/);
+    assert.equal(post.author['@type'], 'Organization');
+    const articleText = await page.locator('article').textContent();
+    for (const q of graph.find(node => node['@type'] === 'FAQPage').mainEntity) { assert(articleText.includes(q.name)); assert(articleText.includes(q.acceptedAnswer.text)); }
+    assert.equal(await page.locator('script[type="application/ld+json"]').count(), 1, 'Schema example stays inert');
+    assert((await page.locator('pre code').textContent()).includes('Harbor Workshop'));
+    assert(articleText.includes('block 1, /@graph/0')); assert(articleText.includes('May 7, 2026'));
+    await page.getByRole('heading', { name: 'How do you turn a schema finding into a fix?', exact: true }).waitFor();
+    assert.equal(await page.getByRole('link', { name: 'page JSON-LD checker', exact: true }).getAttribute('href'), '/tools/schema-checker');
+    assert.equal(await page.getByRole('link', { name: 'run a free AEO readiness scan', exact: true }).getAttribute('href'), '/#scanner');
+    assert.equal(await page.getByRole('link', { name: 'inspect a sample report', exact: true }).getAttribute('href'), '/sample-report');
+    await noOverflow();
+    if (width !== 320) await screenshot(`schema-repair-guide-${width}`, true);
+  }
+  await page.getByRole('link', { name: 'page JSON-LD checker', exact: true }).click();
+  await page.waitForURL(origin + '/tools/schema-checker');
+  await page.getByRole('button', { name: 'Check schema', exact: true }).waitFor();
+  await goto('/blog/how-to-check-schema-markup');
+  await page.getByRole('link', { name: 'run a free AEO readiness scan', exact: true }).click();
+  await page.waitForURL(origin + '/#scanner');
+  await page.getByRole('form', { name: 'Scan a website', exact: true }).waitFor();
+  checks.push('Schema guide repair workflow: inert graph, coverage/source/FAQ deprecation guidance, original/revised dates and organization author, FAQ parity and checker/scanner paths at 1280/390/320');
   let scanSucceeds = false;
   await page.route('**/api/scan', async route => {
     const result = { ...sample, reportId: 'funnel-synthetic', url: 'https://example.invalid/private?token=secret', isFullReport: false, unlocked: false };
