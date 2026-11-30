@@ -11,4 +11,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Use the read-only diagnostic
-        run: echo "Public GSC feedback publication is retired. Use GSC Overview for authorized read-only retrieval; keep its metrics private."
+        run: echo "Public GSC feedback publication is retired. Use GSC Connectivity only to verify read access. Retrieve analytics through an authorized private channel."

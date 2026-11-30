@@ -87,8 +87,9 @@ continuously; if a session runs out of budget, the next scheduled session picks 
    (`git merge-base --is-ancestor`) is released/done. When finished, release your claim by pushing
    the shipped `main` commit to it (branch deletion may be refused by the git proxy).
    Search Console is wired (secrets `GSC_CLIENT_EMAIL`, `GSC_PRIVATE_KEY`, variable `GSC_SITE_URL`):
-   read the newest `reports/gsc-feedback-*.md` and, when planning, run the `GSC Overview` workflow
-   (`workflow_dispatch`, read its job log) to see real queries, pages and /tools impressions.
+   use an authorized private Search Console connector for real analytics. The legacy
+   `gsc-overview.yml` workflow now verifies read-only connectivity only; public Actions logs
+   must not carry query/page rows or metrics. Never restore retired public feedback publication.
 3. Choose work in this order:
    a. Production broken or CI red on `main` -> fix or revert first.
    b. First unchecked item in the lowest-numbered phase of `docs/ROADMAP.md`.
