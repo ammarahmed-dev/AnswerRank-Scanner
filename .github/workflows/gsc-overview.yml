@@ -1,6 +1,6 @@
-name: GSC Overview
+name: GSC Connectivity (private analytics omitted)
 
-# Read-only: manual or after changes to this diagnostic, prints a Search Console snapshot to the job log.
+# Read-only connectivity only. Public logs must never contain private Search Console analytics.
 on:
   push:
     branches: [main]
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       days:
-        description: "Days of data (GSC lags ~2 days)"
+        description: "Finalized window for read-access check; no metrics are printed"
         default: "28"
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Print Search Console overview
+      - name: Verify read-only Search Console connectivity
         env:
           GSC_CLIENT_EMAIL: ${{ secrets.GSC_CLIENT_EMAIL }}
           GSC_PRIVATE_KEY: ${{ secrets.GSC_PRIVATE_KEY }}

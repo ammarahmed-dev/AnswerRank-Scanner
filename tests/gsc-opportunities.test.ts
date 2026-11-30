@@ -102,33 +102,62 @@ describe("GSC overview integration", () => {
     expect(scopes).toEqual(["https://www.googleapis.com/auth/webmasters.readonly",
       "https://www.googleapis.com/auth/webmasters"]);
   });
-  const harness = (fail: boolean) => `
+  const canary = 'PRIVATE-GSC-CANARY';
+  const harness = (mode: string, strict = false) => `
+    import assert from 'node:assert/strict';
+    let reads = 0;
     globalThis.fetch = async (url, init) => {
-      if (String(url).includes('oauth2.googleapis.com')) return Response.json({ access_token: 'fixture' });
-      if (String(url).endsWith('/sitemaps')) return Response.json({ sitemap: [] });
-      const body = JSON.parse(init.body);
-      if (body.dimensions?.join(',') === 'query,page' && body.dataState === 'final') {
-        if (${fail} && body.dimensionFilterGroups?.[0]?.filters?.[0]?.dimension === 'page')
-          return new Response('do not echo response text', { status: 403 });
-        return Response.json({ rows: [${JSON.stringify(row("a very long test query"))}] });
+      if (String(url).includes('oauth2.googleapis.com')) {
+        const jwt = new URLSearchParams(init.body).get('assertion');
+        assert.equal(JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url')).scope, 'https://www.googleapis.com/auth/webmasters.readonly');
+        if (${JSON.stringify(mode)} === 'auth') return new Response('${canary} token error fixture@example.invalid', { status: 401 });
+        return Response.json({ access_token: '${canary}-token' });
       }
-      return Response.json({ rows: [] });
+      reads++;
+      if (${strict}) {
+        assert(String(url).endsWith('/searchAnalytics/query'));
+        const body = JSON.parse(init.body);
+        assert.equal(body.type, 'web'); assert.equal(body.dataState, 'final');
+        assert.equal(body.rowLimit, 1); assert.equal(body.dimensions, undefined);
+        assert.equal(init.headers.Authorization, 'Bearer ${canary}-token');
+        assert(init.signal instanceof AbortSignal);
+      }
+      if (${JSON.stringify(mode)} === 'error') return new Response('${canary} private response', { status: 403 });
+      if (${JSON.stringify(mode)} === 'network') throw new Error('${canary} private network details');
+      if (${JSON.stringify(mode)} === 'parse') return new Response('${canary} invalid JSON');
+      if (${JSON.stringify(mode)} === 'shape') return Response.json({ error: '${canary}' });
+      if (${JSON.stringify(mode)} === 'empty') return Response.json({});
+      return Response.json({ rows: [${JSON.stringify(row(canary, 938475))}] });
     };
-    await import('./scripts/gsc-overview.mjs');`;
+    await import('./scripts/gsc-overview.mjs');
+    if (${strict}) assert.equal(reads, 1);`;
   const env = () => ({ ...process.env, GSC_CLIENT_EMAIL: "fixture@example.invalid",
     GSC_PRIVATE_KEY: privateKey, GSC_SITE_URL: "sc-domain:example.invalid", DAYS: "28" });
-  it("runs all targeted sections without real credentials or external requests", () => {
-    const output = execFileSync(process.execPath, ["--input-type=module", "-e", harness(false)], { env: env() }).toString();
-    expect(output).toContain('"query":"a very long test query"');
-    expect(output).toContain('"rowCapReached":false');
-    expect(output).toContain("Best-checker query/page evidence");
-    expect(output).toContain("Nonbrand long-query/page evidence");
+  it("never publishes returned private rows or metrics through the real entrypoint", () => {
+    const output = execFileSync(process.execPath, ["--input-type=module", "-e", harness('success')], { env: env() }).toString();
+    expect(output).toBe('GSC read-only connectivity verified. Analytics are intentionally omitted from public logs.\n');
+    for (const privateValue of [canary, '938475', 'example.invalid', privateKey]) expect(output).not.toContain(privateValue);
   });
-  it("fails the process on a section error while continuing independent sections", () => {
-    const result = spawnSync(process.execPath, ["--input-type=module", "-e", harness(true)], { env: env(), encoding: "utf8" });
-    expect(result.status).toBe(1);
-    expect(result.stdout).toContain("failed: GSC /searchAnalytics/query failed (403)");
-    expect(result.stdout).not.toContain("do not echo response text");
-    expect(result.stdout).toContain("Nonbrand long-query/page evidence");
+  it("makes one bounded ungrouped finalized-Web read with the existing readonly scope", () => {
+    const result = spawnSync(process.execPath, ["--input-type=module", "-e", harness('success', true)], { env: env(), encoding: "utf8" });
+    expect(result.status).toBe(0); expect(result.stderr).toBe('');
+  });
+  it("accepts an authorized empty response without inventing metrics", () => {
+    const result = spawnSync(process.execPath, ["--input-type=module", "-e", harness('empty')], { env: env(), encoding: "utf8" });
+    expect(result.status).toBe(0); expect(result.stdout).toContain('connectivity verified');
+    expect(result.stdout).not.toMatch(/zero|0 clicks|no traffic/);
+  });
+  it.each(['auth', 'error', 'network', 'parse', 'shape'])("fails closed and redacts %s error details from both output streams", (mode) => {
+    const result = spawnSync(process.execPath, ["--input-type=module", "-e", harness(mode)], { env: env(), encoding: "utf8" });
+    expect(result.status).toBe(1); expect(result.stdout).toBe('');
+    expect(result.stderr).toBe('GSC read-only connectivity check failed. Private error details are omitted.\n');
+    for (const privateValue of [canary, 'fixture@example.invalid', privateKey]) expect(result.stdout + result.stderr).not.toContain(privateValue);
+  });
+  it("rejects missing configuration and invalid windows before any external request", () => {
+    for (const overrides of [{ GSC_SITE_URL: '' }, { DAYS: 'private-invalid-window' }]) {
+      const result = spawnSync(process.execPath, ["--input-type=module", "-e", "globalThis.fetch = () => { throw new Error('FETCH_MUST_NOT_RUN'); }; await import('./scripts/gsc-overview.mjs');"], { env: { ...env(), ...overrides }, encoding: 'utf8' });
+      expect(result.status).toBe(1); expect(result.stdout).toBe('');
+      expect(result.stderr).toBe('GSC read-only connectivity check failed. Private error details are omitted.\n');
+    }
   });
 });
