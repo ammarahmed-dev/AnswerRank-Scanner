@@ -37,6 +37,7 @@ export default function SchemaChecker({ focus = "all" }: { focus?: "all" | "faq"
   }
 
   function switchMode(next: "url" | "paste") {
+    if (next === mode) return;
     setMode(next);
     setCode("");
     resetResult();

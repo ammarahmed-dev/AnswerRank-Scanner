@@ -542,6 +542,9 @@ try {
     assert.equal(await page.locator('.llms-tool-result').count(), 0, 'edits clear stale findings');
     await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
     assert.equal(await page.getByText('Missing checked fields: url', { exact: true }).count(), 0);
+    await page.getByRole('button', { name: 'Paste JSON-LD', exact: true }).click();
+    assert.equal(await code.inputValue(), repaired, 'active mode click preserves unpublished work');
+    assert.equal(await page.locator('.llms-tool-result').count(), 1, 'active mode click preserves findings');
     const downloadReady = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
     const download = await downloadReady;
