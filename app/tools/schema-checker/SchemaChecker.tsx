@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, CircleHelp, Code2, Loader2, XCircle } from "lucide-react";
-import type { SchemaCheckResult } from "@/lib/schema-check";
+import type { SchemaCheckResult } from "@/lib/schema-check-core";
+import { checkPastedSchema, SCHEMA_PASTE_MAX_LENGTH } from "@/lib/schema-paste";
 import { schemaCheckSummary } from "@/lib/schema-check-summary";
 
 const CLIENT_STORAGE_KEY = "aeocheck_client_id_v1";
@@ -22,10 +23,59 @@ function getClientId(): string | undefined {
 }
 
 export default function SchemaChecker({ focus = "all" }: { focus?: "all" | "faq" }) {
+  const [mode, setMode] = useState<"url" | "paste">("url");
+  const [code, setCode] = useState("");
   const [url, setUrl] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
+
+  function resetResult() {
+    setResult(null);
+    setError("");
+    setState("idle");
+  }
+
+  function switchMode(next: "url" | "paste") {
+    if (next === mode) return;
+    setMode(next);
+    setCode("");
+    resetResult();
+  }
+
+  function checkCode(e: React.FormEvent) {
+    e.preventDefault();
+    resetResult();
+    try {
+      setResult({ ...checkPastedSchema(code), url: "" });
+      setState("done");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not inspect this input.");
+      setState("error");
+    }
+  }
+
+  function loadExample() {
+    setCode(JSON.stringify(focus === "faq" ? {
+      "@context": "https://schema.org", "@type": "FAQPage",
+      mainEntity: [{ "@type": "Question", name: "How do I retest a change?", acceptedAnswer: { "@type": "Answer", text: "Publish the page and check its URL again." } }],
+    } : {
+      "@context": "https://schema.org", "@graph": [
+        { "@type": "Organization", "@id": "https://example.com/#organization", name: "Example organization" },
+        { "@type": "Recipe", name: "Example of an unassessed type" },
+      ],
+    }, null, 2));
+    resetResult();
+  }
+
+  function downloadCode() {
+    const href = URL.createObjectURL(new Blob([code], { type: "application/ld+json" }));
+    const link = document.createElement("a");
+    link.href = href;
+    link.download = "schema.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+  }
 
   async function check(e: React.FormEvent) {
     e.preventDefault();
@@ -64,7 +114,25 @@ export default function SchemaChecker({ focus = "all" }: { focus?: "all" | "faq"
 
   return (
     <div className="surface llms-tool">
-      <form className="llms-tool-form" onSubmit={check}>
+      <div className="flex flex-wrap gap-2 mb-4" aria-label="Schema input method">
+        <button type="button" className="btn btn-secondary" aria-pressed={mode === "url"} disabled={state === "loading"} onClick={() => switchMode("url")}>Page URL</button>
+        <button type="button" className="btn btn-secondary" aria-pressed={mode === "paste"} disabled={state === "loading"} onClick={() => switchMode("paste")}>Paste JSON-LD</button>
+      </div>
+      {mode === "paste" ? (
+        <form onSubmit={checkCode} className="schema-paste-form">
+          <label htmlFor={`schema-code-${focus}`}>JSON-LD code</label>
+          <p id={`schema-code-help-${focus}`}>Copy the JSON inside your application/ld+json script, without HTML or script tags. This input is checked in your browser: no upload, storage, context fetching or code execution. Limits: 100,000 characters, 64 nesting levels and 2,000 JSON values.</p>
+          <textarea id={`schema-code-${focus}`} aria-describedby={`schema-code-help-${focus}`} value={code} maxLength={SCHEMA_PASTE_MAX_LENGTH} spellCheck={false} autoComplete="off" rows={12} onChange={(e) => { setCode(e.target.value); resetResult(); }} />
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" className="btn btn-primary" disabled={!code.trim()}>Check pasted JSON-LD</button>
+            <button type="button" className="btn btn-secondary" onClick={loadExample}>Load example</button>
+            <button type="button" className="btn btn-secondary" disabled={!code} onClick={() => { setCode(""); resetResult(); }}>Clear code</button>
+            <button type="button" className="btn btn-secondary" disabled={!code || state !== "done" || !!invalid.length} onClick={downloadCode}>Download JSON</button>
+          </div>
+          <p>Edit the code and check again to retest. Download preserves your input, including any remaining field issues; it does not certify validity. After publishing, check the page URL and compare with visible content.</p>
+          {focus === "all" && <p>The example intentionally omits Organization.url and includes an unassessed Recipe. Add the organization’s real URL and retest; use a broader validator for Recipe.</p>}
+        </form>
+      ) : <form className="llms-tool-form" onSubmit={check}>
         <label className="hero-input-wrap">
           <Code2 className="h-5 w-5" aria-hidden="true" />
           <input
@@ -79,12 +147,13 @@ export default function SchemaChecker({ focus = "all" }: { focus?: "all" | "faq"
         <button type="submit" className="btn btn-primary" disabled={state === "loading" || !url.trim()}>
           {state === "loading" ? <><Loader2 className="h-4 w-4 animate-spin" /> Checking...</> : focus === "faq" ? "Check FAQ schema" : "Check schema"}
         </button>
-      </form>
+      </form>}
 
       {state === "error" && <p role="alert" className="llms-tool-error">{error}</p>}
 
       {state === "done" && result && (
         <div className="llms-tool-result">
+          {mode === "paste" && <p className="schema-paste-source">Source: pasted JSON-LD (one input block), not a fetched page. Pointers refer to this input. Page content and deployed markup are unverified.</p>}
           <div className={`crawler-verdict crawler-verdict-${tone}`}>
             <strong>
               {focus === "faq"
@@ -103,7 +172,7 @@ export default function SchemaChecker({ focus = "all" }: { focus?: "all" | "faq"
               <>
                 <p>{faqEntities.length
                   ? "Checks FAQPage declarations and their required question/answer fields. Compare the markup with the questions visible on your page."
-                  : "The page may contain other JSON-LD types, but no FAQPage declaration was detected."}</p>
+                  : `${mode === "paste" ? "The pasted input" : "The page"} may contain other JSON-LD types, but no FAQPage declaration was detected.`}</p>
                 <p className="crawler-verdict-meta">This is a JSON-LD field check, not a full schema.org validation or a Google rich-result eligibility test.</p>
               </>
             ) : (

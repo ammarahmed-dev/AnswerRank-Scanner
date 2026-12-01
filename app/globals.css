@@ -10687,3 +10687,7 @@ textarea.contact-control {
 .recommendation-source { margin: 12px 0 16px; padding: 12px 14px; border: 1px solid currentColor; border-radius: 8px; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .recommendation-source p { margin: 0; }
 .recommendation-source p + p { margin-top: 6px; }
+
+.schema-paste-form { display: grid; gap: 1rem; min-width: 0; }
+.schema-paste-form textarea { width: 100%; min-width: 0; max-width: 100%; resize: vertical; padding: .85rem; border: 1px solid rgba(128,128,128,.5); border-radius: .75rem; font: .875rem/1.5 monospace; background: transparent; color: inherit; }
+.schema-paste-form p, .schema-paste-source { overflow-wrap: anywhere; font-size: .9rem; line-height: 1.6; }
