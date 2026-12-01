@@ -562,7 +562,8 @@ try {
     assert.equal(await page.locator('.schema-paste-form img').count(), 0);
     await page.getByRole('button', { name: 'Clear code', exact: true }).click();
     assert.equal(await code.inputValue(), '');
-    assert.equal(await page.getByRole('alert').count(), 0);
+    // Next's route announcer is also an alert; assert this tool's error clears.
+    await until(async () => await page.locator('.llms-tool-error').count() === 0, 'clear pasted-code error');
     assert.equal(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })).then(x => x.includes('local-private-marker')), false);
     page.off('request', record);
     assert.deepEqual(requests, [], 'editing, checking, exporting and clearing pasted code make no requests');
