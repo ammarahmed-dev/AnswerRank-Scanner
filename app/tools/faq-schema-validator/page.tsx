@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     q: "Can I paste FAQ schema code into this checker?",
-    a: "This checker accepts a public page URL, not pasted code. For unpublished JSON-LD, use Schema Markup Validator to test the markup directly. After publishing, check the deployed URL and compare its questions and answers with the visible page.",
+    a: "Yes. Choose Paste JSON-LD and copy the JSON inside the script, without HTML tags. Checks run in your browser without uploading or storing your code. Limits are 100,000 characters, 64 nesting levels and 2,000 JSON values. Edit, retest and download your JSON; use Schema Markup Validator for broader vocabulary checks. After publishing, check the deployed URL and compare its questions and answers with the visible page.",
   },
   {
     q: "Why is FAQ schema missing when I can see an FAQ on the page?",
@@ -40,7 +40,7 @@ const faqs = [
   },
   {
     q: "Is the validator free?",
-    a: "Yes. You can check up to 30 pages per month without an account.",
+    a: "Yes. URL checks allow up to 30 pages per month without an account. Pasted-code checks run locally and do not consume a URL check.",
   },
 ];
 
@@ -87,7 +87,7 @@ export default function FaqSchemaValidatorPage() {
             <p className="launch-eyebrow">Free tool</p>
             <h1>Free FAQ Schema Checker & Validator</h1>
             <p>
-              Paste a page URL to detect FAQPage JSON-LD and check for missing questions, answers or invalid code. Get a focused FAQ result instead of a generic schema report.
+              Check a page URL or paste unpublished JSON code to detect FAQPage JSON-LD and check for missing questions, answers or invalid code. Get a focused FAQ result instead of a generic schema report.
             </p>
           </div>
           <SchemaChecker focus="faq" />

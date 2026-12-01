@@ -15,8 +15,12 @@ export const metadata: Metadata = buildPageMetadata({
 
 const faqs = [
   {
+    q: "Can I check JSON-LD before publishing?",
+    a: "Yes. Choose Paste JSON-LD and copy only the JSON inside the script, without HTML tags. The check runs in your browser without uploading or storing your code or fetching contexts. Load the example, edit a finding, check again and download your JSON. Each input is one block; pointers refer to that input. Limits are 100,000 characters, 64 nesting levels and 2,000 JSON values. This is a selected-field check, not full JSON-LD processing or a validity certificate. After publishing, check the URL and compare markup with visible content.",
+  },
+  {
     q: "How do I check the schema markup on my page?",
-    a: "Enter the page URL above. The checker fetches the page, parses each JSON-LD block and lists the schema.org types it found, with selected field-presence checks for common types. Types without a built-in checklist are labelled unassessed. For FAQ-specific question and answer checks, use the linked FAQ schema validator.",
+    a: "Enter a page URL, or choose Paste JSON-LD to inspect unpublished JSON code in your browser. The URL checker fetches the page, parses each JSON-LD block and lists the schema.org types it found, with selected field-presence checks for common types. Types without a built-in checklist are labelled unassessed. For FAQ-specific question and answer checks, use the linked FAQ schema validator.",
   },
   {
     q: "Is this a JSON-LD validator?",
@@ -44,7 +48,7 @@ const faqs = [
   },
   {
     q: "Is the checker free?",
-    a: "Yes. You can check up to 30 pages per month without an account.",
+    a: "Yes. URL checks allow up to 30 pages per month without an account. Pasted-code checks run locally and do not consume a URL check.",
   },
 ];
 
@@ -77,7 +81,7 @@ export default function SchemaCheckerPage() {
             <p className="launch-eyebrow">Free tool</p>
             <h1>Free Schema Markup Checker for JSON-LD</h1>
             <p>
-              Paste a page URL to inspect JSON-LD syntax, detected types and selected fields. See which declarations
+              Check a page URL or paste unpublished JSON-LD to inspect syntax, detected types and selected fields. See which declarations
               received field checks and which types still need a broader validator.
             </p>
           </div>

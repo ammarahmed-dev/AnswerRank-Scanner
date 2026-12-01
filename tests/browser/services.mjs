@@ -521,6 +521,61 @@ try {
   await page.unroute('**/api/tools/ai-crawler-check');
   checks.push('Crawler tool desktop/mobile: submitted page scope, search versus training/reuse rule labels, HTTP404 defaults and unavailable retry without stale verdict; FAQ/schema agree; no actual crawl or inclusion claim');
 
+  // Pasted code stays local; synthetic marker must never reach requests or storage.
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await goto('/tools/schema-checker');
+    await page.getByRole('button', { name: 'Paste JSON-LD', exact: true }).click();
+    const requests = [];
+    const record = request => requests.push(request.url());
+    page.on('request', record);
+    const code = page.getByRole('textbox', { name: 'JSON-LD code', exact: true });
+    await page.getByRole('button', { name: 'Load example', exact: true }).click();
+    await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
+    assert.match(await page.locator('.llms-tool-result').innerText(), /Missing checked fields: url/);
+    assert.match(await page.locator('.schema-paste-source').innerText(), /one input block/);
+    assert.match(await page.locator('.extract-list').innerText(), /properties were not assessed/);
+    const example = JSON.parse(await code.inputValue());
+    example['@graph'][0].url = 'https://example.com/local-private-marker';
+    const repaired = JSON.stringify(example, null, 2);
+    await code.fill(repaired);
+    assert.equal(await page.locator('.llms-tool-result').count(), 0, 'edits clear stale findings');
+    await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
+    assert.equal(await page.getByText('Missing checked fields: url', { exact: true }).count(), 0);
+    const downloadReady = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
+    const download = await downloadReady;
+    assert.equal(download.suggestedFilename(), 'schema.json');
+    assert.equal(await readFile(await download.path(), 'utf8'), repaired);
+    await noOverflow();
+    await screenshot(`schema-paste-repaired-${width}`, true);
+    await code.fill('{"@type":');
+    await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
+    assert.match(await page.locator('.crawler-verdict strong').innerText(), /syntax errors/);
+    await code.fill('<img src="https://example.invalid/local-private-marker">');
+    await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
+    await page.getByRole('alert').filter({ hasText: 'Paste JSON only' }).waitFor();
+    assert.equal(await page.locator('.llms-tool-result').count(), 0);
+    assert.equal(await page.locator('.schema-paste-form img').count(), 0);
+    await page.getByRole('button', { name: 'Clear code', exact: true }).click();
+    assert.equal(await code.inputValue(), '');
+    assert.equal(await page.getByRole('alert').count(), 0);
+    assert.equal(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })).then(x => x.includes('local-private-marker')), false);
+    page.off('request', record);
+    assert.deepEqual(requests, [], 'editing, checking, exporting and clearing pasted code make no requests');
+    await page.getByRole('button', { name: 'Page URL', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Page URL', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Paste JSON-LD', exact: true }).click();
+    assert.equal(await code.inputValue(), '');
+    await goto('/tools/faq-schema-validator');
+    await page.getByRole('button', { name: 'Paste JSON-LD', exact: true }).click();
+    await page.getByRole('button', { name: 'Load example', exact: true }).click();
+    await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
+    assert.match(await page.locator('.crawler-verdict strong').innerText(), /1 FAQPage declaration/);
+    await noOverflow();
+  }
+  checks.push('Pasted JSON-LD desktop/mobile/320: local repair/retest, syntax and HTML rejection, no requests or private storage, exact download, clear/mode reset and FAQ focus');
+
   // Schema coverage is different from JSON syntax. All responses are synthetic and local.
   let schemaOutcome = 'unsupported';
   const checkedEntity = { type: 'Organization', source: { block: 1, pointer: '' }, rulesChecked: true, missingRequired: [], missingRecommended: [] };
