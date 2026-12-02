@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import GeneratedSchemaReview from "@/app/components/GeneratedSchemaReview";
+import { jsonLdString } from "@/lib/jsonld";
 import { Check, Copy, Download, Plus, Trash2 } from "lucide-react";
-import { cleanFaqPairs, faqSchemaScriptTag, faqSchemaWarnings, type FaqPair } from "@/lib/faq-schema";
+import { buildFaqSchema, cleanFaqPairs, faqSchemaScriptTag, faqSchemaWarnings, type FaqPair } from "@/lib/faq-schema";
 
 type Row = FaqPair & { id: number };
 
@@ -104,6 +106,7 @@ export default function FaqSchemaGenerator() {
           </ul>
         )}
         <textarea className="llms-tool-output" value={output} readOnly spellCheck={false} aria-label="FAQPage JSON-LD" />
+        <GeneratedSchemaReview json={ready ? jsonLdString(buildFaqSchema(rows)) : ""} ready={ready} focus="faq" />
         <div className="llms-tool-cta">
           <p>FAQ markup must match visible page content. Check how the rest of your page scores.</p>
           <Link href="/#scanner" className="btn btn-primary">Run a free AEO scan</Link>

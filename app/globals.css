@@ -10691,3 +10691,10 @@ textarea.contact-control {
 .schema-paste-form { display: grid; gap: 1rem; min-width: 0; }
 .schema-paste-form textarea { width: 100%; min-width: 0; max-width: 100%; resize: vertical; padding: .85rem; border: 1px solid rgba(128,128,128,.5); border-radius: .75rem; font: .875rem/1.5 monospace; background: transparent; color: inherit; }
 .schema-paste-form p, .schema-paste-source { overflow-wrap: anywhere; font-size: .9rem; line-height: 1.6; }
+
+.schema-generator-review { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(128,128,128,.25); min-width: 0; }
+.schema-generator-review > h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: .75rem; }
+.schema-generator-review > p { margin: .85rem 0; font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere; }
+.schema-generator-review > .llms-tool { margin-top: 1rem; }
+.schema-generator-review > .llms-tool { padding: 0; border: 0; background: transparent; backdrop-filter: none; box-shadow: none; }
+.schema-generator-review .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }

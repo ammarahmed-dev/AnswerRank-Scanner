@@ -521,6 +521,86 @@ try {
   await page.unroute('**/api/tools/ai-crawler-check');
   checks.push('Crawler tool desktop/mobile: submitted page scope, search versus training/reuse rule labels, HTTP404 defaults and unavailable retry without stale verdict; FAQ/schema agree; no actual crawl or inclusion claim');
 
+  // Existing generators hand off a local snapshot; form changes cannot overwrite edits.
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const kind of ['organization', 'article', 'faq']) {
+      await goto(`/tools/${kind}-schema-generator`);
+      const review = page.locator('.schema-generator-review');
+      const open = review.getByRole('button', { name: 'Check and edit generated JSON-LD', exact: true });
+      assert(await open.isDisabled());
+      if (kind === 'organization') {
+        await page.getByRole('textbox', { name: 'Organization name', exact: true }).fill('Local review marker');
+        await page.getByRole('textbox', { name: 'Website URL', exact: true }).fill('https://example.com');
+      } else if (kind === 'article') {
+        await page.getByRole('textbox', { name: 'Headline', exact: true }).fill('Local review marker');
+        await page.getByRole('textbox', { name: 'Article URL', exact: true }).fill('https://example.com/article');
+        await page.getByRole('textbox', { name: 'Date published', exact: true }).fill('2026-12-02');
+        assert.equal(await page.getByRole('textbox', { name: 'Date published', exact: true }).inputValue(), '2026-12-02', 'focus must not insert a fabricated or duplicated publication date');
+        await page.getByRole('textbox', { name: 'Author name', exact: true }).fill('Example author');
+      } else {
+        await page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('How do I review a draft?');
+        await page.getByRole('textbox', { name: 'Answer 1', exact: true }).fill('Use this local review marker example, edit it, then test the published URL.');
+      }
+      const generatedOutput = page.getByRole('textbox', { name: kind === 'organization' ? 'Organization JSON-LD' : kind === 'article' ? 'Article JSON-LD' : 'FAQPage JSON-LD', exact: true });
+      await until(async () => await open.isEnabled() && Boolean(await generatedOutput.inputValue()), "generator output ready");
+      const original = await generatedOutput.inputValue();
+      const expected = JSON.parse(original.replace(/^<script[^>]*>\s*/, '').replace(/\s*<\/script>$/, ''));
+      const publicLinks = new Set(await page.locator('a[href^="/"]').evaluateAll(links => links.map(link => new URL(link.href).pathname)));
+      const requests = [];
+      const record = request => requests.push({ url: request.url(), method: request.method(), body: request.postData(), headers: request.headers() });
+      page.on('request', record);
+      await open.click();
+      const editor = review.getByRole('textbox', { name: 'JSON-LD code', exact: true });
+      await editor.waitFor();
+      assert.deepEqual(JSON.parse(await editor.inputValue()), expected);
+      assert.equal(await review.getByRole('textbox', { name: 'Page URL', exact: true }).count(), 0);
+      const check = review.getByRole('button', { name: 'Check pasted JSON-LD', exact: true });
+      await check.click();
+      await until(async () => await review.locator('.crawler-verdict strong').count() === 1, 'generated snapshot checked');
+      assert.equal(await generatedOutput.inputValue(), original);
+      assert.equal(await review.getByRole("link", { name: "Run a free AEO scan", exact: true }).count(), 0);
+      assert.equal(await page.locator(".faq-tool > .llms-tool-result > .llms-tool-cta").getByRole("link", { name: "Run a free AEO scan", exact: true }).count(), 1);
+      const edited = JSON.parse(await editor.inputValue());
+      if (kind === 'organization') delete edited['@graph'][0].name;
+      else if (kind === 'article') delete edited.headline;
+      else delete edited.mainEntity;
+      const editedText = JSON.stringify(edited, null, 2);
+      await editor.fill(editedText);
+      await check.click();
+      await until(async () => (await review.locator('.extract-list').innerText()).includes(kind === 'faq' ? 'Missing required' : 'Missing checked fields'), 'edited finding');
+      // Changing generator fields keeps the open snapshot and its user edits.
+      await page.getByRole('textbox', { name: kind === 'organization' ? 'Organization name' : kind === 'article' ? 'Headline' : 'Question 1', exact: true }).fill('Changed generator marker');
+      await review.getByRole('status').waitFor();
+      assert.equal(await editor.inputValue(), editedText);
+      assert.notEqual(await generatedOutput.inputValue(), original);
+      await noOverflow();
+      await screenshot(`generator-review-${kind}-${width}`, true);
+      await writeFile(`${output}/generator-review-${kind}-${width}-layout.json`, JSON.stringify({ review: await review.boundingBox(), editor: await editor.boundingBox(), verdict: await review.locator(".crawler-verdict").boundingBox() }));
+      assert.equal(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })).then(x => /Local review marker|Changed generator marker/.test(x)), false);
+      page.off('request', record);
+      const wire = decodeURIComponent(JSON.stringify(requests));
+      assert(!/Local review marker|Changed generator marker/.test(wire), 'no snippet data in URLs, headers or bodies');
+      for (const request of requests) {
+        const url = new URL(request.url);
+        assert.equal(request.method, 'GET');
+        assert.equal(request.body, null);
+        assert.equal(url.origin, origin);
+        assert(publicLinks.has(url.pathname) && !url.pathname.startsWith('/api/'), 'prefetch stays on an existing public navigation destination');
+        assert.equal(request.headers.rsc, '1');
+        assert([...url.searchParams.keys()].every(key => key === '_rsc'), 'only static Next navigation prefetch permitted');
+      }
+      await review.getByRole('button', { name: 'Close review and discard edits', exact: true }).click();
+      await editor.waitFor({ state: 'detached' });
+      await open.click();
+      await editor.waitFor();
+      const latest = JSON.parse((await generatedOutput.inputValue()).replace(/^<script[^>]*>\s*/, '').replace(/\s*<\/script>$/, ''));
+      assert.deepEqual(JSON.parse(await editor.inputValue()), latest);
+      assert.equal(await review.getByRole('status').count(), 0);
+    }
+  }
+  checks.push('FAQ/Article/Organization generator review at 1280/390/320: exact local JSON snapshot, manual check/edit, unchanged HTML export, changed-generator warning without lost edits, explicit close/reopen, no validation requests or snippet payloads/private storage');
+
   // Pasted code stays local; synthetic marker must never reach requests or storage.
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
