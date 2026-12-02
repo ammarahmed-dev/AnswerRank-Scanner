@@ -544,8 +544,9 @@ try {
       const generatedOutput = page.getByRole('textbox', { name: kind === 'organization' ? 'Organization JSON-LD' : kind === 'article' ? 'Article JSON-LD' : 'FAQPage JSON-LD', exact: true });
       const original = await generatedOutput.inputValue();
       const expected = JSON.parse(original.replace(/^<script[^>]*>\s*/, '').replace(/\s*<\/script>$/, ''));
+      const publicLinks = new Set(await page.locator('a[href^="/"]').evaluateAll(links => links.map(link => new URL(link.href).pathname)));
       const requests = [];
-      const record = request => requests.push(request.url());
+      const record = request => requests.push({ url: request.url(), method: request.method(), body: request.postData(), headers: request.headers() });
       page.on('request', record);
       await open.click();
       const editor = review.getByRole('textbox', { name: 'JSON-LD code', exact: true });
@@ -556,6 +557,8 @@ try {
       await check.click();
       await until(async () => await review.locator('.crawler-verdict strong').count() === 1, 'generated snapshot checked');
       assert.equal(await generatedOutput.inputValue(), original);
+      assert.equal(await review.getByRole("link", { name: "Run a free AEO scan", exact: true }).count(), 0);
+      assert.equal(await page.locator(".faq-tool > .llms-tool-result > .llms-tool-cta").getByRole("link", { name: "Run a free AEO scan", exact: true }).count(), 1);
       const edited = JSON.parse(await editor.inputValue());
       if (kind === 'organization') delete edited['@graph'][0].name;
       else if (kind === 'article') delete edited.headline;
@@ -574,7 +577,17 @@ try {
       await writeFile(`${output}/generator-review-${kind}-${width}-layout.json`, JSON.stringify({ review: await review.boundingBox(), editor: await editor.boundingBox(), verdict: await review.locator(".crawler-verdict").boundingBox() }));
       assert.equal(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })).then(x => /Local review marker|Changed generator marker/.test(x)), false);
       page.off('request', record);
-      assert.deepEqual(requests, [], 'local generator review makes no requests');
+      const wire = decodeURIComponent(JSON.stringify(requests));
+      assert(!/Local review marker|Changed generator marker/.test(wire), 'no snippet data in URLs, headers or bodies');
+      for (const request of requests) {
+        const url = new URL(request.url);
+        assert.equal(request.method, 'GET');
+        assert.equal(request.body, null);
+        assert.equal(url.origin, origin);
+        assert(publicLinks.has(url.pathname) && !url.pathname.startsWith('/api/'), 'prefetch stays on an existing public navigation destination');
+        assert.equal(request.headers.rsc, '1');
+        assert([...url.searchParams.keys()].every(key => key === '_rsc'), 'only static Next navigation prefetch permitted');
+      }
       await review.getByRole('button', { name: 'Close review and discard edits', exact: true }).click();
       await editor.waitFor({ state: 'detached' });
       await open.click();
@@ -584,7 +597,7 @@ try {
       assert.equal(await review.getByRole('status').count(), 0);
     }
   }
-  checks.push('FAQ/Article/Organization generator review at 1280/390/320: exact local JSON snapshot, manual check/edit, unchanged HTML export, changed-generator warning without lost edits, explicit close/reopen, no requests/private storage');
+  checks.push('FAQ/Article/Organization generator review at 1280/390/320: exact local JSON snapshot, manual check/edit, unchanged HTML export, changed-generator warning without lost edits, explicit close/reopen, no validation requests or snippet payloads/private storage');
 
   // Pasted code stays local; synthetic marker must never reach requests or storage.
   for (const width of [1280, 390, 320]) {

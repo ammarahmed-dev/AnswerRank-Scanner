@@ -227,11 +227,13 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
           )}
 
           <div className="llms-tool-cta">
-            <p>{focus === "faq"
+            <p>{localOnly
+              ? "For broader vocabulary checks use Schema Markup Validator, or Google’s Rich Results Test for supported search features. After publishing, compare the markup with visible page content."
+              : focus === "faq"
               ? "FAQPage markup does not create a Google FAQ rich result. For wider crawlability, metadata, and content checks, try the AEO readiness scan."
               : "For broader vocabulary checks use Schema Markup Validator, or Google’s Rich Results Test for supported search features. The AEO scan adds 25 readiness checks; a score does not prove AI citations."}</p>
-            {focus === "all" && <p><a href="https://validator.schema.org/">Schema Markup Validator</a>{" · "}<a href="https://search.google.com/test/rich-results">Google Rich Results Test</a></p>}
-            <Link href="/#scanner" className="btn btn-primary">Run a free AEO scan</Link>
+            {(focus === "all" || localOnly) && <p><a href="https://validator.schema.org/">Schema Markup Validator</a>{" · "}<a href="https://search.google.com/test/rich-results">Google Rich Results Test</a></p>}
+            {!localOnly && <Link href="/#scanner" className="btn btn-primary">Run a free AEO scan</Link>}
           </div>
         </div>
       )}
