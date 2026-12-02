@@ -541,8 +541,8 @@ try {
         await page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('How do I review a draft?');
         await page.getByRole('textbox', { name: 'Answer 1', exact: true }).fill('Use this local review marker example, edit it, then test the published URL.');
       }
-      const output = page.getByRole('textbox', { name: kind === 'organization' ? 'Organization JSON-LD' : kind === 'article' ? 'Article JSON-LD' : 'FAQPage JSON-LD', exact: true });
-      const original = await output.inputValue();
+      const generatedOutput = page.getByRole('textbox', { name: kind === 'organization' ? 'Organization JSON-LD' : kind === 'article' ? 'Article JSON-LD' : 'FAQPage JSON-LD', exact: true });
+      const original = await generatedOutput.inputValue();
       const expected = JSON.parse(original.replace(/^<script[^>]*>\s*/, '').replace(/\s*<\/script>$/, ''));
       const requests = [];
       const record = request => requests.push(request.url());
@@ -555,7 +555,7 @@ try {
       const check = review.getByRole('button', { name: 'Check pasted JSON-LD', exact: true });
       await check.click();
       await until(async () => await review.locator('.crawler-verdict strong').count() === 1, 'generated snapshot checked');
-      assert.equal(await output.inputValue(), original);
+      assert.equal(await generatedOutput.inputValue(), original);
       const edited = JSON.parse(await editor.inputValue());
       if (kind === 'organization') delete edited['@graph'][0].name;
       else if (kind === 'article') delete edited.headline;
@@ -568,7 +568,7 @@ try {
       await page.getByRole('textbox', { name: kind === 'organization' ? 'Organization name' : kind === 'article' ? 'Headline' : 'Question 1', exact: true }).fill('Changed generator marker');
       await review.getByRole('status').waitFor();
       assert.equal(await editor.inputValue(), editedText);
-      assert.notEqual(await output.inputValue(), original);
+      assert.notEqual(await generatedOutput.inputValue(), original);
       await noOverflow();
       await screenshot(`generator-review-${kind}-${width}`, true);
       await writeFile(`${output}/generator-review-${kind}-${width}-layout.json`, JSON.stringify({ review: await review.boundingBox(), editor: await editor.boundingBox(), verdict: await review.locator(".crawler-verdict").boundingBox() }));
@@ -579,7 +579,7 @@ try {
       await editor.waitFor({ state: 'detached' });
       await open.click();
       await editor.waitFor();
-      const latest = JSON.parse((await output.inputValue()).replace(/^<script[^>]*>\s*/, '').replace(/\s*<\/script>$/, ''));
+      const latest = JSON.parse((await generatedOutput.inputValue()).replace(/^<script[^>]*>\s*/, '').replace(/\s*<\/script>$/, ''));
       assert.deepEqual(JSON.parse(await editor.inputValue()), latest);
       assert.equal(await review.getByRole('status').count(), 0);
     }
