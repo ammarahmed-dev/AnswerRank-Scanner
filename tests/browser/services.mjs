@@ -521,6 +521,71 @@ try {
   await page.unroute('**/api/tools/ai-crawler-check');
   checks.push('Crawler tool desktop/mobile: submitted page scope, search versus training/reuse rule labels, HTTP404 defaults and unavailable retry without stale verdict; FAQ/schema agree; no actual crawl or inclusion claim');
 
+  // Existing generators hand off a local snapshot; form changes cannot overwrite edits.
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const kind of ['organization', 'article', 'faq']) {
+      await goto(`/tools/${kind}-schema-generator`);
+      const review = page.locator('.schema-generator-review');
+      const open = review.getByRole('button', { name: 'Check and edit generated JSON-LD', exact: true });
+      assert(await open.isDisabled());
+      if (kind === 'organization') {
+        await page.getByRole('textbox', { name: 'Organization name', exact: true }).fill('Local review marker');
+        await page.getByRole('textbox', { name: 'Website URL', exact: true }).fill('https://example.com');
+      } else if (kind === 'article') {
+        await page.getByRole('textbox', { name: 'Headline', exact: true }).fill('Local review marker');
+        await page.getByRole('textbox', { name: 'Article URL', exact: true }).fill('https://example.com/article');
+        await page.getByRole('textbox', { name: 'Date published', exact: true }).fill('2026-12-02');
+        await page.getByRole('textbox', { name: 'Author name', exact: true }).fill('Example author');
+      } else {
+        await page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('How do I review a draft?');
+        await page.getByRole('textbox', { name: 'Answer 1', exact: true }).fill('Use this local review marker example, edit it, then test the published URL.');
+      }
+      const output = page.getByRole('textbox', { name: kind === 'organization' ? 'Organization JSON-LD' : kind === 'article' ? 'Article JSON-LD' : 'FAQPage JSON-LD', exact: true });
+      const original = await output.inputValue();
+      const expected = JSON.parse(original.replace(/^<script[^>]*>\s*/, '').replace(/\s*<\/script>$/, ''));
+      const requests = [];
+      const record = request => requests.push(request.url());
+      page.on('request', record);
+      await open.click();
+      const editor = review.getByRole('textbox', { name: 'JSON-LD code', exact: true });
+      await editor.waitFor();
+      assert.deepEqual(JSON.parse(await editor.inputValue()), expected);
+      assert.equal(await review.getByRole('textbox', { name: 'Page URL', exact: true }).count(), 0);
+      const check = review.getByRole('button', { name: 'Check pasted JSON-LD', exact: true });
+      await check.click();
+      await until(async () => await review.locator('.crawler-verdict strong').count() === 1, 'generated snapshot checked');
+      assert.equal(await output.inputValue(), original);
+      const edited = JSON.parse(await editor.inputValue());
+      if (kind === 'organization') delete edited['@graph'][0].name;
+      else if (kind === 'article') delete edited.headline;
+      else delete edited.mainEntity;
+      const editedText = JSON.stringify(edited, null, 2);
+      await editor.fill(editedText);
+      await check.click();
+      await until(async () => (await review.locator('.extract-list').innerText()).includes(kind === 'faq' ? 'Missing required' : 'Missing checked fields'), 'edited finding');
+      // Changing generator fields keeps the open snapshot and its user edits.
+      await page.getByRole('textbox', { name: kind === 'organization' ? 'Organization name' : kind === 'article' ? 'Headline' : 'Question 1', exact: true }).fill('Changed generator marker');
+      await review.getByRole('status').waitFor();
+      assert.equal(await editor.inputValue(), editedText);
+      assert.notEqual(await output.inputValue(), original);
+      await noOverflow();
+      await screenshot(`generator-review-${kind}-${width}`, true);
+      await writeFile(`${output}/generator-review-${kind}-${width}-layout.json`, JSON.stringify({ review: await review.boundingBox(), editor: await editor.boundingBox(), verdict: await review.locator(".crawler-verdict").boundingBox() }));
+      assert.equal(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })).then(x => /Local review marker|Changed generator marker/.test(x)), false);
+      page.off('request', record);
+      assert.deepEqual(requests, [], 'local generator review makes no requests');
+      await review.getByRole('button', { name: 'Close review and discard edits', exact: true }).click();
+      await editor.waitFor({ state: 'detached' });
+      await open.click();
+      await editor.waitFor();
+      const latest = JSON.parse((await output.inputValue()).replace(/^<script[^>]*>\s*/, '').replace(/\s*<\/script>$/, ''));
+      assert.deepEqual(JSON.parse(await editor.inputValue()), latest);
+      assert.equal(await review.getByRole('status').count(), 0);
+    }
+  }
+  checks.push('FAQ/Article/Organization generator review at 1280/390/320: exact local JSON snapshot, manual check/edit, unchanged HTML export, changed-generator warning without lost edits, explicit close/reopen, no requests/private storage');
+
   // Pasted code stays local; synthetic marker must never reach requests or storage.
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });

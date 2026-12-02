@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import GeneratedSchemaReview from "@/app/components/GeneratedSchemaReview";
+import { jsonLdString } from "@/lib/jsonld";
 import { Check, Copy, Download } from "lucide-react";
-import { orgSchemaProblems, orgSchemaScriptTag, type OrgInput } from "@/lib/org-schema";
+import { buildOrgSchema, orgSchemaProblems, orgSchemaScriptTag, type OrgInput } from "@/lib/org-schema";
 
 const EMPTY = { name: "", url: "", logo: "", description: "", sameAs: "", email: "", telephone: "", foundingDate: "" };
 
@@ -79,6 +81,7 @@ export default function OrganizationSchemaGenerator() {
           </ul>
         )}
         <textarea className="llms-tool-output" value={output} readOnly spellCheck={false} aria-label="Organization JSON-LD" placeholder="Enter a name and website URL to generate your markup." />
+        <GeneratedSchemaReview json={ready ? jsonLdString(buildOrgSchema(input)) : ""} ready={ready} />
         <div className="llms-tool-cta">
           <p>Already published it? Verify it with the <Link href="/tools/schema-checker">schema markup checker</Link>.</p>
           <Link href="/#scanner" className="btn btn-primary">Run a free AEO scan</Link>

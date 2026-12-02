@@ -22,9 +22,9 @@ function getClientId(): string | undefined {
   }
 }
 
-export default function SchemaChecker({ focus = "all" }: { focus?: "all" | "faq" }) {
-  const [mode, setMode] = useState<"url" | "paste">("url");
-  const [code, setCode] = useState("");
+export default function SchemaChecker({ focus = "all", initialCode, localOnly = false }: { focus?: "all" | "faq"; initialCode?: string; localOnly?: boolean }) {
+  const [mode, setMode] = useState<"url" | "paste">(localOnly || initialCode !== undefined ? "paste" : "url");
+  const [code, setCode] = useState(initialCode ?? "");
   const [url, setUrl] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [result, setResult] = useState<Result | null>(null);
@@ -114,10 +114,10 @@ export default function SchemaChecker({ focus = "all" }: { focus?: "all" | "faq"
 
   return (
     <div className="surface llms-tool">
-      <div className="flex flex-wrap gap-2 mb-4" aria-label="Schema input method">
+      {!localOnly && <div className="flex flex-wrap gap-2 mb-4" aria-label="Schema input method">
         <button type="button" className="btn btn-secondary" aria-pressed={mode === "url"} disabled={state === "loading"} onClick={() => switchMode("url")}>Page URL</button>
         <button type="button" className="btn btn-secondary" aria-pressed={mode === "paste"} disabled={state === "loading"} onClick={() => switchMode("paste")}>Paste JSON-LD</button>
-      </div>
+      </div>}
       {mode === "paste" ? (
         <form onSubmit={checkCode} className="schema-paste-form">
           <label htmlFor={`schema-code-${focus}`}>JSON-LD code</label>

@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import GeneratedSchemaReview from "@/app/components/GeneratedSchemaReview";
+import { jsonLdString } from "@/lib/jsonld";
 import { Check, Copy, Download } from "lucide-react";
-import { articleSchemaProblems, articleSchemaScriptTag, type ArticleInput, type ArticleType } from "@/lib/article-schema";
+import { buildArticleSchema, articleSchemaProblems, articleSchemaScriptTag, type ArticleInput, type ArticleType } from "@/lib/article-schema";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const EMPTY = { headline: "", url: "", description: "", image: "", datePublished: "", dateModified: "", authorName: "", authorUrl: "", publisherName: "", publisherLogo: "" };
@@ -85,6 +87,7 @@ export default function ArticleSchemaGenerator() {
           </ul>
         )}
         <textarea className="llms-tool-output" value={output} readOnly spellCheck={false} aria-label="Article JSON-LD" placeholder="Fill in the required fields (*) to generate your markup." />
+        <GeneratedSchemaReview json={ready ? jsonLdString(buildArticleSchema(input)) : ""} ready={ready} />
         <div className="llms-tool-cta">
           <p>Verify the published page with the <Link href="/tools/schema-checker">schema markup checker</Link>.</p>
           <Link href="/#scanner" className="btn btn-primary">Run a free AEO scan</Link>
