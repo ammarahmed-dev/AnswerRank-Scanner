@@ -542,6 +542,7 @@ try {
         await page.getByRole('textbox', { name: 'Answer 1', exact: true }).fill('Use this local review marker example, edit it, then test the published URL.');
       }
       const generatedOutput = page.getByRole('textbox', { name: kind === 'organization' ? 'Organization JSON-LD' : kind === 'article' ? 'Article JSON-LD' : 'FAQPage JSON-LD', exact: true });
+      await until(async () => await open.isEnabled() && Boolean(await generatedOutput.inputValue()), "generator output ready");
       const original = await generatedOutput.inputValue();
       const expected = JSON.parse(original.replace(/^<script[^>]*>\s*/, '').replace(/\s*<\/script>$/, ''));
       const publicLinks = new Set(await page.locator('a[href^="/"]').evaluateAll(links => links.map(link => new URL(link.href).pathname)));
