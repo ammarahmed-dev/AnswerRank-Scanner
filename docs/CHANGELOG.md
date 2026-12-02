@@ -4,7 +4,7 @@ Add an explicit local check/edit snapshot to the existing FAQ, Article and Organ
 
 Four unit/SSR regressions cover actual generator/export/checker round trips, safe seeded text and no automatic check or URL submission form. Browser coverage at desktop/mobile/320px exercises exact snapshots, check/edit findings, unchanged export, changed-source warning without lost edits, explicit reload and no validation requests/snippet payloads or private storage. Full local and exact-head CI/build/browser/capture review gate merge; same-SHA Vercel/public smoke gates live acceptance. Fresh GSC comparison remains blocked by property selection, so no new traffic/volume or release-gain claim. Full audit and actual delivery/conversion acceptance remain open.
 
-Browser follow-up: distinguish harmless same-origin Next navigation prefetch GETs from validation requests; inspect all observed request URLs/headers/bodies for synthetic snippet markers. Hide the embedded duplicate scan button while preserving the generator CTA and official validation links.
+Browser follow-up: remove Article generator focus-time insertion of today’s date, which can race with pasted dates and duplicate the value. Require authors to enter their actual publication date; exact browser input regression added. For the same supplied input, builder and HTML output remain unchanged. Distinguish harmless same-origin Next navigation prefetch GETs from validation requests; inspect all observed request URLs/headers/bodies for synthetic snippet markers. Hide the embedded duplicate scan button while preserving the generator CTA and official validation links.
 
 # 2026-12-01 - Check unpublished JSON-LD locally, repair and retest
 

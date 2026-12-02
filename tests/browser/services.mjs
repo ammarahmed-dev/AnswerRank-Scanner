@@ -536,6 +536,7 @@ try {
         await page.getByRole('textbox', { name: 'Headline', exact: true }).fill('Local review marker');
         await page.getByRole('textbox', { name: 'Article URL', exact: true }).fill('https://example.com/article');
         await page.getByRole('textbox', { name: 'Date published', exact: true }).fill('2026-12-02');
+        assert.equal(await page.getByRole('textbox', { name: 'Date published', exact: true }).inputValue(), '2026-12-02', 'focus must not insert a fabricated or duplicated publication date');
         await page.getByRole('textbox', { name: 'Author name', exact: true }).fill('Example author');
       } else {
         await page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('How do I review a draft?');

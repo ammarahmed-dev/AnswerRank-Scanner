@@ -7,7 +7,6 @@ import { jsonLdString } from "@/lib/jsonld";
 import { Check, Copy, Download } from "lucide-react";
 import { buildArticleSchema, articleSchemaProblems, articleSchemaScriptTag, type ArticleInput, type ArticleType } from "@/lib/article-schema";
 
-const today = () => new Date().toISOString().slice(0, 10);
 const EMPTY = { headline: "", url: "", description: "", image: "", datePublished: "", dateModified: "", authorName: "", authorUrl: "", publisherName: "", publisherLogo: "" };
 
 export default function ArticleSchemaGenerator() {
@@ -56,7 +55,7 @@ export default function ArticleSchemaGenerator() {
         <textarea rows={2} placeholder="Short description or summary" aria-label="Description" value={form.description} onChange={set("description")} />
         <input type="text" inputMode="url" placeholder="Main image URL (https://example.com/cover.png)" aria-label="Image URL" value={form.image} onChange={set("image")} />
         <div className="vis-form-row">
-          <input type="text" placeholder="Published * (YYYY-MM-DD)" aria-label="Date published" value={form.datePublished} onChange={set("datePublished")} onFocus={() => !form.datePublished && setForm((p) => ({ ...p, datePublished: today() }))} />
+          <input type="text" placeholder="Published * (YYYY-MM-DD)" aria-label="Date published" value={form.datePublished} onChange={set("datePublished")} />
           <input type="text" placeholder="Last modified (YYYY-MM-DD)" aria-label="Date modified" value={form.dateModified} onChange={set("dateModified")} />
         </div>
         <div className="vis-form-row">
