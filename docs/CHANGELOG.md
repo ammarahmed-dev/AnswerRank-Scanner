@@ -1,3 +1,11 @@
+# 2026-12-03 - Patch the production WebSocket dependency
+
+Update only the ws package-lock entry from 8.22.0 to 8.23.1 through the existing Supabase realtime dependency range. Address GHSA-37g9-w4hg-h9qr; no Supabase version, application code, auth/permissions, secrets, quotas, prices, customer data or provider configuration change. Installed-package presence is not proof of an attack or complete live reachability assessment.
+
+Two bounded loopback regressions check normal bidirectional ping/pong and default automatic client-pong protection with 61 tiny Ping frames in one 183-byte write. The cap case fails against the integrity-verified actual prior package; the patched package passes. Fresh production audit returns zero advisories. Full tests/type/lint/links/build, credential-free preview and exact-head CI/browser checks gate merge; same-SHA Vercel/public smoke gates live acceptance. No new visual behavior or live auth/provider acceptance is claimed. Broader dev-tool advisories, historical exposure cleanup and the full audit remain open.
+
+Growth research compares primary Product/Offer tools and Shopify/Webflow native schema capabilities. Defer another generic generator page without a verified differentiation/demand case; preserve yesterday's shipped workflow. HYPD still has no selected property and local credentials are absent, so finalized 3-30 November versus 6 October-2 November metrics are unavailable. No fresh volume/rank/traffic claim. Issue #88 remains unverified without a paid rerun or secret changes.
+
 # 2026-12-02 - Review generated schema without moving code between pages
 
 Add an explicit local check/edit snapshot to the existing FAQ, Article and Organization generators. Reuse the shared pasted-code checker, hide its URL mode when embedded, preserve the generator's HTML export and keep review edits independent of generator fields. Changed source fields show an earlier-snapshot notice; refresh requires explicit close/discard/reopen. No automatic overwrite, code upload/storage/context fetch, new page/title/canonical, dependency, API, quota/scoring, auth/rights/payment/customer-data or provider change.
