@@ -6,6 +6,7 @@ import { CheckCircle2, CircleHelp, Code2, Loader2, XCircle } from "lucide-react"
 import type { SchemaCheckResult } from "@/lib/schema-check-core";
 import { checkPastedSchema, SCHEMA_PASTE_MAX_LENGTH } from "@/lib/schema-paste";
 import { schemaCheckSummary } from "@/lib/schema-check-summary";
+import SchemaRepairExamples from "./SchemaRepairExamples";
 
 const CLIENT_STORAGE_KEY = "aeocheck_client_id_v1";
 
@@ -237,6 +238,12 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
           </div>
         </div>
       )}
+      {!localOnly && focus === "all" && <SchemaRepairExamples key={mode} hasCode={!!code} disabled={state === "loading"} onLoad={(example) => {
+        setMode("paste");
+        setCode(example);
+        resetResult();
+        requestAnimationFrame(() => document.getElementById("schema-code-all")?.focus());
+      }} />}
     </div>
   );
 }

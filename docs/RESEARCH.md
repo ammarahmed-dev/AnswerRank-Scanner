@@ -1,3 +1,13 @@
+## 2026-12-04 - Runnable repair examples on the existing schema checker
+
+Decision: make the shipped local checker useful for learning a repair, rather than launching another generator or synonym page while measurement is blocked. The current UI has one mixed graph sample; users cannot directly compare a syntax failure, a FAQ nested-field repair and a graph fix that still leaves unsupported coverage. Three original fictional before/after cases now use the same checker, preserve exact editable/exportable text, and require explicit replacement of existing work. This is a scoped product usability hypothesis, not a measured acquisition win or a claim of market uniqueness.
+
+Primary sources reviewed 4 December: [W3C JSON-LD 1.1](https://www.w3.org/TR/json-ld11/) defines the wider syntax and linked-data model; this checker does not implement context expansion. [Schema.org FAQPage](https://schema.org/FAQPage) describes FAQ pages; our fictional answer must match visible content and is not a search eligibility promise. [Schema Markup Validator documentation](https://schema.org/docs/validator.html) covers broader extraction and syntax checks, including RDFa/Microdata and supplied markup. These support clear tool boundaries, not keyword volumes or ranking forecasts. Fixtures and repair explanations are original, not copied examples. No new competitor superiority or live AI citation claims.
+
+Fresh HYPD init then list returns sites[] with none selected. Selection: https://app.hypd.ai/sources?select=search-console&utm_source=mcp&utm_content=none_selected . No old property identity reused. Local GSC credential presence is false; finalized Web 4 November-1 December versus 7 October-3 November totals/query/page/country/device/trends were not retrieved. No connected keyword-volume tool was found. Historical schema/FAQ impressions are fit context only. Latest Content Draft run 47283259390 (4 December) succeeded with generation, link lint and PR steps skipped; Issue #88 remains open with provider acceptance unverified. No provider rerun or secret changes.
+
+Next check: comparable finalized nonbrand schema/FAQ query intent and device mix, clicks/CTR and completed local tasks only where actual analytics receipts exist. Do not count merges, new examples or pages as traffic growth. Distinct Product/platform repair functionality remains a hypothesis requiring evidence; avoid generic generator and title churn.
+
 # Research notes
 
 Market and product research that feeds `docs/ROADMAP.md`. Newest first. Cite sources.

@@ -660,6 +660,55 @@ try {
   }
   checks.push('Pasted JSON-LD desktop/mobile/320: local repair/retest, syntax and HTML rejection, no requests or private storage, exact download, clear/mode reset and FAQ focus');
 
+  // Original public fixtures use the real local checker; replacing draft code is explicit.
+  const repairModule = { exports: {} };
+  vm.runInNewContext(ts.transpileModule(await readFile('lib/schema-repair-examples.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: repairModule.exports });
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await goto('/tools/schema-checker');
+    const requests = [];
+    const record = request => requests.push(request.url());
+    page.on('request', record);
+    const code = page.getByRole('textbox', { name: 'JSON-LD code', exact: true });
+    for (const example of repairModule.exports.schemaRepairExamples) {
+      const detail = page.locator(`#repair-${example.id}`);
+      await detail.locator('summary').click();
+      await detail.getByRole('button', { name: 'Load broken input', exact: true }).click();
+      assert.equal(await code.inputValue(), example.broken);
+      assert.equal(await code.evaluate(el => el === document.activeElement), true, 'loading focuses editor');
+      await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
+      const finding = example.id === 'json-syntax' ? /syntax errors/ : example.id === 'faq-answer' ? /1 question missing a name or an answer text/ : /Missing checked fields: url/;
+      assert.match(await page.locator('.llms-tool-result').innerText(), finding);
+      const before = await page.locator('.llms-tool-result').innerText();
+      await detail.getByRole('button', { name: 'Load repaired input', exact: true }).click();
+      const prompt = page.getByRole('region', { name: 'Replace editor code', exact: true });
+      await prompt.waitFor();
+      assert.equal(await code.inputValue(), example.broken, 'choosing a replacement preserves current code');
+      assert.equal(await page.locator('.llms-tool-result').innerText(), before, 'pending replacement preserves findings');
+      await prompt.getByRole('button', { name: 'Keep my code', exact: true }).click();
+      assert.equal(await code.inputValue(), example.broken);
+      await detail.getByRole('button', { name: 'Load repaired input', exact: true }).click();
+      await prompt.getByRole('button', { name: 'Replace editor code', exact: true }).click();
+      assert.equal(await code.inputValue(), example.fixed);
+      assert.equal(await page.locator('.llms-tool-result').count(), 0, 'replacement clears stale findings');
+      await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
+      assert.doesNotMatch(await page.locator('.llms-tool-result').innerText(), /Missing checked fields:/);
+      if (example.id === 'graph-coverage') assert.match(await page.locator('.llms-tool-result').innerText(), /some types unassessed/);
+      const ready = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
+      assert.equal(await readFile(await (await ready).path(), 'utf8'), example.fixed);
+      await noOverflow();
+      await screenshot(`schema-repair-${example.id}-${width}`, true);
+      await detail.scrollIntoViewIfNeeded();
+      await detail.screenshot({ path: `${output}/schema-repair-case-${example.id}-${width}.png`, animations: 'disabled' });
+      await page.getByRole('button', { name: 'Clear code', exact: true }).click();
+      await detail.locator('summary').click();
+    }
+    assert.deepEqual(requests, [], 'repair examples never submit code or fetch contexts');
+    page.off('request', record);
+  }
+  checks.push('Runnable schema repair gallery at 1280/390/320: actual syntax/FAQ/graph findings, keep-or-replace confirmation, exact fixed input/export, stale-result clearing, honest unassessed neighbor and zero requests');
+
   // Schema coverage is different from JSON syntax. All responses are synthetic and local.
   let schemaOutcome = 'unsupported';
   const checkedEntity = { type: 'Organization', source: { block: 1, pointer: '' }, rulesChecked: true, missingRequired: [], missingRecommended: [] };
