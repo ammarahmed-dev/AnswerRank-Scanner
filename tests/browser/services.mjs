@@ -675,6 +675,7 @@ try {
       await detail.locator('summary').click();
       await detail.getByRole('button', { name: 'Load broken input', exact: true }).click();
       assert.equal(await code.inputValue(), example.broken);
+      assert.notEqual(await detail.getAttribute('open'), null, 'URL-to-paste handoff preserves the open repair case');
       assert.equal(await code.evaluate(el => el === document.activeElement), true, 'loading focuses editor');
       await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
       const finding = example.id === 'json-syntax' ? /syntax errors/ : example.id === 'faq-answer' ? /1 question missing a name or an answer text/ : /Missing checked fields: url/;
@@ -702,7 +703,7 @@ try {
       await detail.scrollIntoViewIfNeeded();
       await detail.screenshot({ path: `${output}/schema-repair-case-${example.id}-${width}.png`, animations: 'disabled' });
       await page.getByRole('button', { name: 'Clear code', exact: true }).click();
-      await detail.locator('summary').click();
+      assert.equal(await detail.getAttribute('open'), null, 'explicit clear resets gallery state');
     }
     assert.deepEqual(requests, [], 'repair examples never submit code or fetch contexts');
     page.off('request', record);

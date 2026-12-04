@@ -30,6 +30,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
+  const [exampleEpoch, setExampleEpoch] = useState(0);
 
   function resetResult() {
     setResult(null);
@@ -41,6 +42,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
     if (next === mode) return;
     setMode(next);
     setCode("");
+    setExampleEpoch(value => value + 1);
     resetResult();
   }
 
@@ -57,6 +59,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
   }
 
   function loadExample() {
+    setExampleEpoch(value => value + 1);
     setCode(JSON.stringify(focus === "faq" ? {
       "@context": "https://schema.org", "@type": "FAQPage",
       mainEntity: [{ "@type": "Question", name: "How do I retest a change?", acceptedAnswer: { "@type": "Answer", text: "Publish the page and check its URL again." } }],
@@ -127,7 +130,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="btn btn-primary" disabled={!code.trim()}>Check pasted JSON-LD</button>
             <button type="button" className="btn btn-secondary" onClick={loadExample}>Load example</button>
-            <button type="button" className="btn btn-secondary" disabled={!code} onClick={() => { setCode(""); resetResult(); }}>Clear code</button>
+            <button type="button" className="btn btn-secondary" disabled={!code} onClick={() => { setCode(""); setExampleEpoch(value => value + 1); resetResult(); }}>Clear code</button>
             <button type="button" className="btn btn-secondary" disabled={!code || state !== "done" || !!invalid.length} onClick={downloadCode}>Download JSON</button>
           </div>
           <p>Edit the code and check again to retest. Download preserves your input, including any remaining field issues; it does not certify validity. After publishing, check the page URL and compare with visible content.</p>
@@ -238,7 +241,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
           </div>
         </div>
       )}
-      {!localOnly && focus === "all" && <SchemaRepairExamples key={mode} hasCode={!!code} disabled={state === "loading"} onLoad={(example) => {
+      {!localOnly && focus === "all" && <SchemaRepairExamples key={exampleEpoch} hasCode={!!code} disabled={state === "loading"} onLoad={(example) => {
         setMode("paste");
         setCode(example);
         resetResult();
