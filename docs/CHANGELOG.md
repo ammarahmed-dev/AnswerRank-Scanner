@@ -1,3 +1,11 @@
+# 2026-12-04 - Run broken and repaired schema examples locally
+
+Add an original three-case repair gallery to the existing schema checker: trailing-comma syntax, an empty FAQ answer and a missing Organization URL in a graph whose Recipe neighbor remains unassessed. Each case exposes exact inert before/after code and source-backed repair guidance; load either version into the existing local check/edit/retest/download workflow. Existing editor contents and findings survive until explicit replacement; focus moves to the prompt/editor. No new page, title/canonical, checker rule, generator, network/API/quota, dependency, auth/payment/provider or customer-data change.
+
+Regression coverage uses the real parser and rendered code, preserving the FAQ answer and untouched graph neighbor. Browser gates cover all cases at desktop/mobile/320px, cancel/replace, stale findings, exact export and no requests. Local 1,253 tests in 114 files, typecheck, lint (18 existing warnings), four selector tests, 19-file link checks, fresh build and credential-free four-route HTTP preview pass. Exact-head CI/browser review gates merge; same-commit Vercel/public smoke gates live acceptance. Initial CI and review caught the first example collapsing during the URL-to-paste handoff. Preserve its open case during that handoff; explicit mode changes or clearing still reset gallery state. The browser regression asserts both transitions. Its focus assertion waits for the scheduled animation frame rather than reading focus synchronously; the focus requirement and gate remain intact. Fresh production dependency audit is clear; full security audit remains unfinished.
+
+Fresh Search Console selection is still unavailable; intended finalized Web 4 November-1 December versus 7 October-3 November was not retrieved. No traffic gain, volume or citation claim. Latest Content Draft success skipped generation/lint/PR; Issue #88 acceptance remains unverified.
+
 # 2026-12-03 - Patch the production WebSocket dependency
 
 Update only the ws package-lock entry from 8.22.0 to 8.23.1 through the existing Supabase realtime dependency range. Address GHSA-37g9-w4hg-h9qr; no Supabase version, application code, auth/permissions, secrets, quotas, prices, customer data or provider configuration change. Installed-package presence is not proof of an attack or complete live reachability assessment.

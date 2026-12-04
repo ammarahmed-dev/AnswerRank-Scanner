@@ -85,6 +85,7 @@ export default function SchemaCheckerPage() {
               received field checks and which types still need a broader validator.
             </p>
           </div>
+          <p className="text-center mb-6"><a href="#schema-repair-examples" className="underline">Try the broken and repaired JSON-LD examples</a></p>
           <SchemaChecker />
           <div className="llms-tool-faq">
             <h2>Schema checker questions</h2>
