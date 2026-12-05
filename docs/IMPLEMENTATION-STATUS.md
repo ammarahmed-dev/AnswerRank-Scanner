@@ -591,3 +591,10 @@ HYPD init/list still returns no selected sites; local credentials are absent. In
 The canonical schema checker gains original inert broken/repaired examples for syntax, a FAQ nested answer and one graph field without changing the unsupported neighbor. Each version loads into the same local checker; existing code/findings require explicit replacement, with keyboard focus moved to the prompt/editor. Embedded generator reviews and FAQ-focused checker omit the gallery. Titles/canonicals, field rules, network/quota and auth/payment/provider paths remain unchanged.
 
 Real-parser/SSR regression and desktop/mobile/320px browser gates cover expected findings, exact before/after text/export, cancel/replace, stale clearing and request-free local behavior. Full checks and same-SHA CI/Vercel/public smoke remain the release gates. No live provider/customer/conversion acceptance or traffic improvement follows from this release. HYPD selection and local credential blockers prevent fresh paired 28-day analytics; full audit and broader acceptance remain open.
+
+
+## 5 December 2026 - Schema expansion decision record
+
+The [Schema Toolkit assessment](SCHEMA-TOOLKIT-OPPORTUNITIES.md) maps synonyms to existing canonical jobs and holds Product/Offer, LocalBusiness, SoftwareApplication and generic-hub expansion pending task/demand evidence. Published competitors already cover basic generation and some prefill workflows. A local execution of the unchanged checker confirms that nested Offer values and address completeness remain outside its disclosed selected-field scope. This is an executed research probe and scoped plan, not a new validator or public feature.
+
+No app, API, auth/payment, provider, scoring or dependency change. Fresh GSC access remains blocked, with no local credentials or safe private analytics fallback. The intended paired finalized 28-day comparison was not retrieved. Full audit, historical exposure cleanup and actual delivery/conversion acceptance remain open. Existing CI, production smoke and same-SHA deployment checks gate the documentation release.

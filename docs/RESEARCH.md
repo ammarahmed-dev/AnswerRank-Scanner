@@ -1,3 +1,7 @@
+## 2026-12-05 - Generator market and canonical-task assessment
+
+[Schema Toolkit opportunity assessment](SCHEMA-TOOLKIT-OPPORTUNITIES.md) records current primary references, published Product/LocalBusiness/SoftwareApplication and broad-generator alternatives, repository collision checks, an executed local field-limit probe and prioritized implementation gates. It distinguishes tool-task evidence from missing keyword-volume and first-party measurements. Hold new generators and synonym pages today; the shipped create/review/repair path needs comparable evidence before expansion. No app/parser/score, provider calls or public feature change. Current HYPD property selection and absent local credentials block the intended finalized 28-day comparison; no traffic result is claimed.
+
 ## 2026-12-04 - Runnable repair examples on the existing schema checker
 
 Decision: make the shipped local checker useful for learning a repair, rather than launching another generator or synonym page while measurement is blocked. The current UI has one mixed graph sample; users cannot directly compare a syntax failure, a FAQ nested-field repair and a graph fix that still leaves unsupported coverage. Three original fictional before/after cases now use the same checker, preserve exact editable/exportable text, and require explicit replacement of existing work. This is a scoped product usability hypothesis, not a measured acquisition win or a claim of market uniqueness.
