@@ -19,11 +19,12 @@ faqs:
       It reads the title tag in the page HTML. It fails when the title is missing,
       under 20 characters or over 90 characters, warns when it is 20-29 or 61-90
       characters, and passes when the length is 30-60 characters.
-  - question: Why does a long title only warn instead of failing?
+  - question: Does a long title warn or fail?
     answer: >-
-      Long titles are usually truncated in search results but crawlers still read
-      them in full. The scanner treats a brand-only or missing title as the real
-      problem and a long one as a polish issue.
+      Both, depending on length. A title of 61-90 characters only warns, because
+      it is usually truncated in search results but still read in full. Past 90
+      characters the check fails, as it does for a missing title or one under 20
+      characters.
   - question: Does the title tag affect AI citations?
     answer: >-
       There is no documented citation factor for it. The title is the clearest
@@ -94,7 +95,7 @@ For the other checks in the report, see the [AEO checklist](/blog/aeo-checklist)
 
 **What does the Page Title check test?** The presence and length of the title tag in the HTML.
 
-**Why does a long title only warn instead of failing?** Crawlers read long titles in full, so only missing or tiny titles fail.
+**Does a long title warn or fail?** Both. A title of 61-90 characters only warns, but past 90 characters the check fails, as it does for a missing title or one under 20 characters.
 
 **Does the title tag affect AI citations?** There is no documented factor, but it is the clearest label of the page.
 
