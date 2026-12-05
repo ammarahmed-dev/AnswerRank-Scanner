@@ -1,5 +1,7 @@
 # Traffic growth plan
 
+Current assessment (5 December 2026): [Schema Toolkit opportunity map and implementation gates](SCHEMA-TOOLKIT-OPPORTUNITIES.md). Use that assessment and the latest ROADMAP decision before expanding the cluster. The October plan below is historical context; its traffic targets are not measured results or current forecasts.
+
 Written 2026-10-04. Baseline (GSC, 28 days to Oct 2): 1.9K impressions, 7 clicks, ~25-105 impressions
 a day and rising. Almost no external links. The brand query ranks 1; everything else sits on page 2+.
 The constraint is distribution, not product: the site has 10 free tools, an audit page and a
