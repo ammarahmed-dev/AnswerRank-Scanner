@@ -2,10 +2,7 @@
 
 Current assessment (5 December 2026): [Schema Toolkit opportunity map and implementation gates](SCHEMA-TOOLKIT-OPPORTUNITIES.md). Use that assessment and the latest ROADMAP decision before expanding the cluster. The October plan below is historical context; its traffic targets are not measured results or current forecasts.
 
-Written 2026-10-04. Baseline (GSC, 28 days to Oct 2): 1.9K impressions, 7 clicks, ~25-105 impressions
-a day and rising. Almost no external links. The brand query ranks 1; everything else sits on page 2+.
-The constraint is distribution, not product: the site has 10 free tools, an audit page and a
-scanner, and almost nobody sees them.
+Written 2026-10-04. Historical private search-performance figures were removed from this public plan on 6 December 2026. Use an authorized private analytics channel for current evidence. The historical plan focused on distribution of the existing tools, audit page and scanner; it is not a statement of current traffic or ranking.
 
 ## What moves the needle (in order)
 
@@ -14,8 +11,7 @@ scanner, and almost nobody sees them.
    raw JSON. Repeat quarterly and expand (new categories, change over time) so it keeps earning links.
 2. **Free tools that match real queries.** Tools get linked from "best X" lists and tutorials and
    convert well. 10 exist. Add only when GSC or Trends shows demand; do not ship tools for their own sake.
-3. **Rank for the long tail first.** Position 11-30 queries ("aeo for saas", "aeo checker") need
-   better pages, internal links and a handful of external links, not new pages.
+3. **Prioritize relevant long-tail tasks.** Use private query/page evidence to improve existing pages and internal links before creating competing pages.
 4. **Distribution on communities and directories** (needs the owner's accounts; drafts below).
 5. **Referral loops inside the product**: shareable report link, embeddable score badge (backlink per use).
 
