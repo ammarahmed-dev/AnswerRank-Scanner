@@ -167,7 +167,8 @@ Based on the full code review from 2026-10-03.
 - Blog: up to 2 useful posts per weekend from `content/topical-map.json` and research.
   - [x] 2026-10-03: `technical-aeo-guide` (technical pillar hub), `robots-txt-ai-crawlers`
   - [x] 2026-10-05: `how-to-get-cited-by-chatgpt` hub published (redirect removed)
-  - [ ] Next: `measure-ai-search-traffic` (pillar hubs already linked from published posts; temporary redirects in `next.config.ts` until written - remove the redirect when publishing), `ai-crawlers-list`, `llms-txt-guide`
+  - [ ] Next: `measure-ai-search-traffic` (pillar hubs already linked from published posts; temporary redirects in `next.config.ts` until written - remove the redirect when publishing), `ai-crawlers-list`
+  - [x] (2026-10-17) `llms-txt-guide` (technical spoke: format, example, honest note that no major engine confirms using it, links generator and scanner)
 - Research: weekly scan of AI search changes and competitor tools; update `docs/RESEARCH.md`.
 - Search Console driven work (historical engineering decisions; performance details are private):
   - [x] (2026-10-04) Improve the existing best-checker guide with a direct answer, a contemporary title and the accurate 25-check count; update homepage metadata. Historical private query metrics were removed on 6 December 2026. Reassess outcomes through an authorized private channel.
