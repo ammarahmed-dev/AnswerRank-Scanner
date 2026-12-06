@@ -1,3 +1,9 @@
+# 2026-12-06 - Redact current project notes and guard against metric reintroduction
+
+Remove legacy first-party numeric search-performance prose from current growth/research/roadmap/changelog notes, preserving engineering decisions. Add a read-only Markdown format guard to CI with fixed non-echoing diagnostics and five synthetic/current-tree regressions. The actual prior documentation triggers failure; the sanitized tree passes. No real analytics rows are copied into tests or fresh prose. No app/content title/canonical, parser/score, API/quota, dependency, auth/payment/provider or customer-data change.
+
+This removes current-tree copies only. Existing commit history, PR diffs, Actions logs/artifacts, forks and caches remain a separate cleanup scope; nothing is rewritten or deleted there. The guard covers common numeric metric prose/fields/position annotations in project Markdown, not every possible private-data format. Full audit remains unfinished. Current HYPD selection and absent local credentials prevent the intended finalized paired 28-day retrieval; no traffic gain is claimed. Local npm ci, 1,253 tests in 114 files, five privacy-guard tests, four selector tests, typecheck, lint (18 existing warnings), 19-file content links, nine documentation links, fresh build and credential-free four-route preview pass. Exact-head CI and same-SHA production smoke/Vercel checks gate release.
+
 # 2026-12-05 - Record schema market assessment and expansion gates
 
 Complete a research cycle across Product/Offer, LocalBusiness, SoftwareApplication and broad schema-generation tasks. Add an evidence-linked canonical map, current published competitor/platform workflows, a reproducible local probe of existing nested-value limits and entry conditions for a useful differentiated task. Link it from GROWTH, research and ROADMAP. No public feature/content title/canonical, parser/checklist/scoring, API/quota, dependency, auth/payment/provider or customer-data change. No new tool is justified by the currently available evidence.
@@ -602,12 +608,7 @@ Newest first. Every autonomous session adds an entry: date, what shipped, how it
 
 ## 2026-10-04 (session 45)
 
-- First data-driven SEO work from Search Console (see the ROADMAP entry for the numbers). The
-  homepage title is now "Free AEO Checker & ChatGPT Visibility Scanner | AEOCheck" (56 chars) with
-  a description built around "AEO checker". The best AEO tools post (484 impressions, ranks 10-12
-  for "aeo checker") got a direct answer section, a 2026 title (it said 2025) and the stale "20+
-  signals" corrected to 25; three em dashes removed. Post edited in its own last commit so the
-  on-publish workflow resubmits the sitemap (last submitted 2026-06-27) and pings IndexNow.
+- Historical Search Console-led work updated homepage metadata and added a direct answer to the existing best-tools guide, refreshed its dated title and corrected the scanner count. Private query/page performance figures were removed from this public entry on 6 December 2026. Publication automation and deployment verification remain recorded below.
 - Verified: tsc; link-lint unchanged (only the known missing hub link); homepage title 56 chars.
   Live effect waits on Vercel's deployment rate limit (session 43).
 

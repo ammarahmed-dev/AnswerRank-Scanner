@@ -1,3 +1,9 @@
+## 2026-12-06 - Prevent current public notes from repeating private search metrics
+
+Fresh access remains blocked, but inspection found legacy numeric search-performance snapshots still in current public project notes. Privacy takes priority over another acquisition experiment today. Remove those snapshots while retaining technical decisions and add a conservative documentation-format guard with fixed, non-echoing diagnostics. No new analytics were retrieved or copied into tests, notes or PR descriptions; test canaries are synthetic. [Google's Search Analytics reference](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) confirms that analytics retrieval requires authorization; a read-only token does not make the retrieved data appropriate for public logs. [GitHub's removal guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) distinguishes editing the current tree from removing historical copies. No history rewrite, log deletion or full-erasure claim.
+
+HYPD init/list still returns sites[] with none selected; local credentials are absent. Intended finalized Web 6 November-3 December versus 9 October-5 November was not retrieved. Restore selection: https://app.hypd.ai/sources?select=search-console&utm_source=mcp&utm_content=none_selected . Existing market entry conditions remain in force; no fresh volumes, rankings or release impact are inferred. Latest draft success skipped generation/lint/PR, leaving Issue88 provider acceptance unverified. Next check: current-tree guard/CI stays green and authorized private paired-window metrics/task receipts become available.
+
 ## 2026-12-05 - Generator market and canonical-task assessment
 
 [Schema Toolkit opportunity assessment](SCHEMA-TOOLKIT-OPPORTUNITIES.md) records current primary references, published Product/LocalBusiness/SoftwareApplication and broad-generator alternatives, repository collision checks, an executed local field-limit probe and prioritized implementation gates. It distinguishes tool-task evidence from missing keyword-volume and first-party measurements. Hold new generators and synonym pages today; the shipped create/review/repair path needs comparable evidence before expansion. No app/parser/score, provider calls or public feature change. Current HYPD property selection and absent local credentials block the intended finalized 28-day comparison; no traffic result is claimed.
@@ -44,7 +50,7 @@ Recommendation: one implementation service page, request-a-proposal scope option
 
 Evidence limits: no keyword-volume tool is available (web search returned only vendor claims, no per-keyword volumes). Search Console is the only first-party demand data, so the plan below is built on it plus public competitor pricing (Otterly Lite about $29/month for 15 prompts, Peec AI about $85-100/month for 50 prompts, Profound listed from $99 to $499, Semrush AI toolkit $99 per user; all secondary sources, verify before quoting).
 
-What GSC (28 days to 2026-10-12) says: about 2.1K impressions and 8 clicks. Branded and "aeo checker" queries rank 10-20; every "AEO"-jargon query combined is tiny (single and double digit impressions). The utility families have the broadest query spread: schema/JSON-LD checker (101 impressions), sitemap checker (65), meta tag checker (39), all on page 5-8. Classic-SEO utility queries (JSON-LD checker, meta tag checker, sitemap checker, robots.txt tester, Open Graph checker, schema generator) have far more demand than AEO terms, and each tool already exists.
+Historical private query/page performance details were removed from this public note on 6 December 2026. The resulting engineering decision was to improve existing utility pages and verify relevant intent privately; this note establishes neither worldwide demand nor current rankings.
 
 Plan:
 1. Own the utility keywords: one strong page per query family (done for 3 tools; next robots.txt tester, Open Graph preview, FAQ schema validator), each with a clear funnel to the scanner and the services CTA.
@@ -74,7 +80,7 @@ and 10 free tools, but no free brand-mention check yet, which is the biggest sin
   AEOCheck readers are exactly Semrush/HubSpot buyers, and the tool pages already rank for related
   queries. Needs owner sign-up (IDs), plus a visible disclosure.
 - Display ads: typical RPM $2-5 for this niche, so about $20-50 per 10K sessions. Only worth it
-  after real traffic (GSC is at ~1.9K impressions per 28 days), and it hurts tool UX. Later.
+  after a verified private traffic and revenue assessment, and it may hurt tool UX. Later.
 - Email list (weekly "AI search changes" digest) turns free-tool traffic into an owned channel.
   Needs a privacy policy update (legal page, owner) before collecting.
 

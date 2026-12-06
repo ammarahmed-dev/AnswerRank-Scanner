@@ -29,6 +29,10 @@ jobs:
         run: npm run lint
       - name: Content links
         run: node scripts/link-lint.mjs
+      - name: Public documentation privacy
+        run: |
+          node --test scripts/tests/check-public-docs-privacy.test.mjs
+          node scripts/check-public-docs-privacy.mjs
       - name: Unit tests
         run: npm test
       - name: GSC opportunity selector tests
