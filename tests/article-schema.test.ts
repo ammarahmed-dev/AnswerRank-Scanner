@@ -45,6 +45,41 @@ describe("article schema", () => {
     expect(isIsoDate("2026-13-01")).toBe(false);
   });
 
+  it.each([
+    "2026-02-29", "2026-02-30", "2026-04-31", "1900-02-29", "2100-02-29",
+    "2026-00-01", "2026-13-01", "2026-01-00", "2026-01-32",
+    "2026-02-30T23:30:00-02:00", "2026-04-31T00:30:00+02:00",
+    "2026-12-02T24:00:00Z", "2026-12-02T24:00Z", "2026-12-02T23:60:00Z",
+    "2026-12-02T23:59:60Z", "2026-12-02T12:00:00+24:00", "2026-12-02T12:00:00-05:60",
+    "2026-12-02T12:00:00", "2026-12-02T12:00:00.Z", "2026-12-02junk",
+  ])("rejects invalid written date components: %s", (date) => {
+    expect(isIsoDate(date)).toBe(false);
+    expect(articleSchemaProblems({ ...valid, datePublished: date, dateModified: "" }).join(" ")).toContain("publish date");
+    const modified = articleSchemaProblems({ ...valid, dateModified: date }).join(" ");
+    expect(modified).toContain("modified date");
+    expect(modified).not.toContain("earlier");
+  });
+
+  it.each([
+    "2024-02-29", "2000-02-29", "2026-04-30", "0096-02-29", "0000-02-29",
+    "2026-12-31", " 2026-12-02 ", "2026-12-02T00:00Z", "2026-12-02T23:59:59Z",
+    "2026-12-02T12:30:45.123456+05:30", "2026-12-02T12:30-03:30",
+    "2024-02-29T23:30:00-02:00", "2024-03-01T00:30:00+02:00",
+  ])("preserves valid dates exactly in generated JSON-LD: %s", (date) => {
+    expect(isIsoDate(date)).toBe(true);
+    const input = { ...valid, datePublished: date, dateModified: "" };
+    expect(articleSchemaProblems(input)).toEqual([]);
+    const json = JSON.parse(articleSchemaScriptTag(input).replace(/^<script[^>]*>/, "").replace(/<\/script>$/, ""));
+    expect(json.datePublished).toBe(date.trim());
+    expect(json.dateModified).toBe(date.trim());
+  });
+
+  it("compares valid instants across timezones after checking written components", () => {
+    const input = { ...valid, datePublished: "2024-02-29T23:30:00-02:00", dateModified: "2024-03-01T03:30:00+02:00" };
+    expect(articleSchemaProblems(input)).toEqual([]);
+    expect(articleSchemaProblems({ ...input, dateModified: "2024-03-01T03:29:59+02:00" }).join(" ")).toContain("earlier");
+  });
+
   it("passes the schema checker with nothing missing", () => {
     const r = checkSchema(`<html><head>${articleSchemaScriptTag(valid)}</head></html>`);
     expect(r.types).toEqual(["BlogPosting"]);

@@ -22,10 +22,22 @@ const clean = (v?: string) => {
   return t ? t : undefined;
 };
 
-/** YYYY-MM-DD or a full ISO date-time with timezone. */
+/** Calendar date or the supported ISO date-time profile, with an explicit timezone. */
 export function isIsoDate(value: string): boolean {
   const v = value.trim();
-  if (!/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/.test(v)) return false;
+  const parts = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):(\d{2})))?$/.exec(v);
+  if (!parts) return false;
+  const [, year, month, day, hour, minute, second, offsetHour, offsetMinute] = parts;
+  const y = Number(year);
+  const m = Number(month);
+  const d = Number(day);
+  const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  // Date.parse can normalize impossible days and 24:00 into another date.
+  // Check the written calendar and clock before converting to an instant.
+  if (m < 1 || m > 12 || d < 1 || d > days[m - 1]) return false;
+  if (hour !== undefined && (Number(hour) > 23 || Number(minute) > 59 || Number(second ?? 0) > 59)) return false;
+  if (offsetHour !== undefined && (Number(offsetHour) > 23 || Number(offsetMinute) > 59)) return false;
   return !Number.isNaN(Date.parse(v));
 }
 
@@ -37,8 +49,8 @@ export function articleSchemaProblems(input: ArticleInput): string[] {
   else if (!isHttpUrl(input.url)) problems.push("The article URL must be a full URL like https://example.com/post.");
   if (!clean(input.authorName)) problems.push("Enter the author's name.");
   if (!clean(input.datePublished)) problems.push("Enter the publish date (YYYY-MM-DD).");
-  else if (!isIsoDate(input.datePublished)) problems.push("The publish date must look like 2026-10-04 or 2026-10-04T09:00:00Z.");
-  if (clean(input.dateModified) && !isIsoDate(input.dateModified!)) problems.push("The modified date must look like 2026-10-04 or 2026-10-04T09:00:00Z.");
+  else if (!isIsoDate(input.datePublished)) problems.push("Enter a real publish date, such as 2026-10-04 or 2026-10-04T09:00:00Z (hours 00-23).");
+  if (clean(input.dateModified) && !isIsoDate(input.dateModified!)) problems.push("Enter a real modified date, such as 2026-10-04 or 2026-10-04T09:00:00Z (hours 00-23).");
   if (clean(input.dateModified) && isIsoDate(input.datePublished) && isIsoDate(input.dateModified!) && Date.parse(input.dateModified!) < Date.parse(input.datePublished)) {
     problems.push("The modified date is earlier than the publish date.");
   }
