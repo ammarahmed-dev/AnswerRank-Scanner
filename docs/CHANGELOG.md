@@ -1,3 +1,7 @@
+# 2026-12-07 - Reject impossible Article generator dates
+
+Validate written calendar, clock and timezone-offset components before Date.parse. Impossible leap days, month lengths and 24:00 no longer enable Article output/export/review. Preserve valid leap dates, date-only precision, timezone offsets and fractional seconds exactly, with existing chronological ordering. Actionable date errors retain inputs for repair. No new page/title/canonical, shared checker/scanner rule, API/quota, dependency, auth/payment/provider or customer-data change. No measured growth claim. Full audit remains unfinished. Local 1,287 tests/114 files, five privacy tests, four selector tests, typecheck, lint (18 existing warnings), 19-file links, production build and four-route HTTP preview pass. Nine added cases fail the actual prior implementation. CI browser and same-SHA production checks gate release.
+
 # 2026-12-06 - Redact current project notes and guard against metric reintroduction
 
 Remove legacy first-party numeric search-performance prose from current growth/research/roadmap/changelog notes, preserving engineering decisions. Add a read-only Markdown format guard to CI with fixed non-echoing diagnostics and five synthetic/current-tree regressions. The actual prior documentation triggers failure; the sanitized tree passes. No real analytics rows are copied into tests or fresh prose. No app/content title/canonical, parser/score, API/quota, dependency, auth/payment/provider or customer-data change.

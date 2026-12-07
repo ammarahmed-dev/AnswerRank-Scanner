@@ -538,6 +538,40 @@ try {
         await page.getByRole('textbox', { name: 'Date published', exact: true }).fill('2026-12-02');
         assert.equal(await page.getByRole('textbox', { name: 'Date published', exact: true }).inputValue(), '2026-12-02', 'focus must not insert a fabricated or duplicated publication date');
         await page.getByRole('textbox', { name: 'Author name', exact: true }).fill('Example author');
+        const published = page.getByRole('textbox', { name: 'Date published', exact: true });
+        const modified = page.getByRole('textbox', { name: 'Date modified', exact: true });
+        const articleOutput = page.getByRole('textbox', { name: 'Article JSON-LD', exact: true });
+        const download = page.getByRole('button', { name: 'Download', exact: true });
+        for (const invalid of ['2026-02-30', '1900-02-29', '2026-04-31', '2026-12-02T24:00:00Z']) {
+          await published.fill(invalid);
+          await until(async () => await open.isDisabled() && await download.isDisabled() && (await articleOutput.inputValue()) === '', 'invalid publication blocks output and review');
+          assert.match(await page.locator('.faq-tool-warnings').innerText(), /real publish date/);
+          assert.equal(await published.inputValue(), invalid, 'invalid input remains available for correction');
+        }
+        await noOverflow();
+        await screenshot(`article-calendar-invalid-${width}`, true);
+        const exactPublished = '2024-02-29T23:30:45.123-02:00';
+        const exactModified = '2024-03-01T03:30:45.123+02:00';
+        await published.fill(exactPublished);
+        await modified.fill('2024-02-30T03:30:45.123+02:00');
+        await until(async () => await download.isDisabled() && (await articleOutput.inputValue()) === '', 'invalid modification blocks export');
+        assert.match(await page.locator('.faq-tool-warnings').innerText(), /real modified date/);
+        await modified.fill('2024-03-01T03:29:45.123+02:00');
+        await until(async () => (await page.locator('.faq-tool-warnings').innerText()).includes('earlier'), 'timezone-aware ordering');
+        await modified.fill(exactModified);
+        await until(async () => await download.isEnabled() && await open.isEnabled(), 'correct dates restore export and review');
+        const exactOutput = await articleOutput.inputValue();
+        const exactJson = JSON.parse(exactOutput.replace(/^<script[^>]*>\s*/, '').replace(/\s*<\/script>$/, ''));
+        assert.equal(exactJson.datePublished, exactPublished);
+        assert.equal(exactJson.dateModified, exactModified);
+        const downloaded = page.waitForEvent('download');
+        await download.click();
+        const file = await downloaded;
+        assert.equal(file.suggestedFilename(), 'article-schema.html');
+        assert.equal(await readFile(await file.path(), 'utf8'), exactOutput);
+        await noOverflow();
+        await screenshot(`article-calendar-repaired-${width}`, true);
+
       } else {
         await page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('How do I review a draft?');
         await page.getByRole('textbox', { name: 'Answer 1', exact: true }).fill('Use this local review marker example, edit it, then test the published URL.');
@@ -599,6 +633,7 @@ try {
       assert.equal(await review.getByRole('status').count(), 0);
     }
   }
+  checks.push('Article generator dates at 1280/390/320: impossible calendar/24-hour inputs block output, download and review; errors preserve editable input; valid leap/timezone/fraction dates export exactly, chronological ordering retained');
   checks.push('FAQ/Article/Organization generator review at 1280/390/320: exact local JSON snapshot, manual check/edit, unchanged HTML export, changed-generator warning without lost edits, explicit close/reopen, no validation requests or snippet payloads/private storage');
 
   // Pasted code stays local; synthetic marker must never reach requests or storage.
