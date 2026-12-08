@@ -966,7 +966,10 @@ try {
       await page.setViewportSize({ width, height: 900 });
       await goto(`/tools/${tool}`);
       await page.getByRole('textbox', { name: 'Page URL', exact: true }).fill('https://meta.example.invalid/page');
-      for (const fixture of imageCases) {
+      for (const sample of imageCases) {
+        // Unique fixture URLs prevent Chromium's decoded-image reuse from skipping the request assertion.
+        const suffix = `?fixture=${tool}-${width}-${sample.name}`;
+        const fixture = { ...sample, raw: sample.expected ? sample.raw + suffix : sample.raw, expected: sample.expected ? sample.expected + suffix : null };
         imageCase = fixture;
         const count = imageRequests.length;
         await page.getByRole('button', { name: 'Check meta tags', exact: true }).click();
