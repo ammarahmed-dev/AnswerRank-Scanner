@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, AlertTriangle, Loader2, Tags, XCircle } from "lucide-react";
+import { resolveMetaPreviewImage } from "@/lib/meta-preview";
 import type { MetaReport } from "@/lib/meta-check";
 
 const CLIENT_STORAGE_KEY = "aeocheck_client_id_v1";
@@ -58,6 +59,7 @@ export default function MetaTagChecker() {
   }
 
   const v = result?.values;
+  const previewImage = v ? resolveMetaPreviewImage(v.ogImage, result?.fetchedUrl, v.baseHref) : null;
   const previewHost = result?.fetchedUrl ? host(result.fetchedUrl) : "Fetched host unavailable";
   const fails = result?.checks.filter((c) => c.status === "fail").length ?? 0;
   const warns = result?.checks.filter((c) => c.status === "warn").length ?? 0;
@@ -92,11 +94,11 @@ export default function MetaTagChecker() {
               <span className="meta-serp-desc">{clip(v.description || "No meta description. Search engines will pick text from the page.", 160)}</span>
             </div>
             <div className="meta-card" aria-label="Illustrative social card preview">
-              {v.ogImage && !imageFailed ? (
+              {previewImage && !imageFailed ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={v.ogImage} alt="" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} />
+                <img src={previewImage} alt="" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} />
               ) : (
-                <div className="meta-card-empty">{v.ogImage ? "og:image could not be loaded" : "No og:image"}</div>
+                <div className="meta-card-empty">{v.ogImage ? (previewImage ? "og:image could not be loaded" : "Image preview unavailable") : "No og:image"}</div>
               )}
               <div className="meta-card-body">
                 <span>{previewHost}</span>
@@ -105,6 +107,14 @@ export default function MetaTagChecker() {
               </div>
             </div>
           </div>
+
+          {v.ogImage && (
+            <div className="crawler-verdict meta-image-source">
+              <p className="crawler-verdict-meta">og:image value: {v.ogImage}</p>
+              <p className="crawler-verdict-meta">Preview image URL: {previewImage ?? "Unavailable: an HTTP(S) image URL without credentials could not be resolved from this response."}</p>
+              <p className="crawler-verdict-meta">Image references use the fetched page and its first base href, when available. Older responses without a fetched source can preview absolute HTTP(S) URLs only. CSP, rendered changes and platform image selection are not reproduced. Loading here does not prove a social platform can fetch or display the image.</p>
+            </div>
+          )}
 
           <ul className="extract-list">
             {result.checks.map((c) => (

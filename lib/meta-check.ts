@@ -20,6 +20,8 @@ export type MetaValues = {
   ogTitle: string;
   ogDescription: string;
   ogImage: string;
+  /** First returned base[href], kept raw; absent in older responses or documents without one. */
+  baseHref?: string;
   ogUrl: string;
   ogType: string;
   twitterCard: string;
@@ -36,6 +38,7 @@ export function extractMeta(html: string): MetaValues {
   const meta = (selector: string) => ($(selector).first().attr("content") ?? "").trim();
   const allMeta = (name: string) => $(`meta[name="${name}" i]`).toArray()
     .map((node) => ($(node).attr("content") ?? "").trim()).filter(Boolean).join(", ");
+  const baseHref = $("base[href]").first().attr("href");
   const og = (name: string) => meta(`meta[property="og:${name}" i], meta[name="og:${name}" i]`);
   return {
     title: $("title").first().text().replace(/\s+/g, " ").trim(),
@@ -48,6 +51,7 @@ export function extractMeta(html: string): MetaValues {
     ogTitle: og("title"),
     ogDescription: og("description"),
     ogImage: og("image"),
+    ...(baseHref !== undefined ? { baseHref } : {}),
     ogUrl: og("url"),
     ogType: og("type"),
     twitterCard: meta('meta[name="twitter:card" i]'),
