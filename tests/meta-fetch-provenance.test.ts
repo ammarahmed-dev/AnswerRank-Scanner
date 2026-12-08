@@ -4,6 +4,7 @@ vi.mock("@/lib/url-safety", () => ({ assertPublicUrl: vi.fn(), safeFetch, pinned
 vi.mock("@/lib/auth-server", () => ({ getAuthContext: async () => ({ user: null, plan: "guest" }) }));
 vi.mock("@/lib/usage-limits", () => ({ reserveUsage, commitUsage, releaseUsage, getClientKey: () => "fixture" }));
 import { POST } from "@/app/api/tools/meta-tag-checker/route";
+import { resolveMetaPreviewImage } from "@/lib/meta-preview";
 import { buildMetaReport } from "@/lib/meta-check";
 const requested = "https://short.example/start";
 const fetched = "https://destination.example/articles/page";
@@ -25,6 +26,16 @@ describe("metadata fetch-source evidence", () => {
     expect(safeFetch.mock.calls[0][0]).toBe(requested);
     expect(commitUsage).toHaveBeenCalledTimes(1);
     expect(releaseUsage).not.toHaveBeenCalled();
+  });
+  it("preserves raw image/base evidence through a redirect with no additional server fetch", async () => {
+    const document = html.replace("</head>", '<base href="../media/"><base href="https://ignored.example/"><meta property="og:image" content="cover.png"></head>');
+    safeFetch.mockResolvedValue({ response: new Response(document, { headers: { "content-type": "text/html" } }), finalUrl: fetched });
+    const data = await (await POST(request())).json();
+    expect(data.values).toMatchObject({ ogImage: "cover.png", baseHref: "../media/" });
+    expect(resolveMetaPreviewImage(data.values.ogImage, data.fetchedUrl, data.values.baseHref)).toBe("https://destination.example/media/cover.png");
+    expect(data.checks).toEqual(buildMetaReport(document, fetched).checks);
+    expect(safeFetch).toHaveBeenCalledTimes(1);
+    expect(commitUsage).toHaveBeenCalledTimes(1);
   });
   it("keeps every value and check unchanged for direct fetches", async () => {
     for (const document of [html, '<html><title>Short</title></html>', '<html><link rel="canonical" href="/articles/page"><meta name="robots" content="noindex"></html>']) {

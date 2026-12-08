@@ -929,6 +929,76 @@ try {
   await page.unroute('**/api/tools/meta-tag-checker');
   checks.push('Meta/Open Graph source evidence: fetched-host versus legacy unknown states, requested identity, redirect-source labels at 1280/390/320; meta checker generic/Googlebot restriction versus scoped no-noindex finding, HTML/header/crawl/indexing limits, illustrative previews, scanner link and failed retry without stale result');
 
+  // Image references belong to the fetched page, never this tool's origin.
+  const imageCases = [
+    { name: 'relative', raw: 'cover.svg', expected: 'https://destination.example.invalid/articles/cover.svg' },
+    { name: 'root', raw: '/images/cover.svg', expected: 'https://destination.example.invalid/images/cover.svg' },
+    { name: 'base', raw: 'cover.svg', base: '../media/', expected: 'https://destination.example.invalid/media/cover.svg' },
+    { name: 'protocol', raw: '//images.example.invalid/cover.svg', expected: 'https://images.example.invalid/cover.svg' },
+    { name: 'long', raw: `/images/${'long-segment-'.repeat(24)}cover.svg`, expected: `https://destination.example.invalid/images/${'long-segment-'.repeat(24)}cover.svg` },
+    { name: 'legacy-relative', raw: '/cover.svg', legacy: true, expected: null },
+    { name: 'legacy-absolute', raw: 'https://images.example.invalid/cover.svg', legacy: true, expected: 'https://images.example.invalid/cover.svg' },
+    { name: 'unsupported', raw: 'data:image/svg+xml,synthetic', expected: null },
+    { name: 'credentials', raw: 'https://user:pass@images.example.invalid/cover.svg', expected: null },
+    { name: 'failed', raw: 'cover.svg', expected: 'https://destination.example.invalid/articles/cover.svg', fail: true },
+    { name: 'recovered', raw: 'cover.svg', base: 'https://images.example.invalid/media/', expected: 'https://images.example.invalid/media/cover.svg' },
+  ];
+  let imageCase = imageCases[0];
+  const imageRequests = [];
+  const routeImages = route => {
+    if (route.request().resourceType() !== 'image') return route.fallback();
+    const request = route.request();
+    imageRequests.push(request.url());
+    assert.equal(request.url(), imageCase.expected, 'only the resolved synthetic image is requested');
+    assert(!request.headers().referer, 'image previews keep no-referrer');
+    if (imageCase.fail) return route.abort();
+    return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="336"><rect width="640" height="336" fill="#245c72"/><text x="32" y="176" fill="white" font-size="32">Synthetic preview fixture</text></svg>' });
+  };
+  await page.route('**/*', routeImages);
+  await page.route('**/api/tools/meta-tag-checker', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+    url: 'https://meta.example.invalid/page',
+    ...(imageCase.legacy ? {} : { fetchedUrl: 'https://destination.example.invalid/articles/page' }),
+    values: { title: 'Synthetic image source example', description: 'Original preview fixture.', ogTitle: 'Synthetic preview', ogDescription: 'Resolved from returned HTML evidence.', ogImage: imageCase.raw, ...(imageCase.base !== undefined ? { baseHref: imageCase.base } : {}) },
+    checks: [{ id: 'og_image', label: 'Open Graph image', status: 'pass', detail: 'Fixture field-presence result; image rendering does not alter grading.' }],
+  }) }));
+  for (const tool of ['meta-tag-checker', 'open-graph-checker']) {
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await goto(`/tools/${tool}`);
+      await page.getByRole('textbox', { name: 'Page URL', exact: true }).fill('https://meta.example.invalid/page');
+      for (const sample of imageCases) {
+        // Unique fixture URLs prevent Chromium's decoded-image reuse from skipping the request assertion.
+        const suffix = `?fixture=${tool}-${width}-${sample.name}`;
+        const fixture = { ...sample, raw: sample.expected ? sample.raw + suffix : sample.raw, expected: sample.expected ? sample.expected + suffix : null };
+        imageCase = fixture;
+        const count = imageRequests.length;
+        await page.getByRole('button', { name: 'Check meta tags', exact: true }).click();
+        const source = page.locator('.meta-image-source');
+        await until(async () => await source.count() === 1 && (await source.innerText()).includes(`og:image value: ${fixture.raw}`) && (await source.innerText()).includes(`Preview image URL: ${fixture.expected ?? "Unavailable:"}`), 'image source evidence');
+        const img = page.locator('.meta-card img');
+        if (fixture.expected && !fixture.fail) {
+          await until(async () => await img.count() === 1 && await img.evaluate(node => node.complete && node.naturalWidth > 0), 'resolved image loaded');
+          assert.equal(await img.getAttribute('src'), fixture.expected);
+          assert.equal(imageRequests.length, count + 1);
+        } else {
+          await page.getByText(fixture.fail ? 'og:image could not be loaded' : 'Image preview unavailable', { exact: true }).waitFor();
+          assert.equal(await img.count(), 0);
+          assert.equal(imageRequests.length, count + (fixture.fail ? 1 : 0));
+        }
+        assert((await source.innerText()).includes(`Preview image URL: ${fixture.expected ?? 'Unavailable:'}`));
+        assert.match(await source.innerText(), /CSP, rendered changes and platform image selection are not reproduced/);
+        assert.equal(await page.locator('.extract-list .is-allowed').count(), 1, 'image loading never changes the scanner field grade');
+        await noOverflow();
+        const bounds = await source.evaluate(node => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()].map(r => ({ left: r.left, right: r.right })); });
+        assert(bounds.every(r => r.left >= 0 && r.right <= width + 1), 'raw and resolved source text fits');
+        if (['base', 'long', 'legacy-relative', 'failed', 'recovered'].includes(fixture.name)) await screenshot(`meta-image-${tool}-${fixture.name}-${width}`, true);
+      }
+    }
+  }
+  await page.unroute('**/*', routeImages);
+  await page.unroute('**/api/tools/meta-tag-checker');
+  checks.push('Meta/Open Graph image references at 1280/390/320: fetched-directory/root/protocol/base resolution, raw evidence, exact intercepted image URL with no referrer, legacy unknown/absolute, unsupported schemes/credentials without request, failed image and successful retry; no live image fetch, field grades unchanged');
+
   let sitemapOutcome = 'complete';
   const sitemapFixtures = {
     complete: { kind: 'index', urlCount: 60000, indexCoverage: { listed: 2, selected: 2, parsed: 2 }, children: [{ url: 'https://sitemap.example.invalid/a.xml', urlCount: 30000 }, { url: 'https://sitemap.example.invalid/b.xml', urlCount: 30000 }], issues: [], tone: 'good' },

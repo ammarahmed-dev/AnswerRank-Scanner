@@ -23,6 +23,19 @@ describe("meta checker", () => {
     expect(v.ogImage).toBe("https://example.com/og.png");
   });
 
+  it("retains only the first base href as raw preview evidence without changing grades", () => {
+    const html = good.replace("<title>", '<base target="_blank"><base href="../media/?a=1&amp;b=2"><base href="https://ignored.test/"><title>');
+    const report = buildMetaReport(html, "https://example.com/posts/item");
+    expect(report.values.baseHref).toBe("../media/?a=1&b=2");
+    expect(report.values.ogImage).toBe("https://example.com/og.png");
+    expect(report.checks).toEqual(buildMetaReport(good, "https://example.com/posts/item").checks);
+  });
+
+  it("distinguishes no base href from an explicitly empty first base", () => {
+    expect(extractMeta(good).baseHref).toBeUndefined();
+    expect(extractMeta(good.replace("<title>", '<base href=""><base href="https://ignored.test/"><title>')).baseHref).toBe("");
+  });
+
   it("passes a well-formed head using the scanner's own grading", () => {
     const s = byId(buildMetaReport(good, "https://example.com/"));
     expect(s).toMatchObject({ title: "pass", meta_desc: "pass", canonical: "pass", og_tags: "pass", og_image: "pass", robots_meta: "pass", viewport: "pass", lang: "pass", twitter_card: "pass" });
