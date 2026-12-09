@@ -28,3 +28,7 @@ supabase/.temp/
 
 # Search Console performance is private; existing tracked files are notices only.
 reports/gsc-feedback-*.md
+
+# Private GSC plaintext/key scratch copies must never enter Git.
+/private-gsc/
+reports/gsc-private-*

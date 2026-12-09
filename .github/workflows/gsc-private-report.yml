@@ -1,0 +1,55 @@
+name: GSC Private Report (encrypted)
+
+# Explicit repository-writer request only. Never triggered by a PR, fork, schedule or main release.
+on:
+  push:
+    branches: ["claude/gsc-private-*"]
+    paths: [".github/gsc-private-request.json"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gsc-private-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  collect:
+    if: github.repository == 'ammarahmed-dev/AnswerRank-Scanner' && !github.event.deleted
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out trusted collector from protected main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: collector
+          persist-credentials: false
+      - name: Read only the public recipient request from the triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: request
+          persist-credentials: false
+          sparse-checkout: .github/gsc-private-request.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect and encrypt read-only evidence without plaintext files or logs
+        env:
+          GSC_CLIENT_EMAIL: ${{ secrets.GSC_CLIENT_EMAIL }}
+          GSC_PRIVATE_KEY: ${{ secrets.GSC_PRIVATE_KEY }}
+          GSC_REQUEST_FILE: ${{ github.workspace }}/request/.github/gsc-private-request.json
+          GSC_ENCRYPTED_FILE: ${{ runner.temp }}/gsc-private-report.json
+        run: |
+          export GSC_COLLECTOR_SHA="$(git -C collector rev-parse HEAD)"
+          node collector/scripts/gsc-private-report.mjs
+      - name: Upload ciphertext only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gsc-private-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gsc-private-report.json
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
