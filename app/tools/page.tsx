@@ -35,7 +35,7 @@ const TOOLS = [
     href: "/tools/schema-checker",
     icon: Code2,
     name: "Schema Markup Checker",
-    text: "Inspect a page's JSON-LD: which types it has, which required properties are missing.",
+    text: "Check a URL or paste JSON-LD locally. Inspect syntax, types and selected fields, then edit, retest and download your JSON.",
   },
   {
     href: "/tools/meta-tag-checker",
@@ -53,7 +53,7 @@ const TOOLS = [
     href: "/tools/faq-schema-validator",
     icon: Code2,
     name: "FAQ Schema Validator",
-    text: "Check a page's FAQPage markup: whether it parses, which questions it lists and what is missing.",
+    text: "Check a URL or paste FAQPage JSON-LD locally for focused question and answer field checks.",
   },
   {
     href: "/tools/sitemap-checker",
@@ -110,6 +110,16 @@ export default function ToolsIndexPage() {
             <h1>Free AEO Tools</h1>
             <p>Small, focused tools that fix one technical AI-search problem each. No signup required.</p>
           </div>
+          <section className="llms-tool-faq schema-toolkit" id="schema-toolkit" aria-labelledby="schema-toolkit-heading">
+            <h2 id="schema-toolkit-heading">Schema Toolkit: build, check and repair JSON-LD</h2>
+            <p>Already have code? <Link href="/tools/schema-checker">Check your JSON-LD</Link> before publishing, or inspect a published page URL. Pasted JSON is checked in your browser without uploading or storing it.</p>
+            <ol>
+              <li><strong>Start from your page facts.</strong> Use the <Link href="/tools/faq-schema-generator">FAQ</Link>, <Link href="/tools/article-schema-generator">Article</Link> or <Link href="/tools/organization-schema-generator">Organization generator</Link>. Each can open an editable JSON snapshot in its local checker.</li>
+              <li><strong>Find and repair a specific issue.</strong> Try the <Link href="/tools/schema-checker#schema-repair-examples">broken and repaired examples</Link>, edit the code, retest and download your JSON. For question and answer fields, use the <Link href="/tools/faq-schema-validator">focused FAQ checker</Link>.</li>
+              <li><strong>Publish and verify again.</strong> Compare the markup with visible page content, check the deployed URL and use <a href="https://validator.schema.org/" target="_blank" rel="noopener noreferrer">Schema Markup Validator</a> for broader vocabulary checks. Follow the <Link href="/blog/how-to-check-schema-markup">source-location repair guide</Link> when editing a template.</li>
+            </ol>
+            <p>These tools check JSON syntax and selected fields. Unsupported types are unassessed; nested entities, contexts and property value types are not generally validated. A passing check does not establish search-feature eligibility or observed AI citations.</p>
+          </section>
           <div className="tools-grid">
             {TOOLS.map(({ href, icon: Icon, name, text }) => (
               <Link key={href} href={href} className="surface tools-card">

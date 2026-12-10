@@ -9,7 +9,7 @@ import SchemaChecker from "./SchemaChecker";
 export const metadata: Metadata = buildPageMetadata({
   title: "Free Schema Markup Checker (JSON-LD) | AEOCheck",
   description:
-    "Free schema markup checker: inspect JSON-LD on any URL, find schema types and missing properties, and learn how to verify Google rich-result eligibility.",
+    "Check a URL or paste JSON-LD locally. Inspect syntax, types and selected fields; edit, retest and download your JSON. Free, with no signup.",
   path: "/tools/schema-checker",
 });
 
@@ -61,7 +61,7 @@ const schema = [
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Any",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: "Free tool that inspects a page's JSON-LD structured data and flags missing properties.",
+    description: "Check a page URL or paste JSON-LD locally for syntax, detected types and selected-field checks; edit, retest and download JSON.",
   },
   {
     "@context": "https://schema.org",
@@ -96,7 +96,7 @@ export default function SchemaCheckerPage() {
               </div>
             ))}
             <p>
-              Need help interpreting results? Follow the{" "}
+              Choose a starting point in the <Link href="/tools#schema-toolkit">Schema Toolkit</Link>. Need help interpreting results? Follow the{" "}
               <Link href="/blog/how-to-check-schema-markup">step-by-step schema markup checking guide</Link>, build FAQ markup with the{" "}
               <Link href="/tools/faq-schema-generator">FAQ schema generator</Link>, or learn about the{" "}
               <Link href="/blog/technical-aeo-guide">technical AEO fundamentals</Link>.

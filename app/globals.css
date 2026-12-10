@@ -10557,6 +10557,9 @@ textarea.contact-control {
 .faq-tool .llms-tool-result { margin-top: 26px; }
 
 .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 960px; margin: 0 auto; }
+.schema-toolkit { margin: 0 auto 40px; scroll-margin-top: 100px; }
+.schema-toolkit ol { list-style: decimal; padding-left: 24px; margin: 18px 0; display: grid; gap: 14px; }
+.schema-toolkit p + p { margin-top: 14px; }
 .tools-card { display: grid; gap: 8px; padding: 22px; border: 1px solid var(--color-line); text-decoration: none; transition: border-color 0.15s, transform 0.15s; }
 .tools-card:hover { border-color: var(--color-primary); transform: translateY(-2px); }
 .tools-card svg { color: var(--color-primary); }
