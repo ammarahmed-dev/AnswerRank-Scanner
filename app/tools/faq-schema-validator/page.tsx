@@ -9,7 +9,7 @@ import SchemaChecker from "../schema-checker/SchemaChecker";
 export const metadata: Metadata = buildPageMetadata({
   title: "Free FAQ Schema Checker & Validator | AEOCheck",
   description:
-    "Check FAQ schema on any URL. Detect FAQPage JSON-LD, missing questions or answers, and invalid code. Free FAQ schema checker and validator.",
+    "Check FAQPage JSON-LD from a URL or paste code locally. Find syntax and question/answer field issues, edit, retest and download JSON. Free, no signup.",
   path: "/tools/faq-schema-validator",
 });
 
@@ -67,7 +67,7 @@ const schema = [
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Any",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: "Free tool that validates FAQPage structured data on a page.",
+    description: "Check a page URL or paste FAQPage JSON-LD locally for syntax and selected question/answer fields; edit, retest and download JSON.",
   },
   {
     "@context": "https://schema.org",
@@ -93,6 +93,7 @@ export default function FaqSchemaValidatorPage() {
           <SchemaChecker focus="faq" />
           <div className="llms-tool-faq">
             <h2>How to check FAQ schema</h2>
+            <p>Start with your code or page URL, or choose a generator and repair examples from the <Link href="/tools#schema-toolkit">Schema Toolkit</Link>.</p>
             <p>Paste the public URL of a page containing visible questions and answers. The checker reads JSON-LD blocks and reports whether FAQPage exists and its question and answer fields are present. It does not validate Microdata, RDFa or Google search feature eligibility.</p>
             <p>Google stopped showing FAQ rich results on May 7, 2026. Keep your FAQ markup accurate if you use it to describe real page content, but do not add it expecting a Google FAQ dropdown. See the <a href="https://developers.google.com/search/updates" target="_blank" rel="noopener noreferrer">Google Search documentation changelog</a> for the announcement.</p>
           </div>

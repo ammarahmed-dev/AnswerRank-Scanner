@@ -65,13 +65,14 @@ Scoped technical SEO, applicable structured-data and existing-page content impro
 - ${SITE_URL}/tools/llms-txt-generator: generate an llms.txt file from a site's key pages
 - ${SITE_URL}/tools/ai-crawler-checker: check which AI crawlers a robots.txt allows or blocks
 - ${SITE_URL}/tools/ai-readiness-badge: embeddable AI readiness score badge
-- ${SITE_URL}/tools/schema-checker: inspect a page's JSON-LD and missing schema properties
+- ${SITE_URL}/tools#schema-toolkit: build, check, repair and retest JSON-LD with existing tools
+- ${SITE_URL}/tools/schema-checker: check a URL or paste JSON-LD locally for syntax, types and selected fields; edit, retest and download JSON
 - ${SITE_URL}/tools/content-extractability: test which page sections AI engines can quote
 - ${SITE_URL}/tools/faq-schema-generator: generate FAQPage JSON-LD from questions and answers
 - ${SITE_URL}/tools/meta-tag-checker: check title, description, canonical and social tags with previews
 - ${SITE_URL}/tools/robots-txt-tester: test whether a URL is allowed or blocked for any crawler
 - ${SITE_URL}/tools/open-graph-checker: check Open Graph and Twitter card tags with a social preview
-- ${SITE_URL}/tools/faq-schema-validator: validate FAQPage structured data on a page
+- ${SITE_URL}/tools/faq-schema-validator: check a URL or paste FAQPage JSON-LD locally for syntax and selected question/answer fields
 - ${SITE_URL}/tools/sitemap-checker: validate a sitemap.xml and spot-check its URLs
 - ${SITE_URL}/tools/robots-txt-generator: generate a robots.txt with a policy for AI crawlers
 - ${SITE_URL}/tools/article-schema-generator: generate Article or BlogPosting JSON-LD

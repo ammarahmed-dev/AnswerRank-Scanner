@@ -1063,6 +1063,31 @@ try {
   await page.unroute('**/api/tools/sitemap-checker');
   checks.push('Sitemap index desktop/mobile: totals scoped to parsed children, selected/listed coverage and partial/failed/legacy caution, 60000 combined URLs without file-limit claim, impossible lastmod warning, standalone control, scanner link and failed retry clearing');
 
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await goto('/tools#schema-toolkit');
+    const toolkit = page.getByRole('region', { name: 'Schema Toolkit: build, check and repair JSON-LD', exact: true });
+    await toolkit.waitFor();
+    assert.equal(await toolkit.locator('ol > li').count(), 3);
+    await noOverflow();
+    const outside = await toolkit.evaluate(el => {
+      const range = document.createRange(); range.selectNodeContents(el);
+      return [...range.getClientRects()].some(r => r.left < -1 || r.right > innerWidth + 1);
+    });
+    assert.equal(outside, false, 'Toolkit text fits the viewport');
+    await screenshot(`schema-toolkit-${width}`, true);
+    await toolkit.getByRole('link', { name: 'Check your JSON-LD', exact: true }).click();
+    await page.waitForURL(origin + '/tools/schema-checker');
+    assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /paste JSON-LD locally/);
+    await page.getByRole('button', { name: 'Paste JSON-LD', exact: true }).click();
+    await page.getByRole('textbox', { name: 'JSON-LD code', exact: true }).waitFor();
+    await goto('/tools/faq-schema-validator');
+    assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /paste code locally/);
+    await page.getByRole('link', { name: 'Schema Toolkit', exact: true }).click();
+    await page.waitForURL(origin + '/tools#schema-toolkit');
+    await noOverflow();
+  }
+  checks.push('Schema Toolkit discovery at 1280/390/320: server-rendered task path, text bounds, existing canonical checker/paste entry, matching metadata and FAQ return journey');
   assert.deepEqual(errors, [], 'Browser page errors');
   await writeFile(`${output}/checks.json`, JSON.stringify({ checks, pageErrors: errors, synthetic: true }, null, 2));
   console.log(JSON.stringify({ passed: checks, pageErrors: errors, screenshots: output }));
