@@ -69,15 +69,22 @@ export async function collectReport(query, now = new Date()) {
   }
   const periods = { current: await period(windows.current), previous: await period(windows.previous) };
   const daily = await table({ startDate: windows.previous.startDate, endDate: windows.current.endDate }, ["date"], [], { pageSize: 60, maxPages: 1 });
-  // Focus costly query/device breakdowns on four existing tool/blog pages with observed impressions.
+  // Keep the returned click driver even when impression-only ranking would omit it.
+  // Four slots and the existing request budget stay unchanged; missing rows are not zero traffic.
   const pages = new Map();
   for (const period of [periods.current, periods.previous]) {
     for (const row of period.pages.rows) {
       const page = row.keys[0];
-      if (/^https:\/\/(?:www\.)?aeocheck\.co\/(?:tools|blog)\//.test(page)) pages.set(page, (pages.get(page) ?? 0) + row.impressions);
+      if (/^https:\/\/(?:www\.)?aeocheck\.co\/(?:tools|blog)\//.test(page)) {
+        const prior = pages.get(page) ?? { page, clicks: 0, impressions: 0 };
+        pages.set(page, { page, clicks: prior.clicks + row.clicks, impressions: prior.impressions + row.impressions });
+      }
     }
   }
-  const selected = [...pages].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 4).map(([page]) => page);
+  const byImpressions = (a, b) => b.impressions - a.impressions || a.page.localeCompare(b.page);
+  const ranked = [...pages.values()].sort(byImpressions);
+  const clickLeader = [...ranked].filter(row => row.clicks > 0).sort((a, b) => b.clicks - a.clicks || byImpressions(a, b))[0]?.page ?? null;
+  const selected = [...(clickLeader ? [clickLeader] : []), ...ranked.filter(row => row.page !== clickLeader).map(row => row.page)].slice(0, 4);
   const pageBreakdowns = [];
   for (const page of selected) {
     const filters = [{ dimension: "page", operator: "equals", expression: page }];
@@ -88,7 +95,8 @@ export async function collectReport(query, now = new Date()) {
     pageBreakdowns.push({ page, current: await breakdown(windows.current), previous: await breakdown(windows.previous) });
   }
   const report = { version: 1, site: SITE, collectedAt: now.toISOString(), searchType: "web", dataState: "final", windows, periods, daily, pageBreakdowns, requests,
-    limits: ["Three-day lag is a conservative request cutoff, not a completeness guarantee.", "Query anonymization and API top-row limits apply even when capped is false.", "A full bounded page is conservatively capped; property totals are not query sums.", "Missing date/query/page rows do not prove zero traffic.", "Average positions mix queries/devices/countries; seven-day movement is alert-only.", "Four page breakdowns are selected from returned tool/blog pages, not all URLs."] };
+    pageBreakdownSelection: { strategy: "combined-period click leader, then impression leaders", maxPages: 4, clickLeader },
+    limits: ["Three-day lag is a conservative request cutoff, not a completeness guarantee.", "Query anonymization and API top-row limits apply even when capped is false.", "A full bounded page is conservatively capped; property totals are not query sums.", "Missing date/query/page rows do not prove zero traffic.", "Average positions mix queries/devices/countries; seven-day movement is alert-only.", "Four page breakdowns use returned tool/blog rows only: one positive-click leader across both periods, then impression leaders; not all URLs or conversions."] };
   if (Buffer.byteLength(JSON.stringify(report)) > MAX_REPORT_BYTES) fail();
   return report;
 }

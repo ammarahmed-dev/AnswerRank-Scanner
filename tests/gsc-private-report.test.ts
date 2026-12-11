@@ -67,6 +67,34 @@ describe("private GSC evidence and delivery", () => {
     for (const data of [null, [], { error: "synthetic" }, { rows: {} }, { rows: [{ ...row(["query"]), clicks: "1" }] }, { rows: [{ ...row(["query"]), ctr: 2 }] }, { rows: [row(["query", "page"])] }]) expect(() => validateRows(data, ["query"], 10)).toThrow();
     expect(validateRows({}, [], 1)).toEqual([]);
   });
+  it("retains a low-impression click leader and fills only the other three slots by impressions", async () => {
+    const pages = Array.from({ length: 5 }, (_, i) => ({ ...row(["page"], 100 - i), clicks: 0, ctr: 0, keys: [`https://www.aeocheck.co/tools/fixture-${i}`] }));
+    pages.push({ ...row(["page"], 2), clicks: 2, ctr: 1, keys: ["https://www.aeocheck.co/tools/fixture-click-driver"] });
+    const report = await collectReport(async (body: QueryBody) => ({ rows: body.dimensions.join() === "page" ? pages : [] }), now);
+    expect(report.pageBreakdowns.map(p => p.page)).toEqual(["fixture-click-driver", "fixture-0", "fixture-1", "fixture-2"].map(p => `https://www.aeocheck.co/tools/${p}`));
+    expect(report.pageBreakdownSelection).toMatchObject({ maxPages: 4, clickLeader: pages[5].keys[0] });
+    expect(report.requests).toBe(27);
+    for (const p of report.pageBreakdowns) expect(p.current.queryDevice.filters).toEqual([{ dimension: "page", operator: "equals", expression: p.page }]);
+  });
+  it("uses an impression fallback for no returned clicks, with deterministic ties and no duplicate slots", async () => {
+    const pages = ["b", "a", "c", "d", "e"].map(name => ({ ...row(["page"], 10), clicks: 0, ctr: 0, keys: [`https://www.aeocheck.co/blog/fixture-${name}`] }));
+    const report = await collectReport(async (body: QueryBody) => ({ rows: body.dimensions.join() === "page" ? pages : [] }), now);
+    expect(report.pageBreakdowns.map(p => p.page)).toEqual(["a", "b", "c", "d"].map(p => `https://www.aeocheck.co/blog/fixture-${p}`));
+    expect(report.pageBreakdownSelection.clickLeader).toBeNull();
+    expect(new Set(report.pageBreakdowns.map(p => p.page)).size).toBe(4);
+  });
+  it("uses both periods for the click leader while excluding non-tool/blog destinations", async () => {
+    const leader = "https://www.aeocheck.co/tools/fixture-prior-driver";
+    const report = await collectReport(async (body: QueryBody) => ({ rows: body.dimensions.join() === "page" ? [
+      { ...row(["page"], 200), clicks: 100, ctr: 0.5, keys: ["https://www.aeocheck.co/"] },
+      { ...row(["page"], 5), clicks: body.startDate === "2026-10-12" ? 3 : 0, ctr: 0, keys: [leader] },
+      ...Array.from({ length: 5 }, (_, i) => ({ ...row(["page"], 100 - i), clicks: 0, ctr: 0, keys: [`https://www.aeocheck.co/blog/fixture-${i}`] })),
+    ] : [] }), now);
+    expect(report.pageBreakdownSelection.clickLeader).toBe(leader);
+    expect(report.pageBreakdowns[0].page).toBe(leader);
+    expect(report.pageBreakdowns).toHaveLength(4);
+    expect(report.pageBreakdowns.some(p => p.page === "https://www.aeocheck.co/")).toBe(false);
+  });
   it("encrypts exact synthetic data without plaintext leakage and rejects tampering/wrong recipient", () => {
     const report = { site: SITE, queries: ["private-query-canary", "سکیما مثال", "例子 💡"], clicks: 777, token: "synthetic-token-canary" };
     const envelope = sealReport(report, keys.publicKey, requestId);
