@@ -29,3 +29,8 @@ A GTM operator must review native Custom Event triggers for the exact names abov
 Verify allowed events and consent behavior with Tag Assistant plus actual GA4 receipt in the authorized account. Confirm failure/retry behavior, deduplication and sanitized page context before treating event totals as reliable conversions. No new dashboard, vendor, API key or GTM publication is introduced by this repository release. Existing guide-to-scanner/sample links are tested, but guide-level acquisition attribution remains unverified.
 
 Primary implementation reference: https://developers.google.com/tag-platform/tag-manager/datalayer (event handlers, custom triggers, variable persistence and consent APIs). GTM configuration inspection does not provide current GSC/GA4 performance. Compare matching dated windows only after real delivery is verified; private metrics stay outside this repository.
+
+
+## Fresh acceptance review, 11 December 2026
+
+The public container was retrieved again read-only. A GA destination is present, but literal rules for scanner/service outcome events and their event-version marker are absent from this resource. This is configuration inspection only, not exhaustive dynamic-rule, runtime consent or GA receipt verification. No account settings, tags or instrumentation changed. See [organic asset measurement plan](ORGANIC-ASSET-PLAN.md) for the evidence inventory, consent/destination gate, private financial/operating records and handover backlog. Do not interpret missing report access as zero conversions.
