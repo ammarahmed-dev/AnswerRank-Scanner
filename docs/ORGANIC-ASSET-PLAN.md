@@ -37,3 +37,7 @@ Internal milestones: first ten paying customers with repeat use; first $500 mont
 - [Tag Manager data layer](https://developers.google.com/tag-platform/tag-manager/datalayer): queued messages and event processing, not historical reporting receipts.
 
 Full audit, historical exposure cleanup, provider authentication, GA/GTM acceptance, financial reconciliation and transferability verification remain open. Test and production receipts belong in the focused PR; no business gain is inferred from merging it.
+
+## Operating procedure, 12 December 2026
+
+The [operations handover runbook](OPERATIONS-HANDOVER.md) now documents exact release/recovery checks, reproducible code versus hosted backup boundaries, support handling and a private ownership/transfer register. Framework-mediated Critters use is demonstrated rather than inferred absent from app imports. Account transfer, rollback eligibility/drill, hosted backup restore, IP rights and business receipts remain unverified; no operations-readiness or profitability claim.

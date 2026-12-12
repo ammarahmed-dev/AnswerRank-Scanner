@@ -1,3 +1,7 @@
+## 2026-12-12 — Operations and handover runbook
+
+Added source-verified release/recovery, backup acceptance, support and dependency/account/IP ownership procedures for the organic asset plan. Corrected the earlier source-only Critters inference: Next's enabled CSS postprocessing can load it dynamically, demonstrated with the installed real function. No app/UI, dependency/config, tracking, auth/payment, secret/provider or customer-data changes. Hosted restore, rollback drill, actual account/IP transfer, financial/conversion acceptance and full security audit remain open. This is operational documentation, not measured business growth or transfer readiness.
+
 # 2026-12-11 - Complete click-driver coverage within private organic measurement
 
 Reserve a focused private GSC slot for the returned tool/blog positive click leader across paired periods, then fill by impressions without duplicates. Keep four slots and all API/scope/encryption/output budgets unchanged; disclose selection method in the encrypted report. No public site or tracking behavior change. Three synthetic regressions cover low-impression click demand, zero-click deterministic fallback and prior-period/eligible-page selection; actual prior selection fails the click-driver regressions. Real expanded collection/decryption is a release acceptance gate.
