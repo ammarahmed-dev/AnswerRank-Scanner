@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SERVICE_ENGAGEMENTS, SERVICE_PLATFORMS, serviceSource, type ServiceEnquiry, type ServiceErrors } from "@/lib/service-enquiry";
 
+import { useServiceScope } from "./ServiceScope";
 import { emitFunnelEvent } from "@/lib/funnel-events";
 
 type SubjectOption =
@@ -45,7 +46,9 @@ export default function ContactForm({ services = false }: { services?: boolean }
   const formStarted = useRef(false);
   const leadSaved = useRef(false);
   const [values, setValues] = useState<ContactFormValues>(() => ({ ...INITIAL_VALUES, subject: services ? "Optimization services" : "General question" }));
-  const [service, setService] = useState<Omit<ServiceEnquiry, "source">>({ website: "", platform: "unsure", engagement: "unsure" });
+  const [engagement, setEngagement] = useServiceScope();
+  const [fields, setService] = useState<Pick<ServiceEnquiry, "website" | "platform">>({ website: "", platform: "unsure" });
+  const service = { ...fields, engagement };
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
   const isUpgradeRequest = searchParams.get("subject") === "upgrade";
@@ -135,6 +138,18 @@ export default function ContactForm({ services = false }: { services?: boolean }
     );
   }
 
+  const scopeField = (
+    <div className="contact-field">
+      <label htmlFor="service-engagement">Help needed (optional)</label>
+      <select id="service-engagement" className="contact-control" value={service.engagement} disabled={isDisabled}
+        aria-invalid={!!errors.engagement} aria-describedby="service-engagement-error"
+        onChange={event => setEngagement(event.target.value as ServiceEnquiry["engagement"])}>
+        {SERVICE_ENGAGEMENTS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+      <span id="service-engagement-error" className="contact-error">{errors.engagement}</span>
+    </div>
+  );
+
   return (
     <form className={`contact-form${isServiceForm ? " service-enquiry-form" : ""}`} onSubmit={handleSubmit} noValidate
       onFocusCapture={() => {
@@ -143,6 +158,7 @@ export default function ContactForm({ services = false }: { services?: boolean }
           emitFunnelEvent("service_form_start", { source: serviceSource(searchParams.get("source")), engagement: service.engagement });
         }
       }}>
+      {services && scopeField}
       {isUpgradeRequest && (
         <div className="contact-upgrade-note">
           Tell us which plan you want and we&apos;ll help activate access manually.
@@ -222,15 +238,7 @@ export default function ContactForm({ services = false }: { services?: boolean }
           </select>
           <span id="service-platform-error" className="contact-error">{errors.platform}</span>
         </div>
-        <div className="contact-field">
-          <label htmlFor="service-engagement">Help needed (optional)</label>
-          <select id="service-engagement" className="contact-control" value={service.engagement} disabled={isDisabled}
-            aria-invalid={!!errors.engagement} aria-describedby="service-engagement-error"
-            onChange={event => setService(previous => ({ ...previous, engagement: event.target.value as ServiceEnquiry["engagement"] }))}>
-            {SERVICE_ENGAGEMENTS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
-          <span id="service-engagement-error" className="contact-error">{errors.engagement}</span>
-        </div>
+        {!services && scopeField}
         {errors.source && <p className="contact-error" role="alert">{errors.source}</p>}
       </>}
 

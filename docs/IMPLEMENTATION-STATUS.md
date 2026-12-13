@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-14 — Preserve the requested service package
+
+Each service card now names its destination and selects the matching editable option at the top of the dedicated form. Same-page navigation keeps the draft and existing source. The choice stays in component state until the user changes it or leaves the page. No new storage, event, price, server or submission contract. The general contact page retains its field order. Production delivery and business outcomes still need separate verification.
+
 ## 2026-12-14 — Schema repair and implementation choice
 
 The two public URL checkers now pair syntax or checked-field findings with self-service steps and an optional Fixes Sprint explanation. Changing the URL clears stale findings. The static scope link carries no report, form values or tracking parameter. The form, processing, prices, scanner, parser and local paste flow stay unchanged. Browser fixtures cover the journey to an empty form. Actual lead storage, email delivery, analytics consent and revenue remain unverified.

@@ -1,3 +1,7 @@
+## 2026-12-14 — Service package selection
+
+Named card links select the requested implementation package in the enquiry form. Visitors can edit the choice without clearing their draft. Aligned the actions across package cards. No change to prices, payment or lead handling.
+
 ## 2026-12-14 — Schema and FAQ repair options
 
 Show practical fixes and a second-page retest for actionable URL findings. Offer an optional link to existing technical SEO/GEO implementation scope without sending checked content. Clear results when editing a URL. Keep local JSON-LD, service pricing and enquiry handling unchanged.

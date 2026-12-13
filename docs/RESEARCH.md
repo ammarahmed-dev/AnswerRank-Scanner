@@ -1,3 +1,7 @@
+## 2026-12-14 — Service scope selection
+
+All three package links went to the same enquiry without selecting the named scope. Prior rendering tests reproduced the identical actions and buried choice. Fix this usability issue while respecting the private final Web observation window (13 November–10 December versus 16 October–12 November). Those dates precede the repair-help release and cannot validate the new path. Check verified enquiry receipts and qualification separately. No new tracking.
+
 ## 2026-12-14 — Service choice after a specific finding
 
 The private final Web comparison covers 13 November–10 December and 16 October–12 November. FAQ validation remains relevant to existing organic visits. Intent to buy is unknown. The cutoff overlaps only the first day of the toolkit discovery release. Preserve the measurement window. The service page already defines a technical sprint, foundation and ongoing work. Generic links already exist on both tools. Test contextual repair steps and an optional scope explanation where the checker has concrete evidence. No new landing page, event or attribution claim. A missing declaration alone does not establish a defect.

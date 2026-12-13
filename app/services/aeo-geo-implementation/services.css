@@ -53,3 +53,7 @@
 .services-package .btn { white-space: normal; text-align: center; }
 
 .services-package .services-recommended { color: #00e5a0; font-size: 12px; font-weight: 650; line-height: 1.5; margin-bottom: 12px; }
+
+.services-package { display: flex; flex-direction: column; }
+.services-package .btn { margin-top: auto; width: 100%; min-height: 48px; height: auto; padding: 12px; overflow-wrap: anywhere; }
+.services-form .contact-control { min-width: 0; max-width: 100%; }

@@ -110,7 +110,29 @@ try {
     await noOverflow();
     await screenshot(`service-packages-${width}`, true);
   }
-  await page.locator('#service-engagement').selectOption({ label: 'AEO/GEO Foundation' });
+  const engagement = page.locator('#service-engagement');
+  assert.equal(await engagement.inputValue(), 'unsure');
+  const scopes = [['Fixes Sprint', 'fixes'], ['AEO/GEO Foundation', 'key-pages'], ['Ongoing Optimization', 'ongoing']];
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [label, value] of scopes) {
+      const link = page.getByRole('link', { name: 'Discuss ' + label, exact: true });
+      assert.equal(await link.getAttribute('href'), '#enquiry');
+      if (width === 1280) await link.press('Enter');
+      else await link.click();
+      await until(async () => await engagement.inputValue() === value, 'selected scope ' + value);
+      await page.waitForURL(origin + path + '?source=report#enquiry');
+      assert.deepEqual(await funnelEvents(), []);
+      await noOverflow();
+    }
+    await page.locator('.services-packages').screenshot({ path: output + '/scope-cards-' + width + '.png', animations: 'disabled' });
+    await page.locator('.services-form').screenshot({ path: output + '/scope-form-' + width + '.png', animations: 'disabled' });
+  }
+  await page.setViewportSize({ width: 390, height: 900 });
+  await engagement.selectOption('unsure');
+  assert.equal(await engagement.inputValue(), 'unsure');
+  checks.push('Scope links select the editable package without form events or query changes at 1280, 390 and 320');
+
 
   const submit = page.locator('form button[type="submit"]');
   await submit.click();
@@ -132,6 +154,10 @@ try {
   assert.equal((await funnelEvents()).filter(item => item.event === 'service_lead_saved').length, 0);
   checks.push('Real invalid API responses, field focus and mobile error layout');
 
+  await page.getByRole('link', { name: 'Discuss AEO/GEO Foundation', exact: true }).click();
+  await until(async () => await engagement.inputValue() === 'key-pages', 'change scope without clearing edits');
+  assert.equal(await page.locator('#contact-name').inputValue(), 'Synthetic Fixture');
+  assert.equal(await page.locator('#contact-message').inputValue(), 'Synthetic local browser fixture for implementation enquiry.');
   await page.locator('#service-website').fill('https://example.invalid');
   let payload;
   let succeed = false;
