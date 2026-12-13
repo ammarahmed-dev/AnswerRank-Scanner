@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, CheckCircle2, Code2, FileCheck2, Layers3 } from "lucide-react";
+import { DiscussScope, ServiceScopeProvider } from "@/app/components/ServiceScope";
 import ContactForm from "@/app/components/ContactForm";
 import SiteHeader from "@/app/components/SiteHeader";
 import SiteFooter from "@/app/components/SiteFooter";
@@ -15,13 +16,13 @@ export const metadata: Metadata = buildPageMetadata({
   path: SERVICES_PATH,
 });
 const packages = [
-  { icon: Code2, title: "Fixes Sprint", recommended: false, price: "$499", cadence: "one-time starting price", lead: "You have findings. Get the priority fixes implemented.",
+  { engagement: "fixes" as const, icon: Code2, title: "Fixes Sprint", recommended: false, price: "$499", cadence: "one-time starting price", lead: "You have findings. Get the priority fixes implemented.",
     scope: "One website. Up to 3 agreed technical or template fixes, with deployed checks and a written handover.",
     items: ["Review the findings and agree what to fix", "Implement agreed technical and template changes", "Verify the changes and hand over the evidence"] },
-  { icon: FileCheck2, title: "AEO/GEO Foundation", recommended: true, price: "$1,499", cadence: "one-time starting price", lead: "Build a clear foundation before ongoing optimization.",
+  { engagement: "key-pages" as const, icon: FileCheck2, title: "AEO/GEO Foundation", recommended: true, price: "$1,499", cadence: "one-time starting price", lead: "Build a clear foundation before ongoing optimization.",
     scope: "One website. A foundation review and coordinated improvements across up to 3 existing priority pages.",
     items: ["Review crawl access, canonicals, metadata and entity consistency", "Implement agreed technical fixes and applicable structured data", "Improve answers, headings and internal links on priority pages", "Receive verification evidence and a prioritized next-step roadmap"] },
-  { icon: Layers3, title: "Ongoing Optimization", recommended: false, price: "$999", cadence: "per month, starting price", lead: "Keep improving after the foundation is in place.",
+  { engagement: "ongoing" as const, icon: Layers3, title: "Ongoing Optimization", recommended: false, price: "$999", cadence: "per month, starting price", lead: "Keep improving after the foundation is in place.",
     scope: "One website. A monthly delivery plan with up to 2 existing-page improvements, agreed before each cycle.",
     items: ["Start with a foundation review and agreed monthly priorities", "Improve selected pages and their applicable markup and links", "Review available Search Console query and page evidence", "Receive a monthly change log, findings and next actions"] },
 ];
@@ -51,6 +52,7 @@ const schema = {
 export default function ImplementationServicesPage() {
   return <>
     <SiteHeader />
+    <ServiceScopeProvider>
     <main className="services-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <section className="services-hero launch-container">
@@ -99,14 +101,14 @@ export default function ImplementationServicesPage() {
         <h2 id="services-scope">Fix a specific issue. Build your foundation. Keep improving.</h2>
         <p className="services-intro">Starting prices in USD. We confirm the exact work, final price and any applicable tax in a written proposal before you commit. Each proposal defines the deliverables, page and template boundaries, review round and acceptance checks. Larger backlogs are quoted separately. These services are separate from AEOCheck software subscriptions. Choose a sprint for a small backlog, Foundation for coordinated improvements, or ongoing work after a foundation review.</p>
         <div className="services-packages">
-          {packages.map(({ icon: Icon, title, price, cadence, lead, scope, items, recommended }) => <article className="surface services-package" key={title}>
+          {packages.map(({ engagement, icon: Icon, title, price, cadence, lead, scope, items, recommended }) => <article className="surface services-package" key={title}>
             <Icon size={24} className="services-icon" aria-hidden="true" />
             {recommended && <p className="services-recommended">Recommended starting point</p>}
             <h3>{title}</h3><p>{lead}</p>
             <p className="services-price"><strong>{price}</strong><span>USD / {cadence}</span></p><p className="services-package-scope">{scope}</p>
             <ul>{items.map(item => <li key={item}><CheckCircle2 size={16} aria-hidden="true" /><span>{item}</span></li>)}</ul>
             <p className="services-note">Final scope and price agreed before work begins</p>
-            <a href="#enquiry" className="btn btn-secondary">Discuss this scope</a>
+            <DiscussScope scope={engagement} />
           </article>)}
         </div>
         <p className="services-note">One review round is included for the agreed changes. New pages, additional templates, integrations and broader technical work receive a custom proposal. Third-party tools, hosting, paid placements, a full redesign and new long-form articles are excluded. Quantified AI-answer monitoring is not included in these packages. Ongoing work is agreed month by month; this form does not start a subscription or take payment.</p>
@@ -135,7 +137,7 @@ export default function ImplementationServicesPage() {
         </details>)}</div>
       </section>
 
-      <section id="enquiry" className="services-section launch-container services-enquiry" aria-labelledby="services-enquiry-heading">
+      <section id="enquiry" tabIndex={-1} className="services-section launch-container services-enquiry" aria-labelledby="services-enquiry-heading">
         <div><p className="services-eyebrow">Tell us about your site</p><h2 id="services-enquiry-heading">Request an implementation proposal.</h2>
           <p>Share your website and what you want to improve. We will review the request and contact you to discuss fit and scope.</p>
           <p className="services-note">No account, call booking or payment required. This is a service enquiry, not a scanner-plan upgrade.</p>
@@ -143,6 +145,7 @@ export default function ImplementationServicesPage() {
         <div className="surface services-form"><Suspense fallback={<p>Loading enquiry form...</p>}><ContactForm services /></Suspense></div>
       </section>
     </main>
+    </ServiceScopeProvider>
     <SiteFooter />
   </>;
 }
