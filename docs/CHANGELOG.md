@@ -1,3 +1,7 @@
+## 2026-12-14 — Schema and FAQ repair options
+
+Show practical fixes and a second-page retest for actionable URL findings. Offer an optional link to existing technical SEO/GEO implementation scope without sending checked content. Clear results when editing a URL. Keep local JSON-LD, service pricing and enquiry handling unchanged.
+
 ## 2026-12-12 — Operations and handover runbook
 
 Added source-verified release/recovery, backup acceptance, support and dependency/account/IP ownership procedures for the organic asset plan. Corrected the earlier source-only Critters inference: Next's enabled CSS postprocessing can load it dynamically, demonstrated with the installed real function. No app/UI, dependency/config, tracking, auth/payment, secret/provider or customer-data changes. Hosted restore, rollback drill, actual account/IP transfer, financial/conversion acceptance and full security audit remain open. This is operational documentation, not measured business growth or transfer readiness.

@@ -1,3 +1,7 @@
+## 2026-12-14 — Service choice after a specific finding
+
+The private final Web comparison covers 13 November–10 December and 16 October–12 November. FAQ validation remains relevant to existing organic visits. Intent to buy is unknown. The cutoff overlaps only the first day of the toolkit discovery release. Preserve the measurement window. The service page already defines a technical sprint, foundation and ongoing work. Generic links already exist on both tools. Test contextual repair steps and an optional scope explanation where the checker has concrete evidence. No new landing page, event or attribution claim. A missing declaration alone does not establish a defect.
+
 ## 2026-12-09 - Restore private first-party measurement through Actions
 
 Decision: prioritize the missing data delivery path over another small product/content change. The owner confirmed using the existing repository service account, not HYPD; the readonly API connectivity rerun works, but its response is deliberately discarded. Add a repository-writer-only opt-in collection request, trusted-main collector and encrypted artifact, followed by private provenance-checked decryption. This enables measurement; it is not itself acquisition growth. [Operator and security boundaries](PRIVATE-GSC-COLLECTION.md) explain the process and retained limits.
