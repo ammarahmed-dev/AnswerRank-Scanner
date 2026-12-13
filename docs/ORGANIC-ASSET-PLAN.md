@@ -1,5 +1,11 @@
 # Organic asset plan and measurement acceptance
 
+## 14 December 2026 — Two organic customer paths
+
+Help people fix and retest for free. For recurring reviews, evaluate existing software monitoring. For implementation work, show scope and let the visitor request a proposal. Use existing pages first. Deliver one justified improvement as soon as it passes review, without a calendar wait. Automate internal checks and draft preparation while retaining human control of proposals, customer access and publication.
+
+Keep a private service record from verified enquiry through qualification (public page, platform, problem, fit), proposal, settled invoice and handover. Track delivery and support time, refunds, external costs and contribution per engagement. Count ongoing implementation as service income, separate from software subscriptions. Review capacity before expanding offers. Keep private records out of the repository. Unverified receipts stay unknown.
+
 Owner-approved direction, 11 December 2026: develop AEOCheck into a profitable, transferable micro-SaaS through useful organic acquisition. Small SEO agencies and website teams with repeat client-review/retesting needs are a customer hypothesis, not verified product-market fit. Retain the [Schema Toolkit opportunity gates](SCHEMA-TOOLKIT-OPPORTUNITIES.md); inspect real usage before expanding paid features, generators or pages. No paid traffic, bought links, artificial usage/reviews, doorway pages, mass content, unsolicited outreach or marketplace listing/sale execution.
 
 ## Current evidence boundary

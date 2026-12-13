@@ -648,6 +648,7 @@ try {
     await page.getByRole('button', { name: 'Load example', exact: true }).click();
     await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
     assert.match(await page.locator('.llms-tool-result').innerText(), /Missing checked fields: url/);
+    assert.equal(await page.getByLabel('Schema repair options').count(), 0);
     assert.match(await page.locator('.schema-paste-source').innerText(), /one input block/);
     assert.match(await page.locator('.extract-list').innerText(), /properties were not assessed/);
     const example = JSON.parse(await code.inputValue());
@@ -750,6 +751,7 @@ try {
   const checkedEntity = { type: 'Organization', source: { block: 1, pointer: '' }, rulesChecked: true, missingRequired: [], missingRecommended: [] };
   const unassessedEntity = { type: 'Recipe', rulesChecked: false, missingRequired: [], missingRecommended: [] };
   const schemaFixtures = {
+    faqMissing: { title: 'Checked fields need review', tone: 'warn', entities: [{ ...checkedEntity, type: 'FAQPage', missingRequired: ['mainEntity'] }] },
     unsupported: { title: 'Types detected; field checks unavailable', tone: 'warn', entities: [unassessedEntity] },
     mixed: { title: 'Checked fields present; some types unassessed', tone: 'warn', entities: [checkedEntity, unassessedEntity] },
     checked: { title: 'Checked fields present', tone: 'good', entities: [checkedEntity] },
@@ -785,6 +787,7 @@ try {
       await page.getByRole('button', { name: 'Check schema', exact: true }).click();
       await until(async () => await page.locator('.crawler-verdict strong').textContent() === schemaFixtures[outcome].title, 'schema coverage summary');
       assert(await page.locator(`.crawler-verdict-${schemaFixtures[outcome].tone}`).count() === 1);
+      assert.equal(await page.getByLabel('Schema repair options').count(), Number(['faqMissing', 'missing', 'located', 'syntax'].includes(outcome)));
       const coverage = page.locator('.schema-check-coverage');
       assert.equal(await coverage.innerText(), `Field checklists applied to ${schemaFixtures[outcome].entities.filter(entity => entity.rulesChecked).length} of ${schemaFixtures[outcome].entities.length} extracted top-level/@graph type declarations.`);
       assert.match(await page.locator('.crawler-verdict').innerText(), /Nested entities are not generally inspected/);
@@ -858,7 +861,31 @@ try {
       await page.locator('section[aria-labelledby="faq-next-heading"]').screenshot({ path: `${output}/faq-next-${width}.png`, animations: 'disabled' });
       await screenshot(`faq-guide-${width}`, true);
     }
+    const help = page.getByLabel('Schema repair options');
+    assert.equal(await help.count(), 0);
+    schemaOutcome = 'faqMissing';
+    const checkFAQ = page.getByRole('button', { name: 'Check FAQ schema', exact: true });
+    await checkFAQ.click();
+    await help.waitFor();
+    const input = page.getByRole('textbox', { name: 'Page URL', exact: true });
+    await input.fill('https://other.invalid');
+    assert.equal(await help.count(), 0);
+    await input.fill('https://schema.example.invalid/page');
+    await checkFAQ.click();
+    await help.locator('summary').click();
+    assert.match(await help.innerText(), /visible FAQ/);
+    const pricing = help.getByRole('link');
+    assert.equal(await pricing.getAttribute('href'), path + '#scope');
+    await noOverflow();
+    await help.screenshot({ path: `${output}/repair-help-${width}.png`, animations: 'disabled' });
+    await pricing.click();
+    await page.waitForURL(origin + path + '#scope');
+    await page.locator('#scope').waitFor();
+    assert.equal(await page.evaluate(() => document.referrer), '');
+    assert.equal(await page.locator('#service-website').inputValue(), '');
+    assert.equal((await funnelEvents()).length, 0);
   }
+  checks.push('Repair help only for actionable URL findings, static scope link, no submission or carried input');
   await page.unroute('**/api/tools/schema-checker');
   checks.push('Schema checker desktop/mobile: explicit top-level/@graph checked/unassessed coverage and glyph bounds at 1280/390/320, mixed and untyped/absent/syntax states, valid checklist result, failed retry without stale coverage, official validator links; block/root/array/graph/deep/legacy source locations; shared FAQ mode preserved with worked-example parity, inert code, fix guidance and scanner journey');
 

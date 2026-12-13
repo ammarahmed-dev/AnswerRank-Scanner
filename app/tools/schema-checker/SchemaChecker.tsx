@@ -6,6 +6,7 @@ import { CheckCircle2, CircleHelp, Code2, Loader2, XCircle } from "lucide-react"
 import type { SchemaCheckResult } from "@/lib/schema-check-core";
 import { checkPastedSchema, SCHEMA_PASTE_MAX_LENGTH } from "@/lib/schema-paste";
 import { schemaCheckSummary } from "@/lib/schema-check-summary";
+import SchemaRepairHelp from "./SchemaRepairHelp";
 import SchemaRepairExamples from "./SchemaRepairExamples";
 
 const CLIENT_STORAGE_KEY = "aeocheck_client_id_v1";
@@ -145,7 +146,8 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
             placeholder="https://yourwebsite.com/a-page"
             aria-label="Page URL"
             value={url}
-            onChange={(e) => setUrl(e.target.value)}
+            disabled={state === "loading"}
+            onChange={(e) => { setUrl(e.target.value); resetResult(); }}
           />
         </label>
         <button type="submit" className="btn btn-primary" disabled={state === "loading" || !url.trim()}>
@@ -230,6 +232,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
             </ul>
           )}
 
+          {mode === "url" && !localOnly && <SchemaRepairHelp result={result} focus={focus} />}
           <div className="llms-tool-cta">
             <p>{localOnly
               ? "For broader vocabulary checks use Schema Markup Validator, or Google’s Rich Results Test for supported search features. After publishing, compare the markup with visible page content."

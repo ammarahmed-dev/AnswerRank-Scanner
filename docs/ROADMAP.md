@@ -1,5 +1,10 @@
 # AEOCheck Roadmap
 
+## 2026-12-14 — Organic service enquiries alongside software
+
+- [x] Offer repair and retest steps for actionable schema URL findings, with optional access to the existing implementation scope. Keep local work private.
+- [ ] Verify enquiry storage and notification separately in an approved test environment. Establish consent and destination receipt before any additional measurement. Then review actual qualified enquiries and paid work separately from software activation and retention. See [organic asset plan](ORGANIC-ASSET-PLAN.md).
+
 Source of truth for planned work. Claude owns and operates AEOCheck (see CLAUDE.md,
 "Autonomous operation"): sessions pick the first unchecked item in the lowest-numbered phase,
 ship it to production, and tick it here in the same change. Keep items small enough to ship

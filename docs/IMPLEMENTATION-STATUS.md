@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-14 — Schema repair and implementation choice
+
+The two public URL checkers now pair syntax or checked-field findings with self-service steps and an optional Fixes Sprint explanation. Changing the URL clears stale findings. The static scope link carries no report, form values or tracking parameter. The form, processing, prices, scanner, parser and local paste flow stay unchanged. Browser fixtures cover the journey to an empty form. Actual lead storage, email delivery, analytics consent and revenue remain unverified.
+
 ## Foundation release
 
 Implemented on `codex/aeocheck-foundation`:
