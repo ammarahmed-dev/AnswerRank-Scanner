@@ -1,0 +1,16 @@
+.panel {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-card);
+  overflow-wrap: anywhere;
+}
+
+.panel h3 { font-size: 1.05rem; font-weight: 600; }
+.panel p { color: var(--color-ink-soft); font-size: .94rem; line-height: 1.6; }
+.panel details { padding-top: 12px; border-top: 1px solid var(--color-line); }
+.panel summary { cursor: pointer; font-weight: 600; }
+.panel details p { margin: 10px 0; }
+.panel a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }

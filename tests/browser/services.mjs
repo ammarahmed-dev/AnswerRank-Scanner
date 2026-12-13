@@ -873,6 +873,7 @@ try {
     await input.fill('https://schema.example.invalid/page');
     await checkFAQ.click();
     await help.locator('summary').click();
+    assert(await help.evaluate(el => parseFloat(getComputedStyle(el).paddingLeft) >= 14 && parseFloat(getComputedStyle(el).rowGap) >= 8), 'Keep repair text clear of the card edges');
     assert.match(await help.innerText(), /visible FAQ/);
     const pricing = help.getByRole('link');
     assert.equal(await pricing.getAttribute('href'), path + '#scope');
