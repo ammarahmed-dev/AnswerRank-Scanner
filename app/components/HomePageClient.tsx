@@ -560,13 +560,13 @@ function HomeInner({ heroContent, staticSections }: HomePageClientProps) {
 
       {state !== "done" && (
         <>
-          <section className="launch-hero" id="scanner">
+          <section className="launch-hero">
             <div className="hero-media" aria-hidden="true" />
             <div className="launch-container hero-content">
               <div className="hero-copy-block">
                 {heroContent}
 
-                <div className="scanner-card" id="scanner">
+                <div className="scanner-card" id="scanner" role="region" aria-label="Website scanner" tabIndex={-1}>
                   <div className="scanner-tabs" role="tablist">
                     <button role="tab" type="button" aria-selected={scannerTab === "scan"} className={`scanner-tab${scannerTab === "scan" ? " active" : ""}`} onClick={() => setScannerTab("scan")}>
                       Scan
@@ -593,7 +593,7 @@ function HomeInner({ heroContent, staticSections }: HomePageClientProps) {
                             aria-label="Website URL to scan"
                             value={url}
                             onChange={(e) => setUrl(e.target.value)}
-                            placeholder="https://yourwebsite.com"
+                            placeholder="Enter website URL"
                             disabled={state === "loading"}
                           />
                         </div>

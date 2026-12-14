@@ -1,3 +1,7 @@
+## 2026-12-14 — Scanner navigation
+
+Scanner links now target the controls with space for the header. The short URL hint fits narrow phones and the focused field has a visible outline.
+
 ## 2026-12-14 — Service package selection
 
 Named card links select the requested implementation package in the enquiry form. Visitors can edit the choice without clearing their draft. Aligned the actions across package cards. No change to prices, payment or lead handling.

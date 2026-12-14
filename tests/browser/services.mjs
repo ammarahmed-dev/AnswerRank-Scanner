@@ -67,6 +67,36 @@ try {
   await screenshot('services-desktop', true);
   checks.push('Desktop page, canonical, packages and overflow');
 
+  for (const [width, height] of [[1280, 800], [390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await goto('/#scanner');
+    const scanner = page.getByRole('region', { name: 'Website scanner', exact: true });
+    assert.equal(await page.locator('#scanner').count(), 1);
+    await scanner.waitFor();
+    const input = scanner.getByRole('textbox', { name: 'Website URL to scan' });
+    const visible = () => scanner.evaluate(card => {
+      const rect = card.getBoundingClientRect();
+      return rect.top >= document.querySelector('.site-header').getBoundingClientRect().bottom && rect.bottom <= innerHeight;
+    });
+    await until(visible, 'scanner controls clear sticky header and viewport edge');
+    await noOverflow();
+    await screenshot('scanner-anchor-' + width);
+    await scanner.focus();
+    await page.keyboard.press('Tab');
+    assert(await scanner.getByRole('tab', { name: 'Scan', exact: true }).evaluate(el => document.activeElement === el));
+    for (let i = 0; i < 5 && !(await input.evaluate(el => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+    assert(await input.evaluate(el => {
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = getComputedStyle(el).font;
+      return el === document.activeElement && ctx.measureText(el.placeholder).width <= el.clientWidth &&
+        getComputedStyle(el.parentElement).outlineStyle === 'solid';
+    }), 'URL hint fits and keyboard focus is visible');
+    await screenshot('scanner-focus-' + width);
+    assert.deepEqual(await funnelEvents(), []);
+    await goto(path + '?source=report');
+  }
+  checks.push('Scanner anchor, URL hint and keyboard focus at desktop, mobile and 320x568');
+
   // Navigation must work even when this credential-free build has no Supabase config.
   for (const width of [320, 390, 800, 1024]) {
     await page.setViewportSize({ width, height: 844 });
