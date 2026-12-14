@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { serviceMessage, validateServiceEnquiry } from "@/lib/service-enquiry";
 import { BodyTooLargeError, readBoundedText, readJsonObject } from "@/lib/bounded-body";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { hasSupabaseConfig } from "@/lib/supabase-config";
 
@@ -102,18 +102,19 @@ async function sendResendNotification(data: {
 }) {
   const resendApiKey = process.env.RESEND_API_KEY;
   const contactEmail = process.env.CONTACT_EMAIL;
-  if (!resendApiKey || !contactEmail) return;
+  if (!resendApiKey || !contactEmail) return false;
 
   try {
     const resend = new Resend(resendApiKey);
-    await resend.emails.send({
+    const result = await resend.emails.send({
       from: "AEOCheck <hello@aeocheck.co>",
       to: contactEmail,
       subject: `New contact: ${data.subject} from ${data.name}`,
       text: `Name: ${data.name}\nEmail: ${data.email}\nSubject: ${data.subject}\nMessage: ${data.message}`,
     });
+    return !result.error && Boolean(result.data?.id);
   } catch {
-    // Silent by design. Supabase save is the source of truth.
+    return false;
   }
 }
 
@@ -188,6 +189,22 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  await sendResendNotification({ name, email, subject, message });
+  const contact = { name, email, subject, message };
+  if (requestId) {
+    // The matched storage receipt confirms the save. Mail is best effort.
+    const notify = async () => {
+      if (!(await sendResendNotification(contact))) {
+        console.warn("Service notification unconfirmed. Check saved enquiries.");
+      }
+    };
+    try {
+      after(notify);
+    } catch {
+      // Preserve the original single attempt outside a supported request scope.
+      await notify();
+    }
+  } else {
+    await sendResendNotification(contact);
+  }
   return NextResponse.json({ success: true });
 }

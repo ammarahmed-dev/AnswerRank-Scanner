@@ -1,5 +1,11 @@
 # Audit implementation status
 
+## 2026-12-14 — Service enquiry acknowledgement
+
+The previous route waited for owner mail after storage confirmed the enquiry. A synthetic stalled send blocked the response. In the supported request lifecycle, the route now returns success after matching the storage ID and schedules one best-effort owner notification. A fixed warning flags unconfirmed mail without request or provider details. Check saved enquiries directly if warned. If scheduling throws, the original inline attempt remains.
+
+Hosted storage, provider acceptance, inbox delivery and consent still require separate verification. No new tracking or customer replies. Check qualified requests, proposals, invoices, delivery time and contribution separately from software activation, retention and profit.
+
 ## 2026-12-14 — Scanner link landing
 
 Two scanner IDs sent fragment navigation to the hero. At 320 × 568 the input began below the screen and its placeholder exceeded the field. Keep the ID on the named scanner card, allow space for the sticky header and give the URL field a shorter, brighter hint and keyboard focus indicator. Verify real browser geometry without submitting a scan. No change to inputs accepted, scoring, tracking, usage limits or APIs. Conversion impact remains unmeasured.

@@ -1,3 +1,7 @@
+## 2026-12-14 — Service enquiry confirmation
+
+A confirmed service enquiry can now return its saved response before the owner email completes. Ordinary contact messages keep their existing flow.
+
 ## 2026-12-14 — Scanner navigation
 
 Scanner links now target the controls with space for the header. The short URL hint fits narrow phones and the focused field has a visible outline.
