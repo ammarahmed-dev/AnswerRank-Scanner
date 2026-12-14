@@ -6,6 +6,7 @@
 
 ## 2026-12-14 — Organic service enquiries alongside software
 
+- [x] Acknowledge a confirmed service save independently of owner mail. Test stalled mail, provider errors and unconfirmed saves with synthetic requests.
 - [x] (2026-12-14) Carry the selected implementation package into the existing enquiry while keeping manual choice and draft text. Check the three card-to-form journeys at mobile and desktop sizes.
 - [x] Offer repair and retest steps for actionable schema URL findings, with optional access to the existing implementation scope. Keep local work private.
 - [ ] Verify enquiry storage and notification separately in an approved test environment. Establish consent and destination receipt before any additional measurement. Then review actual qualified enquiries and paid work separately from software activation and retention. See [organic asset plan](ORGANIC-ASSET-PLAN.md).

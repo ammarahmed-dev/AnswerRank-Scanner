@@ -1,3 +1,9 @@
+## 2026-12-14 — Service save before notification
+
+The private finalized Web comparison (14 November–11 December versus 17 October–13 November) predates the service changes. Tool demand supports retaining free repair and retest. Buyer intent and margins remain unknown. Prioritize a reproducible delay at explicit enquiry submission over another acquisition page. A delayed response could prompt repeat submissions. No actual duplicates or lost sales were established.
+
+[Next.js after](https://nextjs.org/docs/app/api-reference/functions/after) supports post-response work in route handlers within the platform duration limit. This is best effort. A storage receipt cannot establish mail delivery, and a provider ID cannot establish inbox receipt. No retry queue or new outreach.
+
 ## 2026-12-14 — Service scope selection
 
 All three package links went to the same enquiry without selecting the named scope. Prior rendering tests reproduced the identical actions and buried choice. Fix this usability issue while respecting the private final Web observation window (13 November–10 December versus 16 October–12 November). Those dates precede the repair-help release and cannot validate the new path. Check verified enquiry receipts and qualification separately. No new tracking.
