@@ -1,5 +1,9 @@
 # AEOCheck Roadmap
 
+## Scanner navigation
+
+- [x] (2026-12-14) Give scanner links one focusable card destination. Check header clearance, URL hint fit, keyboard focus and submit visibility down to 320 × 568.
+
 ## 2026-12-14 — Organic service enquiries alongside software
 
 - [x] (2026-12-14) Carry the selected implementation package into the existing enquiry while keeping manual choice and draft text. Check the three card-to-form journeys at mobile and desktop sizes.
