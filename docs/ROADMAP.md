@@ -1,5 +1,10 @@
 # AEOCheck Roadmap
 
+## Subscription continuity
+
+- [x] Use the permanent store portal for linked accounts, including legacy records. Keep signed links out of account responses.
+- [ ] Verify merchant eligibility, sandbox lifecycle parity, one billing owner per subscription and the first settled renewal. Follow the [transition checklist](OPERATIONS-HANDOVER.md#subscription-continuity) before the provider shutdown. Keep implementation services separate.
+
 ## FAQ text checks
 
 - [x] (2026-12-15) Check inline question names and answer text in both FAQ input modes. Identify the first affected question and verify a free retest.

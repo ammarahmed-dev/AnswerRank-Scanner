@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-15 — Subscription management
+
+The dashboard and homepage receive the store billing address even after a webhook link expires. Customers may need to verify their checkout email. Payment collection, rights and webhook processing remain unchanged. Verify delivery and settlement privately. A successful webhook response alone cannot establish payment. Provider migration eligibility and buyer-side email delivery remain open.
+
 ## 2026-12-15 — Inline FAQ text checks
 
 The FAQ checker accepted non-text values as filled fields and overlooked false or zero in mainEntity. Check each inline question and answer in both input modes, count affected entries once and identify the first by position. Local paste stays local. The existing optional service path remains limited to URL findings. A flagged field needs review against the visible page, especially when references are used.

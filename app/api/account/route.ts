@@ -29,7 +29,7 @@ async function getProfileExtras(userId: string): Promise<ProfileExtras> {
   if (!hasSupabaseConfig()) return { portalUrl: null, onetimeUrl: null, onetimeScanCount: 0 };
   const params = new URLSearchParams({
     id: `eq.${userId}`,
-    select: "lemonsqueezy_portal_url,onetime_url,onetime_scan_count",
+    select: "lemonsqueezy_subscription_id,lemonsqueezy_portal_url,onetime_url,onetime_scan_count",
     limit: "1",
   });
   const res = await fetch(`${supabaseUrl}/rest/v1/profiles?${params.toString()}`, {
@@ -38,13 +38,18 @@ async function getProfileExtras(userId: string): Promise<ProfileExtras> {
   });
   if (!res.ok) return { portalUrl: null, onetimeUrl: null, onetimeScanCount: 0 };
   const rows = (await res.json()) as Array<{
+    lemonsqueezy_subscription_id?: string | null;
     lemonsqueezy_portal_url?: string | null;
     onetime_url?: string | null;
     onetime_scan_count?: number | null;
   }>;
   const row = rows[0];
   return {
-    portalUrl: row?.lemonsqueezy_portal_url ?? null,
+    // Signed webhook links expire. Let the store verify the billing email on each new session.
+    // Legacy profiles may only have a portal link. Never return its signature or destination.
+    portalUrl: row?.lemonsqueezy_subscription_id || row?.lemonsqueezy_portal_url
+      ? "https://aeocheck.lemonsqueezy.com/billing"
+      : null,
     onetimeUrl: row?.onetime_url ?? null,
     onetimeScanCount: row?.onetime_scan_count ?? 0,
   };
