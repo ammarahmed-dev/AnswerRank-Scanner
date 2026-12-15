@@ -90,14 +90,32 @@ function flatten(parsed: unknown): Array<{ node: Json; pointer?: string }> {
   return nodes;
 }
 
-function faqProblems(node: Json): string[] {
-  const entities = Array.isArray(node.mainEntity) ? node.mainEntity : node.mainEntity ? [node.mainEntity] : [];
-  const bad = entities.filter((q) => {
-    if (!isObject(q)) return true;
-    const answer = q.acceptedAnswer;
-    return !hasValue(q.name) || !isObject(answer) || !hasValue(answer.text);
+// Look for inline text only. Do not expand contexts or follow references.
+function hasFaqText(value: unknown): boolean {
+  const values = Array.isArray(value) ? value : [value];
+  return values.some(item => {
+    const text = isObject(item) ? item["@value"] : item;
+    return typeof text === "string" && text.trim().length > 0;
   });
-  return bad.length ? [`${bad.length} question${bad.length === 1 ? "" : "s"} missing a name or an answer text`] : [];
+}
+
+function faqProblems(node: Json): string[] {
+  const questions = Array.isArray(node.mainEntity) ? node.mainEntity : [node.mainEntity];
+  let count = 0;
+  let first = "";
+  questions.forEach((question, index) => {
+    const name = isObject(question) && hasFaqText(question.name);
+    const answer = isObject(question) ? question.acceptedAnswer : undefined;
+    const answers = Array.isArray(answer) ? answer : [answer];
+    const text = answers.length > 0 && answers.every(item => isObject(item) && hasFaqText(item.text));
+    if (name && text) return;
+    count++;
+    if (!first) {
+      const fields = name ? "answer text" : text ? "name" : "name and answer text";
+      first = `Question ${index + 1}: check ${fields}.`;
+    }
+  });
+  return count ? [`${count} ${count === 1 ? "question needs" : "questions need"} review. ${first}`] : [];
 }
 
 export function checkJsonLdBlocks(rawBlocks: string[]): SchemaCheckResult {

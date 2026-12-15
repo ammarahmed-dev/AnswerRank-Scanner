@@ -197,7 +197,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
                     : invalid.length
                       ? "FAQPage found, but some JSON-LD blocks are invalid"
                       : faqNeedsFixes
-                        ? "FAQPage found with missing question or answer fields"
+                        ? "FAQPage found. Review the inline question or answer fields"
                         : `${faqEntities.length} FAQPage declaration${faqEntities.length === 1 ? "" : "s"} found with required fields`
                 : summary?.title}
             </strong>
@@ -205,7 +205,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
             {focus === "faq" ? (
               <>
                 <p>{faqEntities.length
-                  ? "Checks FAQPage declarations and their required question/answer fields. Compare the markup with the questions visible on your page."
+                  ? "Use nonblank text for each name and answer. Compare with the visible FAQ, then retest. Linked references and custom contexts need manual review."
                   : `${mode === "paste" ? "The pasted input" : "The page"} may contain other JSON-LD types, but no FAQPage declaration was detected.`}</p>
                 <p className="crawler-verdict-meta">This is a JSON-LD field check, not a full schema.org validation or a Google rich-result eligibility test.</p>
               </>
@@ -251,7 +251,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
                         : "Source location unavailable in this response."}
                     </p>
                     {!assessed && <p className="extract-text">No field checklist is available for this type. Its properties were not assessed.</p>}
-                    {assessed && e.missingRequired.length > 0 && <p className="extract-issue">{focus === "faq" ? "Missing required" : "Missing checked fields"}: {e.missingRequired.join(", ")}</p>}
+                    {assessed && e.missingRequired.length > 0 && <p className="extract-issue">{e.type === "FAQPage" && e.missingRequired[0] !== "mainEntity" ? "Inline FAQ check" : focus === "faq" ? "Missing required" : "Missing checked fields"}: {e.missingRequired.join(", ")}</p>}
                     {assessed && e.missingRecommended.length > 0 && <p className="extract-text">Optional fields to review: {e.missingRecommended.join(", ")}</p>}
                     {assessed && ok && e.missingRecommended.length === 0 && <p className="extract-text">All fields in this tool&apos;s checklist are present.</p>}
                   </li>

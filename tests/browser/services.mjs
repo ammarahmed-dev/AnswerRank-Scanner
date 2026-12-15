@@ -754,15 +754,21 @@ try {
     const feedback = page.locator('.schema-feedback');
     const back = page.getByRole('button', { name: 'Return to code', exact: true });
     for (const [kind, input, expected] of [
-      ['missing', '{"@type":"FAQPage","mainEntity":[]}', /missing question or answer/],
+      ['missing', '{"@type":"FAQPage","mainEntity":[]}', /Review the inline question or answer/],
+      ['nontext', '{"@type":"FAQPage","mainEntity":[{"name":"Where?","acceptedAnswer":{"text":"Here."}},{"name":"Why?","acceptedAnswer":{"text":false}}]}', /Review the inline question or answer/],
+      ['repaired', '{"@type":"FAQPage","mainEntity":[{"name":"Where?","acceptedAnswer":{"text":"Here."}},{"name":"Why?","acceptedAnswer":{"text":"For testing."}}]}', /1 FAQPage declaration/],
+      ['typed', '{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why?","acceptedAnswer":{"@type":"Answer","text":"For testing."}}]}', /1 FAQPage declaration/],
       ['error', '<script></script>', /Paste JSON only/],
-      ['repaired', '{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why?","acceptedAnswer":{"@type":"Answer","text":"For testing."}}]}', /1 FAQPage declaration/],
     ]) {
       await faqEditor.fill(input);
       await page.keyboard.press('Tab');
       await page.keyboard.press('Enter');
       await until(() => feedback.evaluateAll(nodes => nodes.some(n => n === document.activeElement)), 'focus pasted ' + kind);
       assert.match(await feedback.innerText(), expected);
+      if (kind === 'nontext') {
+        assert.match(await page.locator('.extract-issue').innerText(), /Question 2: check answer text/);
+        assert.equal(await page.getByLabel('Schema repair options').count(), 0);
+      }
       if (kind !== 'error') {
         assert.ok(await page.locator('.schema-paste-source').evaluate(el =>
           el.getBoundingClientRect().top > document.querySelector('header').getBoundingClientRect().bottom));
@@ -804,7 +810,7 @@ try {
       assert.notEqual(await detail.getAttribute('open'), null, 'URL-to-paste handoff preserves the open repair case');
       await until(async () => await code.evaluate(el => el === document.activeElement), 'loading focuses editor after the scheduled animation frame');
       await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
-      const finding = example.id === 'json-syntax' ? /syntax errors/ : example.id === 'faq-answer' ? /1 question missing a name or an answer text/ : /Missing checked fields: url/;
+      const finding = example.id === 'json-syntax' ? /syntax errors/ : example.id === 'faq-answer' ? /1 question needs review\. Question 1: check answer text\./ : /Missing checked fields: url/;
       assert.match(await page.locator('.llms-tool-result').innerText(), finding);
       const before = await page.locator('.llms-tool-result').innerText();
       await detail.getByRole('button', { name: 'Load repaired input', exact: true }).click();

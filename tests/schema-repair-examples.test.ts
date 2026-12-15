@@ -17,7 +17,7 @@ describe("runnable schema repair examples", () => {
   });
   it("restores exactly the displayed FAQ answer through the actual nested check", () => {
     const example = schemaRepairExamples[1];
-    expect(checkPastedSchema(example.broken).entities[0].missingRequired).toEqual(["1 question missing a name or an answer text"]);
+    expect(checkPastedSchema(example.broken).entities[0].missingRequired).toEqual(["1 question needs review. Question 1: check answer text."]);
     expect(checkPastedSchema(example.fixed).entities[0].missingRequired).toEqual([]);
     const answer = JSON.parse(example.fixed).mainEntity[0].acceptedAnswer.text;
     expect(example.repair).toContain(answer);

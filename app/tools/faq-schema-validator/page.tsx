@@ -120,7 +120,7 @@ export default function FaqSchemaValidatorPage() {
             </div>
             <div className="llms-tool-faq-item">
               <h3>Question or answer fields missing</h3>
-              <p>Review <code>mainEntity</code> and each question&apos;s <code>name</code>, <code>acceptedAnswer</code> and answer <code>text</code>. Use Question and Answer types as in the example. This tool checks selected field presence, not every property or type relationship.</p>
+              <p>Review <code>mainEntity</code> and each question&apos;s <code>name</code>, <code>acceptedAnswer</code> and answer <code>text</code>. Use Question and Answer types as in the example. For example, if the second answer is <code>false</code>, replace that value with the actual answer shown on your page and retest. The checker looks for at least one nonblank string in the <a href="https://schema.org/name">name</a> and each inline answer’s <a href="https://schema.org/text">text</a>, including lists and string <code>@value</code> entries. Check linked references and custom contexts separately.</p>
             </div>
             <div className="llms-tool-faq-item">
               <h3>Checked fields present</h3>

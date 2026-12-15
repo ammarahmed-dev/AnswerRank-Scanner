@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline FAQ text checks
+
+The private finalized Web comparison of 15 November–12 December against 18 October–14 November supports FAQ validation intent. The cutoff precedes the latest service and UI releases. Mixed query positions, anonymization and small samples limit interpretation. A reproducible false pass on an existing tool takes priority over a new generator or another pitch. No evidence of buyer conversion or margin follows from search clicks.
+
+Schema.org describes [name](https://schema.org/name) and [text](https://schema.org/text) as Text, with language examples under name. [acceptedAnswer](https://schema.org/acceptedAnswer) can describe multiple answers. Follow the [JSON-LD value object](https://www.w3.org/TR/json-ld11/#value-objects) convention for inline strings. This checklist looks for a nonblank string per field, including in a list or @value. It does not expand contexts, dereference IDs, validate every list item or verify content, search appearance or AI citations.
+
 ## 2026-12-14 — Service save before notification
 
 The private finalized Web comparison (14 November–11 December versus 17 October–13 November) predates the service changes. Tool demand supports retaining free repair and retest. Buyer intent and margins remain unknown. Prioritize a reproducible delay at explicit enquiry submission over another acquisition page. A delayed response could prompt repeat submissions. No actual duplicates or lost sales were established.
