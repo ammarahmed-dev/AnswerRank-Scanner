@@ -1,3 +1,7 @@
+## 2026-12-15 — Pasted schema results
+
+After a local schema check, the verdict or input error receives focus. Use Return to code to edit and retest the same JSON-LD.
+
 ## 2026-12-14 — Service enquiry confirmation
 
 A confirmed service enquiry can now return its saved response before the owner email completes. Ordinary contact messages keep their existing flow.
