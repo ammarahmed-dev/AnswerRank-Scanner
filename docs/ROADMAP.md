@@ -1,5 +1,9 @@
 # AEOCheck Roadmap
 
+## FAQ text checks
+
+- [x] (2026-12-15) Check inline question names and answer text in both FAQ input modes. Identify the first affected question and verify a free retest.
+
 ## Pasted schema results
 
 - [x] (2026-12-15) Bring the pasted verdict or input error into keyboard focus and provide a direct return to the unchanged editor, including on short mobile screens.

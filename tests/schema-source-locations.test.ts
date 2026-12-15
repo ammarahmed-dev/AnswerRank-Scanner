@@ -63,4 +63,24 @@ describe("schema finding source locations", () => {
     expect(releaseUsage).not.toHaveBeenCalled();
   });
 
+  it("locates the first non-text FAQ answer within a fetched graph and clears it on retest", async () => {
+    const { fetchHtml } = await import("@/lib/scrape");
+    const { POST } = await import("@/app/api/tools/schema-checker/route");
+    for (const text of [false, "On Friday."]) {
+      const faq = { "@type": "FAQPage", mainEntity: [
+        { name: "Where?", acceptedAnswer: { text: "Here." } },
+        { name: "When?", acceptedAnswer: { text } },
+      ] };
+      vi.mocked(fetchHtml).mockResolvedValueOnce(script(org) + script({ "@graph": [org, faq] }));
+      const response = await POST(new Request("https://example.invalid/api/tools/schema-checker", {
+        method: "POST", body: JSON.stringify({ url: "https://example.invalid/page" }),
+      }));
+      expect(response.status).toBe(200);
+      const result = await response.json();
+      expect(result.entities[2]).toMatchObject({
+        source: { block: 2, pointer: "/@graph/1" },
+        missingRequired: text === false ? ["1 question needs review. Question 2: check answer text."] : [],
+      });
+    }
+  });
 });

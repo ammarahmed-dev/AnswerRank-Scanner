@@ -1,3 +1,7 @@
+## 2026-12-15 — Inline FAQ text checks
+
+The FAQ and schema tools now flag non-text question names and answer values, identify the first affected question and recognize inline answer lists. Edit the indicated field and rerun the check.
+
 ## 2026-12-15 — Pasted schema results
 
 After a local schema check, the verdict or input error receives focus. Use Return to code to edit and retest the same JSON-LD.

@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import ts from 'typescript';
 import { spawn } from 'node:child_process';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
@@ -577,6 +577,15 @@ try {
   await page.unroute('**/api/tools/ai-crawler-check');
   checks.push('Crawler tool desktop/mobile: submitted page scope, search versus training/reuse rule labels, HTTP404 defaults and unavailable retry without stale verdict; FAQ/schema agree; no actual crawl or inclusion claim');
 
+  // Next can preload scripts and styles for footer destinations as review grows.
+  // Only exact same-build assets with the corresponding browser type qualify.
+  const chunks = new Map();
+  for (const name of await readdir('.next/static/chunks')) {
+    if (/^[\w.-]+\.(js|css)$/.test(name)) {
+      chunks.set('/_next/static/chunks/' + name, name.endsWith('.js') ? 'script' : 'stylesheet');
+    }
+  }
+
   // Existing generators hand off a local snapshot; form changes cannot overwrite edits.
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -638,7 +647,7 @@ try {
       const expected = JSON.parse(original.replace(/^<script[^>]*>\s*/, '').replace(/\s*<\/script>$/, ''));
       const publicLinks = new Set(await page.locator('a[href^="/"]').evaluateAll(links => links.map(link => new URL(link.href).pathname)));
       const requests = [];
-      const record = request => requests.push({ url: request.url(), method: request.method(), body: request.postData(), headers: request.headers() });
+      const record = request => requests.push({ resource: request.resourceType(), url: request.url(), method: request.method(), body: request.postData(), headers: request.headers() });
       page.on('request', record);
       await open.click();
       const editor = review.getByRole('textbox', { name: 'JSON-LD code', exact: true });
@@ -676,6 +685,11 @@ try {
         assert.equal(request.method, 'GET');
         assert.equal(request.body, null);
         assert.equal(url.origin, origin);
+        if (chunks.has(url.pathname)) {
+          assert(request.url === origin + url.pathname, 'exact built asset without query or fragment');
+          assert.equal(request.resource, chunks.get(url.pathname), 'only script and stylesheet loads');
+          continue;
+        }
         assert(publicLinks.has(url.pathname) && !url.pathname.startsWith('/api/'), 'prefetch stays on an existing public navigation destination');
         assert.equal(request.headers.rsc, '1');
         assert([...url.searchParams.keys()].every(key => key === '_rsc'), 'only static Next navigation prefetch permitted');
@@ -754,15 +768,21 @@ try {
     const feedback = page.locator('.schema-feedback');
     const back = page.getByRole('button', { name: 'Return to code', exact: true });
     for (const [kind, input, expected] of [
-      ['missing', '{"@type":"FAQPage","mainEntity":[]}', /missing question or answer/],
+      ['missing', '{"@type":"FAQPage","mainEntity":[]}', /Review the inline question or answer/],
+      ['nontext', '{"@type":"FAQPage","mainEntity":[{"name":"Where?","acceptedAnswer":{"text":"Here."}},{"name":"Why?","acceptedAnswer":{"text":false}}]}', /Review the inline question or answer/],
+      ['repaired', '{"@type":"FAQPage","mainEntity":[{"name":"Where?","acceptedAnswer":{"text":"Here."}},{"name":"Why?","acceptedAnswer":{"text":"For testing."}}]}', /1 FAQPage declaration/],
+      ['typed', '{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why?","acceptedAnswer":{"@type":"Answer","text":"For testing."}}]}', /1 FAQPage declaration/],
       ['error', '<script></script>', /Paste JSON only/],
-      ['repaired', '{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why?","acceptedAnswer":{"@type":"Answer","text":"For testing."}}]}', /1 FAQPage declaration/],
     ]) {
       await faqEditor.fill(input);
       await page.keyboard.press('Tab');
       await page.keyboard.press('Enter');
       await until(() => feedback.evaluateAll(nodes => nodes.some(n => n === document.activeElement)), 'focus pasted ' + kind);
       assert.match(await feedback.innerText(), expected);
+      if (kind === 'nontext') {
+        assert.match(await page.locator('.extract-issue').innerText(), /Question 2: check answer text/);
+        assert.equal(await page.getByLabel('Schema repair options').count(), 0);
+      }
       if (kind !== 'error') {
         assert.ok(await page.locator('.schema-paste-source').evaluate(el =>
           el.getBoundingClientRect().top > document.querySelector('header').getBoundingClientRect().bottom));
@@ -804,7 +824,7 @@ try {
       assert.notEqual(await detail.getAttribute('open'), null, 'URL-to-paste handoff preserves the open repair case');
       await until(async () => await code.evaluate(el => el === document.activeElement), 'loading focuses editor after the scheduled animation frame');
       await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
-      const finding = example.id === 'json-syntax' ? /syntax errors/ : example.id === 'faq-answer' ? /1 question missing a name or an answer text/ : /Missing checked fields: url/;
+      const finding = example.id === 'json-syntax' ? /syntax errors/ : example.id === 'faq-answer' ? /1 question needs review\. Question 1: check answer text\./ : /Missing checked fields: url/;
       assert.match(await page.locator('.llms-tool-result').innerText(), finding);
       const before = await page.locator('.llms-tool-result').innerText();
       await detail.getByRole('button', { name: 'Load repaired input', exact: true }).click();

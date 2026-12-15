@@ -1,5 +1,11 @@
 # Audit implementation status
 
+## 2026-12-15 — Inline FAQ text checks
+
+The FAQ checker accepted non-text values as filled fields and overlooked false or zero in mainEntity. Check each inline question and answer in both input modes, count affected entries once and identify the first by position. Local paste stays local. The existing optional service path remains limited to URL findings. A flagged field needs review against the visible page, especially when references are used.
+
+Hosted enquiry and mail receipts, consent and analytics routing remain unverified. Measure completed tasks and repeat software use separately from qualified proposals, paid service work, delivery time and contribution.
+
 ## 2026-12-15 — Pasted schema results
 
 At 320 × 568 and 390 × 844, pressing Enter on the FAQ paste check left focus on the submit button. The missing-fields verdict began at y=770 and y=884 respectively. Focus the shared paste verdict or input error on explicit checks. Retain the source note when it fits and provide a direct keyboard path back to the unchanged editor. Browser coverage includes a missing field, rejected HTML and a repaired answer at both phone sizes and 1280 × 800. URL checks and local processing stay unchanged. Physical device and screen reader testing remain open.
