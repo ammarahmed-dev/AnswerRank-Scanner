@@ -577,6 +577,15 @@ try {
   await page.unroute('**/api/tools/ai-crawler-check');
   checks.push('Crawler tool desktop/mobile: submitted page scope, search versus training/reuse rule labels, HTTP404 defaults and unavailable retry without stale verdict; FAQ/schema agree; no actual crawl or inclusion claim');
 
+  // Public comparison links can prefetch their shared stylesheet during review.
+  // Pin it to the built page and CSS contents, never a blanket static-path exemption.
+  const comparisonStyles = new Set();
+  const comparisonHtml = await readFile('.next/server/app/vs/otterly.html', 'utf8');
+  for (const [, href] of comparisonHtml.matchAll(/<link rel="stylesheet" href="(\/_next\/static\/chunks\/[\w.-]+\.css)"/g)) {
+    const css = await readFile('.next' + href.slice('/_next'.length), 'utf8');
+    if (css.includes('.vs-hero{')) comparisonStyles.add(href);
+  }
+
   // Existing generators hand off a local snapshot; form changes cannot overwrite edits.
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -676,6 +685,11 @@ try {
         assert.equal(request.method, 'GET');
         assert.equal(request.body, null);
         assert.equal(url.origin, origin);
+        if (comparisonStyles.has(url.pathname)) {
+          assert.equal(request.url, origin + url.pathname, 'exact built stylesheet without query or fragment');
+          assert(publicLinks.has('/vs/otterly'), 'comparison page is linked from the generator');
+          continue;
+        }
         assert(publicLinks.has(url.pathname) && !url.pathname.startsWith('/api/'), 'prefetch stays on an existing public navigation destination');
         assert.equal(request.headers.rsc, '1');
         assert([...url.searchParams.keys()].every(key => key === '_rsc'), 'only static Next navigation prefetch permitted');
