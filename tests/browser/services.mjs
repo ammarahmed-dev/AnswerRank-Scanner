@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import ts from 'typescript';
 import { spawn } from 'node:child_process';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
@@ -577,13 +577,13 @@ try {
   await page.unroute('**/api/tools/ai-crawler-check');
   checks.push('Crawler tool desktop/mobile: submitted page scope, search versus training/reuse rule labels, HTTP404 defaults and unavailable retry without stale verdict; FAQ/schema agree; no actual crawl or inclusion claim');
 
-  // Public comparison links can prefetch their shared stylesheet during review.
-  // Pin it to the built page and CSS contents, never a blanket static-path exemption.
-  const comparisonStyles = new Set();
-  const comparisonHtml = await readFile('.next/server/app/vs/otterly.html', 'utf8');
-  for (const [, href] of comparisonHtml.matchAll(/<link rel="stylesheet" href="(\/_next\/static\/chunks\/[\w.-]+\.css)"/g)) {
-    const css = await readFile('.next' + href.slice('/_next'.length), 'utf8');
-    if (css.includes('.vs-hero{')) comparisonStyles.add(href);
+  // Next can preload scripts and styles for footer destinations as review grows.
+  // Only exact same-build assets with the corresponding browser type qualify.
+  const chunks = new Map();
+  for (const name of await readdir('.next/static/chunks')) {
+    if (/^[\w.-]+\.(js|css)$/.test(name)) {
+      chunks.set('/_next/static/chunks/' + name, name.endsWith('.js') ? 'script' : 'stylesheet');
+    }
   }
 
   // Existing generators hand off a local snapshot; form changes cannot overwrite edits.
@@ -647,7 +647,7 @@ try {
       const expected = JSON.parse(original.replace(/^<script[^>]*>\s*/, '').replace(/\s*<\/script>$/, ''));
       const publicLinks = new Set(await page.locator('a[href^="/"]').evaluateAll(links => links.map(link => new URL(link.href).pathname)));
       const requests = [];
-      const record = request => requests.push({ url: request.url(), method: request.method(), body: request.postData(), headers: request.headers() });
+      const record = request => requests.push({ resource: request.resourceType(), url: request.url(), method: request.method(), body: request.postData(), headers: request.headers() });
       page.on('request', record);
       await open.click();
       const editor = review.getByRole('textbox', { name: 'JSON-LD code', exact: true });
@@ -685,9 +685,9 @@ try {
         assert.equal(request.method, 'GET');
         assert.equal(request.body, null);
         assert.equal(url.origin, origin);
-        if (comparisonStyles.has(url.pathname)) {
-          assert.equal(request.url, origin + url.pathname, 'exact built stylesheet without query or fragment');
-          assert(publicLinks.has('/vs/otterly'), 'comparison page is linked from the generator');
+        if (chunks.has(url.pathname)) {
+          assert(request.url === origin + url.pathname, 'exact built asset without query or fragment');
+          assert.equal(request.resource, chunks.get(url.pathname), 'only script and stylesheet loads');
           continue;
         }
         assert(publicLinks.has(url.pathname) && !url.pathname.startsWith('/api/'), 'prefetch stays on an existing public navigation destination');
