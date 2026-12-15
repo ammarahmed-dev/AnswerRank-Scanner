@@ -1,3 +1,7 @@
+## 2026-12-15 — Billing portal
+
+Use the permanent Lemon Squeezy store portal instead of forwarding expiring sign-in URLs. Account route regressions cover stale, missing, legacy and untrusted links and profiles without a billing association. No checkout or subscription changes.
+
 ## 2026-12-15 — Inline FAQ text checks
 
 The FAQ and schema tools now flag non-text question names and answer values, identify the first affected question and recognize inline answer lists. Edit the indicated field and rerun the check.
