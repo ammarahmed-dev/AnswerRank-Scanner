@@ -749,7 +749,41 @@ try {
     await page.getByRole('button', { name: 'Check pasted JSON-LD', exact: true }).click();
     assert.match(await page.locator('.crawler-verdict strong').innerText(), /1 FAQPage declaration/);
     await noOverflow();
+    await page.setViewportSize({ width, height: width === 320 ? 568 : width === 390 ? 844 : 800 });
+    const faqEditor = page.locator('#schema-code-faq');
+    const feedback = page.locator('.schema-feedback');
+    const back = page.getByRole('button', { name: 'Return to code', exact: true });
+    for (const [kind, input, expected] of [
+      ['missing', '{"@type":"FAQPage","mainEntity":[]}', /missing question or answer/],
+      ['error', '<script></script>', /Paste JSON only/],
+      ['repaired', '{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why?","acceptedAnswer":{"@type":"Answer","text":"For testing."}}]}', /1 FAQPage declaration/],
+    ]) {
+      await faqEditor.fill(input);
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      await until(() => feedback.evaluateAll(nodes => nodes.some(n => n === document.activeElement)), 'focus pasted ' + kind);
+      assert.match(await feedback.innerText(), expected);
+      if (kind !== 'error') {
+        assert.ok(await page.locator('.schema-paste-source').evaluate(el =>
+          el.getBoundingClientRect().top > document.querySelector('header').getBoundingClientRect().bottom));
+      }
+      for (const item of [feedback, back]) {
+        if (item === back) await page.keyboard.press('Tab');
+        assert.ok(await item.evaluate(el => {
+          const r = el.getBoundingClientRect();
+          return document.activeElement === el && r.top >= document.querySelector('header').getBoundingClientRect().bottom + 6
+            && r.bottom < innerHeight - 6 && r.left >= 6 && r.right <= innerWidth - 6
+            && parseFloat(getComputedStyle(el).outlineWidth) >= 2;
+        }), kind + ' focused and unobscured at ' + width);
+        if (item === feedback) await screenshot('faq-keyboard-' + kind + '-' + width);
+      }
+      await noOverflow();
+      await page.keyboard.press('Enter');
+      assert.ok(await faqEditor.evaluate(el => el === document.activeElement && el.getBoundingClientRect().top > document.querySelector('header').getBoundingClientRect().bottom));
+      assert.equal(await faqEditor.inputValue(), input);
+    }
   }
+  checks.push('FAQ keyboard verdict, input error, repair and return to unchanged code at 1280/390/320');
   checks.push('Pasted JSON-LD desktop/mobile/320: local repair/retest, syntax and HTML rejection, no requests or private storage, exact download, clear/mode reset and FAQ focus');
 
   // Original public fixtures use the real local checker; replacing draft code is explicit.

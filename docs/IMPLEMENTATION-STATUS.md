@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-15 — Pasted schema results
+
+At 320 × 568 and 390 × 844, pressing Enter on the FAQ paste check left focus on the submit button. The missing-fields verdict began at y=770 and y=884 respectively. Focus the shared paste verdict or input error on explicit checks. Retain the source note when it fits and provide a direct keyboard path back to the unchanged editor. Browser coverage includes a missing field, rejected HTML and a repaired answer at both phone sizes and 1280 × 800. URL checks and local processing stay unchanged. Physical device and screen reader testing remain open.
+
 ## 2026-12-14 — Service enquiry acknowledgement
 
 The previous route waited for owner mail after storage confirmed the enquiry. A synthetic stalled send blocked the response. In the supported request lifecycle, the route now returns success after matching the storage ID and schedules one best-effort owner notification. A fixed warning flags unconfirmed mail without request or provider details. Check saved enquiries directly if warned. If scheduling throws, the original inline attempt remains.

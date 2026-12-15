@@ -1,5 +1,9 @@
 # AEOCheck Roadmap
 
+## Pasted schema results
+
+- [x] (2026-12-15) Bring the pasted verdict or input error into keyboard focus and provide a direct return to the unchanged editor, including on short mobile screens.
+
 ## Scanner navigation
 
 - [x] (2026-12-14) Give scanner links one focusable card destination. Check header clearance, URL hint fit, keyboard focus and submit visibility down to 320 × 568.

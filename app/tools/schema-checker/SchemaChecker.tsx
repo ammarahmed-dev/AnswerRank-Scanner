@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, CircleHelp, Code2, Loader2, XCircle } from "lucide-react";
 import type { SchemaCheckResult } from "@/lib/schema-check-core";
@@ -47,6 +47,16 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
     resetResult();
   }
 
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const sourceNote = useRef<HTMLParagraphElement>(null);
+  const feedback = useRef<HTMLElement>(null);
+  const editButton = mode === "paste" && (
+    <button type="button" className="btn btn-secondary schema-edit-code" onClick={() => {
+      editor.current?.focus({ preventScroll: true });
+      editor.current?.scrollIntoView({ block: "center", behavior: "instant" });
+    }}>Return to code</button>
+  );
+
   function checkCode(e: React.FormEvent) {
     e.preventDefault();
     resetResult();
@@ -57,6 +67,18 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
       setError(err instanceof Error ? err.message : "Could not inspect this input.");
       setState("error");
     }
+    // Each explicit check can replace the feedback, even on a repeated error.
+    requestAnimationFrame(() => {
+      const target = feedback.current;
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      // Keep the source disclosure visible when it fits above the action.
+      const source = sourceNote.current;
+      const action = target.nextElementSibling;
+      const fits = source && action &&
+        action.getBoundingClientRect().bottom - source.getBoundingClientRect().top < window.innerHeight - 160;
+      (fits ? source : target).scrollIntoView({ block: "start", behavior: "instant" });
+    });
   }
 
   function loadExample() {
@@ -127,7 +149,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
         <form onSubmit={checkCode} className="schema-paste-form">
           <label htmlFor={`schema-code-${focus}`}>JSON-LD code</label>
           <p id={`schema-code-help-${focus}`}>Copy the JSON inside your application/ld+json script, without HTML or script tags. This input is checked in your browser: no upload, storage, context fetching or code execution. Limits: 100,000 characters, 64 nesting levels and 2,000 JSON values.</p>
-          <textarea id={`schema-code-${focus}`} aria-describedby={`schema-code-help-${focus}`} value={code} maxLength={SCHEMA_PASTE_MAX_LENGTH} spellCheck={false} autoComplete="off" rows={12} onChange={(e) => { setCode(e.target.value); resetResult(); }} />
+          <textarea ref={editor} id={`schema-code-${focus}`} aria-describedby={`schema-code-help-${focus}`} value={code} maxLength={SCHEMA_PASTE_MAX_LENGTH} spellCheck={false} autoComplete="off" rows={12} onChange={(e) => { setCode(e.target.value); resetResult(); }} />
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="btn btn-primary" disabled={!code.trim()}>Check pasted JSON-LD</button>
             <button type="button" className="btn btn-secondary" onClick={loadExample}>Load example</button>
@@ -155,13 +177,18 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
         </button>
       </form>}
 
-      {state === "error" && <p role="alert" className="llms-tool-error">{error}</p>}
+      {state === "error" && <>
+        <p role="alert" className="llms-tool-error">
+          {mode === "paste" ? <span ref={feedback} tabIndex={-1} className="schema-feedback">{error}</span> : error}
+        </p>
+        {editButton}
+      </>}
 
       {state === "done" && result && (
         <div className="llms-tool-result">
-          {mode === "paste" && <p className="schema-paste-source">Source: pasted JSON-LD (one input block), not a fetched page. Pointers refer to this input. Page content and deployed markup are unverified.</p>}
+          {mode === "paste" && <p ref={sourceNote} className="schema-paste-source">Source: pasted JSON-LD (one input block), not a fetched page. Pointers refer to this input. Page content and deployed markup are unverified.</p>}
           <div className={`crawler-verdict crawler-verdict-${tone}`}>
-            <strong>
+            <strong {...(mode === "paste" ? { ref: feedback, tabIndex: -1, className: "schema-feedback" } : {})}>
               {focus === "faq"
                 ? !result.blocks.length
                   ? "No JSON-LD blocks found"
@@ -174,6 +201,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
                         : `${faqEntities.length} FAQPage declaration${faqEntities.length === 1 ? "" : "s"} found with required fields`
                 : summary?.title}
             </strong>
+            {editButton}
             {focus === "faq" ? (
               <>
                 <p>{faqEntities.length
