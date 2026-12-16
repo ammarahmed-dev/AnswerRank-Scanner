@@ -29,7 +29,7 @@ export const SAMPLE_REPORT: ScanResult = {
       "Write a 120-155 character meta description describing your services and target clients.",
       "Create an llms.txt file at your domain root to give AI crawlers direct context about your site.",
       "Remove the GPTBot block from robots.txt so ChatGPT can crawl and cite your pages.",
-      "Expand page content beyond 300 words and add a FAQ section with FAQPage schema.",
+      "Explain the service in more detail and compare the visible questions and answers with the markup.",
     ],
     quickWin:
       "Add a meta description - it takes under 5 minutes and immediately improves how AI systems summarize and label this page in answers.",
@@ -83,7 +83,7 @@ export const SAMPLE_REPORT: ScanResult = {
       id: "faq_schema",
       label: "FAQ Schema",
       status: "fail",
-      detail: "FAQ content exists on the page but is not wrapped in FAQPage schema. AI systems cannot extract it as structured answers.",
+      detail: "Possible FAQ content detected without FAQPage markup. Confirm the page contains questions with answers.",
       weight: 10,
     },
     {

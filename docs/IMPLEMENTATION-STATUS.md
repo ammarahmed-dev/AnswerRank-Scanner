@@ -1,5 +1,11 @@
 # Audit implementation status
 
+## 2026-12-16 — FAQ report accuracy
+
+The scanner can flag a question heading alone. A passing synthetic report still suggested FAQPage at all three viewport widths. Filter local and saved schema recommendations for screen and print, explain the visible-content check, and link the existing generator and validator. Mention the Fixes Sprint only conditionally for recurring template issues. Scores, provider calls, form routing and tracking stay unchanged.
+
+[Schema.org FAQPage](https://schema.org/FAQPage) and [Google structured data policies](https://developers.google.com/search/docs/appearance/structured-data/sd-policies) inform the guidance. Private finalized Web comparison through 13 December supports validation intent. Buyer intent, delivery margin and repeat use remain unverified. Draft generation skipped again (#88).
+
 ## 2026-12-16 — Monitor history
 
 A stale cache check made a successful rescan look like empty history. Refresh the expanded chart, defer closed rows and retry failed history reads independently. Synthetic local requests only. Scheduled scans and email delivery remain separate.

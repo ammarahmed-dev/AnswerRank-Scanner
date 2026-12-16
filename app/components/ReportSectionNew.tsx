@@ -19,7 +19,7 @@ import FixPackSection from "./FixPackSection";
 import ServiceCta from "./ServiceCta";
 import { MetaRow, PriorityColumn } from "./ReportParts";
 import {
-  CATEGORY_LABELS, aboutContactSnapshotPhrase, badgeTone, categoryNote, contradictsAboutContact, getSchemaRecommendation,
+  CATEGORY_LABELS, aboutContactSnapshotPhrase, badgeTone, categoryNote, contradictsAboutContact, getSchemaRecommendation, reportSchemaPlan,
   normalizeIssuesFromNormalized, schemaWhyItMatters, statusLabel, type Category,
 } from "@/lib/report-view-model";
 
@@ -114,7 +114,7 @@ export default function ReportSectionNew({ report, onReset }: Props) {
     },
     {
       title: "Fastest win",
-      text: issues.find((issue) => issue.effort === "easy")?.recommendedFix ?? "Apply metadata and FAQ schema updates first for quick wins.",
+      text: issues.find((issue) => issue.effort === "easy")?.recommendedFix ?? "Review the findings below before making changes.",
       icon: Zap,
     },
     {
@@ -189,13 +189,10 @@ export default function ReportSectionNew({ report, onReset }: Props) {
     : comparisonState.mode === "behind"
       ? `Your competitor is currently ahead by ${Math.abs(comparisonState.gap)} points. Start with the critical fixes below to close the gap.`
       : "Both pages currently have the same visibility score. Start with the highest-priority fixes below to pull ahead.";
-  const detectedSchemaTypes = report.schemaTypes
-    ?? report.aiInsights?.schemaRecommendations?.detected
-    ?? schemaRecommendation.detected
-    ?? [];
-  const missingSchemaTypes = report.aiInsights?.schemaRecommendations?.missing ?? schemaRecommendation.missing ?? [];
-  const prioritySchema = report.aiInsights?.schemaRecommendations?.priority ?? missingSchemaTypes[0] ?? null;
-  const priorityReasoning = report.aiInsights?.schemaRecommendations?.reasoning ?? schemaRecommendation.reasons.join(" ");
+  const {
+    detected: detectedSchemaTypes, missing: missingSchemaTypes,
+    priority: prioritySchema, reasoning: priorityReasoning, considerFaq,
+  } = reportSchemaPlan(report, schemaRecommendation);
   const otherSuggestedTypes = missingSchemaTypes.filter((t) => t !== prioritySchema);
   const priorityWhyItMatters = prioritySchema
     ? (schemaWhyItMatters[prioritySchema] ?? `${prioritySchema} schema helps AI systems understand and classify this page with higher confidence.`)
@@ -710,7 +707,7 @@ const downloadPdf = async () => {
                       <li>Visit <a href={`https://schema.org/${prioritySchema}`} target="_blank" rel="noopener noreferrer">schema.org/{prioritySchema}</a> for documentation</li>
                       <li>Use a <a href="https://technicalseo.com/tools/schema-markup-generator/" target="_blank" rel="noopener noreferrer">schema generator tool</a> with your actual page content</li>
                       <li>Add the JSON-LD <code>&lt;script&gt;</code> to your page&apos;s <code>&lt;head&gt;</code></li>
-                      <li>Validate with <a href="https://validator.schema.org/" target="_blank" rel="noopener noreferrer">Google&apos;s Schema Validator</a> before deploying</li>
+                      <li>Validate with <a href="https://validator.schema.org/" target="_blank" rel="noopener noreferrer">Schema.org’s Markup Validator</a> before deploying</li>
                     </ol>
                     <div className="schema-warning">
                       &#9888; Always base schema on your actual page content. Never publish generic templates without customising every field.
@@ -718,7 +715,7 @@ const downloadPdf = async () => {
                   </div>
                 </>
               ) : (
-                <p className="schema-empty-state">Your page has good schema coverage. No additional types needed at this time.</p>
+                <p className="schema-empty-state">No additional schema type suggested by this report.</p>
               )}
             </div>
           </div>
@@ -738,9 +735,6 @@ const downloadPdf = async () => {
                   </p>
                 ))}
               </div>
-              {otherSuggestedTypes.includes("FAQPage") && (
-                <p className="schema-note">Google has reduced FAQ rich result visibility, but FAQPage schema can still help AI systems understand question-and-answer content.</p>
-              )}
             </div>
           )}
         </section>
@@ -759,7 +753,7 @@ const downloadPdf = async () => {
       </section>
 
       <FixPackSection report={report} hasFullReportAccess={hasFullReportAccess} onUpgrade={() => setIsUpgradeModalOpen(true)} />
-      <ServiceCta placement="report" />
+      <ServiceCta placement="report" faqReview={considerFaq} />
 
       <section className="surface report-card print-section">
         <h3 className="section-heading">PDF Export</h3>
