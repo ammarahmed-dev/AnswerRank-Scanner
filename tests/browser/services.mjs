@@ -363,6 +363,48 @@ try {
   await page.waitForURL(origin + '/#scanner');
   await page.getByRole('form', { name: 'Scan a website', exact: true }).waitFor();
   checks.push('Schema guide repair workflow: inert graph, coverage/source/FAQ deprecation guidance, original/revised dates and organization author, FAQ parity and checker/scanner paths at 1280/390/320');
+  // Collapsing a tall preceding issue can carry the selected heading above the sticky header.
+  const originalViewport = page.viewportSize();
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: width === 320 ? 568 : 800 });
+    await goto('/sample-report');
+    const toggles = page.locator('.issue-accordion-toggle');
+    const first = toggles.first();
+    const second = toggles.nth(1);
+    const center = control => control.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const verifyIssue = async control => {
+      assert.equal(await control.getAttribute('aria-expanded'), 'true');
+      assert.equal(await page.locator('.issue-expanded').count(), 1);
+      const bounds = await control.evaluate(el => ({
+        header: document.querySelector('.site-header').getBoundingClientRect().bottom,
+        top: el.getBoundingClientRect().top,
+        problem: el.nextElementSibling.querySelector('.issue-section-label').getBoundingClientRect().bottom,
+        viewport: innerHeight,
+      }));
+      assert(bounds.top >= bounds.header && bounds.problem <= bounds.viewport, JSON.stringify(bounds));
+      await noOverflow();
+    };
+    await center(first);
+    const initial = (await first.boundingBox()).y;
+    await first.press('Enter');
+    await verifyIssue(first);
+    assert(Math.abs((await first.boundingBox()).y - initial) < 2, 'Already visible issue moved');
+    await center(second);
+    await second.press('Space');
+    await verifyIssue(second);
+    assert.equal(await first.getAttribute('aria-expanded'), 'false');
+    assert(await second.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle === 'solid'));
+    await screenshot('issue-switch-' + width);
+    await second.press('Enter');
+    assert.equal(await page.locator('.issue-expanded').count(), 0);
+    await center(first);
+    await first.click();
+    await center(second);
+    await second.click();
+    await verifyIssue(second);
+  }
+  await page.setViewportSize(originalViewport);
+  checks.push('Report issue switching keeps the active heading and problem visible with keyboard and pointer');
   let scanSucceeds = false;
   await page.route('**/api/scan', async route => {
     const result = { ...sample, reportId: 'funnel-synthetic', url: 'https://example.invalid/private?token=secret', isFullReport: false, unlocked: false };

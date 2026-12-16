@@ -1,3 +1,7 @@
+## 2026-12-16 — Report navigation
+
+Switching detailed issues keeps the selected heading and start of the explanation in view. Keyboard focus uses an inset accent outline. Report contents and access rules are unchanged.
+
 ## 2026-12-15 — Billing portal
 
 Use the permanent Lemon Squeezy store portal instead of forwarding expiring sign-in URLs. Account route regressions cover stale, missing, legacy and untrusted links and profiles without a billing association. No checkout or subscription changes.

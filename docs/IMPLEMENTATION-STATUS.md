@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-16 — Detailed issues
+
+Closing the preceding issue pushed the next heading behind the sticky header on desktop and above the viewport on mobile. The shared report now measures the open panel after layout and clears the header only when needed. Local sample report checks at 1280, 390 and 320 pixels cover switching, focus, collapse and stable placement. At 320 × 568 the floating back-to-top control can still overlap lower text until scrolling. Review that shared control separately.
+
 ## 2026-12-15 — Subscription management
 
 The dashboard and homepage receive the store billing address even after a webhook link expires. Customers may need to verify their checkout email. Payment collection, rights and webhook processing remain unchanged. Verify delivery and settlement privately. A successful webhook response alone cannot establish payment. Provider migration eligibility and buyer-side email delivery remain open.
