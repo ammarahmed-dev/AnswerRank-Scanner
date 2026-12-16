@@ -2,7 +2,8 @@
 
 ## Scanner upgrade
 - [x] Open the matching visible fix from the priority plan. Preserve preview limits and keyboard focus.
-- [ ] Compare a repaired finding across two compatible scans. Audit existing comparison coverage first. Distinguish unresolved, resolved and untested checks.
+- [x] Separate newly passing, still flagged and newly flagged checks on compatible scans. Show gaps in coverage and unavailable evidence.
+- [ ] Evaluate a client-ready retest summary using the existing export path. Preserve visibility rules and avoid implying a score proves a particular repair or citation.
 - [ ] Validate recurring client review with repeat use before expanding monitoring or agency features. Measure software activation separately from qualified implementation enquiries.
 
 ## Report issue navigation

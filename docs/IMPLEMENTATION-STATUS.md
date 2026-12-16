@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-16 — Retest outcomes
+
+The previous comparison grouped partial improvements with passes. The retest now shows both statuses, separates unavailable current results and counts unmatched checks. Previous summaries store statuses without diagnostics, so the comparison cannot establish why a result changed. Scores and entitlement rules remain unchanged. Verify repeat use independently.
+
 ## 2026-12-16 — Priority plan to repair
 
 The sample plan required finding the same title again in Detailed Issues. Select an actionable title to open and focus its existing finding, including on repeat selection. Summaries without accessible details remain text. No changes to scoring, access, tracking or billing. Verify repair and return use privately when consent and receipts are available.

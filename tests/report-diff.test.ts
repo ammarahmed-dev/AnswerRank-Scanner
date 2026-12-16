@@ -22,8 +22,32 @@ describe("diffReports", () => {
     expect(d.previousScore).toBe(50);
   });
 
-  it("reports a negative delta and ignores checks that disappeared", () => {
+  it.each([
+    "Not verified - this site blocked direct page access",
+    "PageSpeed lab data unavailable - real-user Core Web Vitals were not assessed",
+    "AI crawler access could not be verified from robots.txt",
+    "Readability could not be calculated",
+  ])("separates unavailable warnings from changes (%s)", detail => {
+    const d = diffReports(55, [{ ...check("title", "warn"), detail }], previous, "method-v1");
+    expect(d.unverified).toHaveLength(1);
+    expect(d.matched).toEqual([]);
+    expect(d.improved).toEqual([]);
+    expect(d.missing).toBe(3);
+  });
+
+  it("distinguishes blocked requests from confirmed missing resources", () => {
+    const d = diffReports(52, [
+      { ...check("title", "warn"), diagnostic: { state: "blocked" } },
+      { ...check("meta", "fail"), diagnostic: { state: "not_found" } },
+    ], previous, "method-v1");
+    expect(d.unverified.map(c => c.id)).toEqual(["title"]);
+    expect(d.matched.map(c => c.id)).toEqual(["meta"]);
+    expect(d.regressed).toHaveLength(1);
+  });
+
+  it("reports a negative delta and counts checks that disappeared", () => {
     const d = diffReports(40, [check("title", "fail")], previous, "method-v1");
+    expect(d.missing).toBe(3);
     expect(d.scoreDelta).toBe(-10);
     expect(d.improved).toEqual([]);
     expect(d.unchanged).toBe(1);
