@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-17 — FAQ URL retesting
+
+Following #130, the validator now compares consecutive successful URL checks. Previously a retest replaced the only visible result. Count declarations and invalid blocks without assuming a particular question was fixed. Input edits, mode changes and failed requests clear the comparison. Paste, storage, request counts per check and service routing stay unchanged. Reused the finalized comparison through 13 December within the same Pacific reporting day. Repeat demand and commercial outcomes remain unverified.
+
 ## 2026-12-16 — FAQ report accuracy
 
 The scanner can flag a question heading alone. A passing synthetic report still suggested FAQPage at all three viewport widths. Filter local and saved schema recommendations for screen and print, explain the visible-content check, and link the existing generator and validator. Mention the Fixes Sprint only conditionally for recurring template issues. Scores, provider calls, form routing and tracking stay unchanged.
