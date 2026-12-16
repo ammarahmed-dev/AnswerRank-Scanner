@@ -59,7 +59,7 @@ export default function ReportChanges({ report, previous }: { report: ScanResult
             {rows(items.slice(0, 3), color)}
             {items.length > 3 && (
               <details>
-                <summary className="cursor-pointer text-sm underline focus-visible:outline-2">
+                <summary className="cursor-pointer text-sm underline focus-visible:outline-2" style={{ outlineColor: "#00e5a0", outlineOffset: 3 }}>
                   {items.length - 3} more<span className="sr-only"> {label.toLowerCase()}</span>
                 </summary>
                 {rows(items.slice(3), color)}

@@ -406,6 +406,8 @@ try {
       await noOverflow();
       await more.press('Space');
       assert(await extra.isHidden());
+      assert(await more.evaluate(el => el.matches(':focus-visible') &&
+        getComputedStyle(el).outlineColor === 'rgb(0, 229, 160)' && getComputedStyle(el).outlineStyle !== 'none'));
       const text = await panel.innerText();
       assert.match(text, /Could not verify · Robots policy/);
       assert.match(text, /Absent from this scan · 1/);
