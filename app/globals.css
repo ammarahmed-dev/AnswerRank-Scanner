@@ -4486,6 +4486,11 @@ textarea.contact-control {
   text-align: left;
   cursor: pointer;
 }
+.issue-accordion-toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+  border-radius: 14px;
+}
 .issue-toggle-left {
   display: flex;
   align-items: center;

@@ -1,5 +1,9 @@
 # AEOCheck Roadmap
 
+## Report issue navigation
+
+- [x] (2026-12-16) Keep the selected issue and problem label visible when switching between findings with keyboard or pointer. Preserve focus and avoid scrolling when already visible.
+
 ## Subscription continuity
 
 - [x] Use the permanent store portal for linked accounts, including legacy records. Keep signed links out of account responses.

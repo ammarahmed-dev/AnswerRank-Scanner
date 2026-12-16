@@ -5,7 +5,7 @@ import { CompetitorScanResult, ScanResult } from "@/types/index";
 import RecommendationSource from "./RecommendationSource";
 import ScoreCircle from "./ScoreCircle";
 import { AlertCircle, BarChart2, Bot, Check, CheckCircle2, ChevronDown, Code, Copy, Download, ExternalLink, FileText, Link2, Lock, RotateCcw, Search, TrendingUp, Zap } from "lucide-react";
-import { CSSProperties, useEffect, useMemo, useState } from "react";
+import { CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import PrintLayout from "./PrintLayout";
@@ -36,6 +36,20 @@ export default function ReportSectionNew({ report, onReset }: Props) {
   const [copyOk, setCopyOk] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const activeIssue = useRef<HTMLButtonElement>(null);
+
+  useLayoutEffect(() => {
+    // Measure after the previous panel collapses, before painting the new one.
+    const toggle = activeIssue.current;
+    if (!toggle) return;
+    const top = toggle.getBoundingClientRect().top;
+    const clearance = (document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0) + 12;
+    const problem = toggle.nextElementSibling?.querySelector(".issue-section-label");
+    if (top < clearance || (problem && problem.getBoundingClientRect().bottom > window.innerHeight)) {
+      window.scrollBy({ top: top - clearance, behavior: "instant" });
+    }
+  }, [expanded]);
+
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [retestError, setRetestError] = useState("");
 
@@ -569,6 +583,7 @@ const downloadPdf = async () => {
             return (
               <article key={issue.id} className={`issue-accordion-card${isOpen ? " is-open" : ""}`}>
                 <button
+                  ref={isOpen ? activeIssue : null}
                   className="issue-accordion-toggle"
                   onClick={() => setExpanded(isOpen ? null : issue.id)}
                   type="button"
