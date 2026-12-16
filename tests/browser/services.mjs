@@ -592,6 +592,19 @@ try {
         assert.equal(await printed.innerText(), text);
         await printed.scrollIntoViewIfNeeded();
         await screenshot('recommendation-print');
+        const retestHtml = await readFile(`${output}/print-retest.html`, 'utf8');
+        await page.setContent(`<html><head>${styles}</head><body>${retestHtml}</body></html>`, { waitUntil: 'networkidle' });
+        const heading = page.getByRole('heading', { name: 'Retest summary' });
+        await heading.waitFor();
+        const rows = page.locator('.pl-table').first().locator('tbody tr');
+        assert.deepEqual(await rows.evaluateAll(list => list.map(row => Array.from(row.cells, cell => cell.textContent))), [
+          ['Now passing', 'Title', 'Fail', 'Pass'],
+          ['Still flagged', 'Description', 'Fail', 'Warning'],
+          ['Newly flagged', 'Heading', 'Pass', 'Fail'],
+        ]);
+        await heading.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+        await screenshot('retest-print');
+        assert((await page.pdf({ format: 'A4' })).length > 0);
         await page.emulateMedia({ media: 'screen' });
       }
     }

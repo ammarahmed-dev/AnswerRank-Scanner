@@ -66,3 +66,15 @@ export function diffReports(score: number, checks: CheckResult[], previous: Prev
 
   return { comparison, scoreDelta: score - previous.score, previousScore: previous.score, previousScannedAt: previous.scannedAt, improved, regressed, added, unchanged, missing: before.size, matched, unverified };
 }
+
+export const statusLabel = { fail: "Fail", warn: "Warning", pass: "Pass" };
+
+export function retestGroups(diff: ReportDiff) {
+  const groups = [
+    { label: "Now passing", items: diff.matched.filter(c => c.from !== "pass" && c.to === "pass") },
+    { label: "Still flagged", items: diff.matched.filter(c => c.from !== "pass" && c.to !== "pass") },
+    { label: "Newly flagged", items: diff.matched.filter(c => c.from === "pass" && c.to !== "pass") },
+  ] as const;
+  const stillPassing = diff.matched.filter(c => c.from === "pass" && c.to === "pass").length;
+  return { groups, stillPassing };
+}

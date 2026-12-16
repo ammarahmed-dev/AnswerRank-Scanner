@@ -3,7 +3,7 @@
 ## Scanner upgrade
 - [x] Open the matching visible fix from the priority plan. Preserve preview limits and keyboard focus.
 - [x] Separate newly passing, still flagged and newly flagged checks on compatible scans. Show gaps in coverage and unavailable evidence.
-- [ ] Evaluate a client-ready retest summary using the existing export path. Preserve visibility rules and avoid implying a score proves a particular repair or citation.
+- [x] Include status transitions and coverage gaps in compatible PDF retests. Keep first scans unchanged and explain incompatible history inline.
 - [ ] Validate recurring client review with repeat use before expanding monitoring or agency features. Measure software activation separately from qualified implementation enquiries.
 
 ## Report issue navigation

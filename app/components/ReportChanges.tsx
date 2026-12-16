@@ -1,5 +1,5 @@
 import type { PreviousScanSummary, ScanResult } from "@/types/index";
-import { diffReports } from "@/lib/report-diff";
+import { diffReports, retestGroups, statusLabel as status } from "@/lib/report-diff";
 
 export default function ReportChanges({ report, previous }: { report: ScanResult; previous: PreviousScanSummary }) {
   const diff = diffReports(report.score, report.checks, previous, report.methodology?.version);
@@ -17,13 +17,8 @@ export default function ReportChanges({ report, previous }: { report: ScanResult
       </section>
     );
   }
-  const groups = [
-    { label: "Now passing", color: "#00e5a0", items: diff.matched.filter(c => c.from !== "pass" && c.to === "pass") },
-    { label: "Still flagged", color: "#ffca74", items: diff.matched.filter(c => c.from !== "pass" && c.to !== "pass") },
-    { label: "Newly flagged", color: "#ff8fa3", items: diff.matched.filter(c => c.from === "pass" && c.to !== "pass") },
-  ];
-  const status = { fail: "Fail", warn: "Warning", pass: "Pass" };
-  const stillPassing = diff.matched.filter(c => c.from === "pass" && c.to === "pass").length;
+  const { groups, stillPassing } = retestGroups(diff);
+  const colors = { "Now passing": "#00e5a0", "Still flagged": "#ffca74", "Newly flagged": "#ff8fa3" };
   const rows = (items: typeof diff.matched, color: string) => (
     <ul className="space-y-2 text-sm [overflow-wrap:anywhere]">
       {items.map(item => (
@@ -50,19 +45,19 @@ export default function ReportChanges({ report, previous }: { report: ScanResult
           <p>{diff.previousScore} &rarr; {report.score} out of 100</p>
           <small>{diff.matched.length} compared<br />{stillPassing} kept passing</small>
         </div>
-        {groups.map(({ label, color, items }) => (
+        {groups.map(({ label, items }) => (
           <div key={label} className="score-breakdown-card !justify-start gap-3">
             <div className="score-breakdown-head">
               <span>{label}</span>
-              <strong style={{ color }}>{items.length}</strong>
+              <strong style={{ color: colors[label] }}>{items.length}</strong>
             </div>
-            {rows(items.slice(0, 3), color)}
+            {rows(items.slice(0, 3), colors[label])}
             {items.length > 3 && (
               <details>
                 <summary className="cursor-pointer text-sm underline focus-visible:outline-2" style={{ outlineColor: "#00e5a0", outlineOffset: 3 }}>
                   {items.length - 3} more<span className="sr-only"> {label.toLowerCase()}</span>
                 </summary>
-                {rows(items.slice(3), color)}
+                {rows(items.slice(3), colors[label])}
               </details>
             )}
           </div>

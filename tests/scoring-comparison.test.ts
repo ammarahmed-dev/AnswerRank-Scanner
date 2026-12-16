@@ -1,3 +1,6 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import PrintLayout from "@/app/components/PrintLayout";
+import { SAMPLE_REPORT } from "@/lib/sample-report";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -99,5 +102,50 @@ describe("dashboard comparison boundary", () => {
     const mapped = toAccountReport({ id: "r1", url: report.url, score: 80, created_at: report.scannedAt, result: { methodology, previous: { score: 0, methodologyVersion: methodology.version } } });
     expect(mapped.previousScore).toBe(0);
     expect(mapped).not.toHaveProperty("result");
+  });
+});
+
+describe("printable retest", () => {
+  const print = (data: ScanResult) => renderToStaticMarkup(createElement(PrintLayout, { report: data }));
+  const fixture = {
+    ...SAMPLE_REPORT, methodology,
+    previous: { ...previous, checks: [
+      ...previous.checks,
+      { id: "meta_desc", label: "Description", status: "fail" },
+      { id: "h1", label: "Heading", status: "pass" },
+      { id: "robots", label: "Robots", status: "fail" },
+      { id: "gone", label: "Old check", status: "warn" },
+    ] },
+    checks: [
+      ...report.checks,
+      { id: "meta_desc", label: "Description", status: "warn", weight: 1, detail: "Short" },
+      { id: "h1", label: "Heading", status: "fail", weight: 1, detail: "Missing" },
+      { id: "robots", label: "Robots", status: "warn", weight: 1, detail: "Blocked", diagnostic: { state: "blocked" } },
+      { id: "canonical", label: "Canonical", status: "pass", weight: 1, detail: "Present" },
+    ],
+    scannedAt: report.scannedAt, url: report.url, aiInsights: null,
+  } satisfies ScanResult;
+
+  it("prints the same outcomes and separates unverified and unmatched checks", () => {
+    const html = print(fixture);
+    mkdirSync("test-results/services", { recursive: true });
+    writeFileSync("test-results/services/print-retest.html", html);
+    const section = html.split("Retest summary")[1]?.split("Score Breakdown")[0];
+    expect(section).toContain("Now passing");
+    expect(section).toContain("Still flagged");
+    expect(section).toContain("Newly flagged");
+    expect(section).toContain("Unable to verify");
+    expect(section).toContain("Only in earlier scan");
+    expect(section).toContain("Only in current scan");
+  });
+
+  it("omits the retest page on first scans", () => {
+    expect(print({ ...SAMPLE_REPORT, previous: undefined })).not.toMatch(/Retest summary|new baseline/);
+  });
+
+  it.each(["other", undefined])("withholds comparisons for incompatible history %s", version => {
+    const html = print({ ...fixture, previous: { ...fixture.previous, methodologyVersion: version } });
+    expect(html).toContain("Use this scan as a new baseline");
+    expect(html).not.toContain("Now passing");
   });
 });
