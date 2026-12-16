@@ -1,5 +1,13 @@
 # AEOCheck - Claude Code Instructions
 
+## Compact update workflow
+
+- Start from the current main SHA, open PRs, claims, CI and deployment status. Read the active roadmap section and the latest relevant status entry. Follow references to older PRs only when needed.
+- Pick one verified gap. Reuse recent authorized evidence where allowed. Keep scheduled private collection separate from UI work. Never paste analytics, logs or customer data into a handoff.
+- Reproduce with a small synthetic fixture. Run focused regressions while editing, then all required release checks on the final change. Limit output to counts, failures and changed screenshots. Keep release and privacy gates intact.
+- Check CI by SHA with backoff. Inspect failing steps and the final release receipt. Retry transient failures only. Recheck main and competing claims before merge.
+- Report the outcome, PR, verification, remaining limitation and next action in a few lines. Record durable decisions once in the appropriate project document. Avoid replaying prior checkpoints.
+
 ## Project
 AEOCheck (www.aeocheck.co) is a SaaS that scans a public URL and scores its readiness for AI answer
 engines (ChatGPT, Perplexity, Google AI Overviews). Plans: Free / Onetime / Pro / Agency.

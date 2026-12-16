@@ -1,3 +1,4 @@
+import { diffReports, retestGroups, statusLabel } from "@/lib/report-diff";
 import RecommendationSource from "./RecommendationSource";
 import { ScanResult } from "@/types/index";
 import { getNormalizedIssues } from "@/lib/report-issues";
@@ -289,6 +290,49 @@ function MetaRow({ label, value, charLimit, isUrl }: { label: string; value?: st
   );
 }
 
+function RetestSummary({ report, date }: { report: ScanResult; date: string }) {
+  const previous = report.previous;
+  if (!previous) return null;
+  const diff = diffReports(report.score, report.checks, previous, report.methodology?.version);
+  if (diff.scoreDelta === null) {
+    return <p style={{ marginBottom: "12pt" }}>Scoring methods differ or are missing. Use this scan as a new baseline before comparing results.</p>;
+  }
+  const earlier = new Date(previous.scannedAt);
+  const { groups, stillPassing } = retestGroups(diff);
+  return (
+    <>
+      <h2 className="pl-section-title">Retest summary</h2>
+      <p>Earlier scan{Number.isNaN(earlier.getTime()) ? "" : ` on ${earlier.toLocaleDateString("en-US", { dateStyle: "medium" })}`} · {previous.score}/100 &rarr; {report.score}/100</p>
+      <p>{diff.matched.length} compared · {stillPassing} kept passing. A warning still needs review.</p>
+      <table className="pl-table" style={{ marginTop: "12pt", overflowWrap: "anywhere" }}>
+        <thead><tr><th>Result</th><th>Check</th><th>Earlier</th><th>Current</th></tr></thead>
+        <tbody>
+          {groups.map(group => group.items.map(item => (
+            <tr key={item.id} style={{ breakInside: "avoid" }}>
+              <td>{group.label}</td><td>{item.label}</td>
+              <td>{statusLabel[item.from]}</td><td>{statusLabel[item.to]}</td>
+            </tr>
+          )))}
+          {!groups.some(group => group.items.length) && (
+            <tr><td colSpan={4}>{diff.matched.length ? "All comparable checks kept passing." : "No comparable checks."}</td></tr>
+          )}
+        </tbody>
+      </table>
+      {(diff.unverified.length + diff.missing + diff.added > 0) && (
+        <div style={{ breakInside: "avoid", overflowWrap: "anywhere" }}>
+          <strong>Outside the comparison</strong>
+          {diff.unverified.length > 0 && <p>Unable to verify · {diff.unverified.map(item => item.label).join(", ")}</p>}
+          {diff.missing > 0 && <p>Only in earlier scan · {diff.missing}</p>}
+          {diff.added > 0 && <p>Only in current scan · {diff.added}</p>}
+          <p>Coverage can affect scores. Retest unavailable checks before marking them resolved.</p>
+        </div>
+      )}
+      <p style={{ marginTop: "12pt" }}>These results describe scanner checks. They cannot establish what caused a change or whether an AI answer cited this page.</p>
+      <div className="pl-force-break"><PageHeader url={report.url} date={date} /></div>
+    </>
+  );
+}
+
 export default function PrintLayout({ report, presentationData }: Props) {
   const date = new Date(report.scannedAt).toLocaleDateString("en-US", {
     year: "numeric", month: "long", day: "numeric",
@@ -410,6 +454,7 @@ export default function PrintLayout({ report, presentationData }: Props) {
 
       <div className="pl-page pl-force-break">
         <PageHeader url={report.url} date={date} />
+        <RetestSummary report={report} date={date} />
         <h2 className="pl-section-title">Score Breakdown</h2>
         <table className="pl-table">
           <thead>

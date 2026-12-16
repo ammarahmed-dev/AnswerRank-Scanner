@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-16 — Printable retests
+
+The paid print layout shares the screen comparison groups. Earlier results without matching scoring versions get a baseline note. Synthetic print checks cover transitions and coverage gaps. Signed-in customer exports remain unverified.
+
 ## 2026-12-16 — Retest outcomes
 
 The previous comparison grouped partial improvements with passes. The retest now shows both statuses, separates unavailable current results and counts unmatched checks. Previous summaries store statuses without diagnostics, so the comparison cannot establish why a result changed. Scores and entitlement rules remain unchanged. Verify repeat use independently.
