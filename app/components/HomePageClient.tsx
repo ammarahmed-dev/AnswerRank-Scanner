@@ -15,6 +15,7 @@ import ContactForm from "./ContactForm";
 const AnimatedProductDemo = dynamic(() => import("./AnimatedProductDemo"));
 import { getBrowserAccessToken, loadSupabaseBrowserClient } from "@/lib/supabase-browser-lazy";
 import { ScanResult } from "@/types/index";
+import { takeScannerDraft } from "@/lib/scanner-handoff";
 import { useRouter, useSearchParams } from "next/navigation";
 import { canRunScan, isProUser } from "@/lib/access";
 import { useAuth } from "@/app/context/AuthContext";
@@ -140,6 +141,11 @@ function HomeInner({ heroContent, staticSections }: HomePageClientProps) {
   );
   useEffect(() => {
     setIsClient(true);
+    const draft = takeScannerDraft(location.pathname + location.search + location.hash);
+    if (draft && inputRef.current && !inputRef.current.value) {
+      setUrl(draft);
+      inputRef.current.focus();
+    }
     const storedClientId = localStorage.getItem(CLIENT_STORAGE_KEY);
     const nextClientId = storedClientId || crypto.randomUUID();
     localStorage.setItem(CLIENT_STORAGE_KEY, nextClientId);

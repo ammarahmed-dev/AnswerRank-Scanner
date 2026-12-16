@@ -928,6 +928,7 @@ try {
     assert.match(await page.locator('.crawler-verdict strong').innerText(), /1 FAQPage declaration/);
     await noOverflow();
     await page.setViewportSize({ width, height: width === 320 ? 568 : width === 390 ? 844 : 800 });
+    assert.equal(await page.getByRole('link', { name: 'Use URL in scanner' }).count(), 0);
     const faqEditor = page.locator('#schema-code-faq');
     const feedback = page.locator('.schema-feedback');
     const back = page.getByRole('button', { name: 'Return to code', exact: true });
@@ -1185,7 +1186,35 @@ try {
     assert.equal(await page.evaluate(() => document.referrer), '');
     assert.equal(await page.locator('#service-website').inputValue(), '');
     assert.equal((await funnelEvents()).length, 0);
+
+    schemaOutcome = 'faq';
+    await goto('/tools/faq-schema-validator');
+    const checkedAddress = 'https://schema.example.invalid/page';
+    await input.fill(checkedAddress);
+    await checkFAQ.click();
+    const openScanner = page.getByRole('link', { name: 'Use URL in scanner', exact: true });
+    await openScanner.waitFor();
+    assert.equal(await openScanner.getAttribute('href'), '/#scanner');
+    await openScanner.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await screenshot('faq-scanner-link-' + width);
+    const unexpected = [];
+    const guard = request => {
+      if (request.method() !== 'GET' || JSON.stringify([request.url(), request.headers(), request.postData()]).includes('schema.example.invalid')) unexpected.push('unexpected request');
+    };
+    page.on('request', guard);
+    await openScanner.press('Enter');
+    await page.waitForURL(origin + '/#scanner');
+    const draft = page.getByLabel('Website URL to scan', { exact: true });
+    await until(async () => await draft.inputValue() === checkedAddress && await draft.evaluate(el => el === document.activeElement), 'editable scanner draft');
+    assert.equal(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, window.dataLayer]).includes('schema.example.invalid')), false);
+    await noOverflow();
+    await screenshot('faq-scanner-draft-' + width);
+    await page.reload({ waitUntil: 'networkidle' });
+    assert.equal(await draft.inputValue(), '');
+    page.off('request', guard);
+    assert.deepEqual(unexpected, []);
   }
+  checks.push('FAQ URL opens an editable scanner draft once without auto-submission or storage');
   checks.push('Repair help only for actionable URL findings, static scope link, no submission or carried input');
   await page.unroute('**/api/tools/schema-checker');
   checks.push('Schema checker desktop/mobile: explicit top-level/@graph checked/unassessed coverage and glyph bounds at 1280/390/320, mixed and untyped/absent/syntax states, valid checklist result, failed retry without stale coverage, official validator links; block/root/array/graph/deep/legacy source locations; shared FAQ mode preserved with worked-example parity, inert code, fix guidance and scanner journey');
