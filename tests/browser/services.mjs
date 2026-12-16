@@ -1,3 +1,4 @@
+import { verifyHistory } from "./monitor-history.mjs";
 import { chromium } from 'playwright';
 import ts from 'typescript';
 import { spawn } from 'node:child_process';
@@ -1380,6 +1381,12 @@ try {
     }
     checks.push('Synthetic dashboard scan history with timestamps, visible paths and keyboard focus');
   }
+  const monitorPage = await context.newPage();
+  monitorPage.setDefaultTimeout(10000);
+  monitorPage.on('pageerror', error => errors.push(error.message));
+  await verifyHistory(monitorPage, origin, output);
+  await monitorPage.close();
+  checks.push('Monitor chart refresh, cached reopen, empty results and keyboard retry without another scan');
   assert.deepEqual(errors, [], 'Browser page errors');
   await writeFile(`${output}/checks.json`, JSON.stringify({ checks, pageErrors: errors, synthetic: true }, null, 2));
   console.log(JSON.stringify({ passed: checks, pageErrors: errors, screenshots: output }));

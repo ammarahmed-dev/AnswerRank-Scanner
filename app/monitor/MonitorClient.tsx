@@ -2,7 +2,7 @@
 
 import MonitorScoreHistory from "./MonitorScoreHistory";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -47,6 +47,10 @@ type Snapshot = {
   scanned_at: string;
   methodology_version?: string | null;
 };
+
+type HistoryState =
+  | { status: "loading" | "error" }
+  | { status: "ready"; snapshots: Snapshot[] };
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -107,8 +111,7 @@ export default function MonitorClient() {
   const [scanningId, setScanningId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [historyMap, setHistoryMap] = useState<Record<string, Snapshot[]>>({});
-  const [historyLoading, setHistoryLoading] = useState<string | null>(null);
+  const [historyMap, setHistoryMap] = useState<Record<string, HistoryState>>({});
   const [dismissed, setDismissed] = useState(false);
   const [showUpgradeGate, setShowUpgradeGate] = useState(false);
 
@@ -118,7 +121,7 @@ export default function MonitorClient() {
     return session?.access_token ?? null;
   }
 
-  async function authFetch(path: string, init?: RequestInit) {
+  const authFetch = useCallback((path: string, init?: RequestInit) => {
     const token = tokenRef.current;
     return fetch(path, {
       ...init,
@@ -128,7 +131,7 @@ export default function MonitorClient() {
         ...(init?.headers ?? {}),
       },
     });
-  }
+  }, []);
 
   async function loadItems(token: string) {
     const res = await fetch("/api/monitor", {
@@ -217,18 +220,8 @@ export default function MonitorClient() {
       return;
     }
 
-    // Refresh list and clear cached history so the chart updates
-    setHistoryMap((prev) => {
-      const next = { ...prev };
-      delete next[id];
-      return next;
-    });
+    refreshHistory(id);
     await loadItems(tokenRef.current);
-
-    // If this row is expanded, reload its history
-    if (expandedId === id) {
-      await loadHistory(id);
-    }
   }
 
   async function handleDelete(id: string) {
@@ -261,23 +254,43 @@ export default function MonitorClient() {
     });
   }
 
-  async function loadHistory(id: string) {
-    if (historyMap[id]) return;
-    setHistoryLoading(id);
-    const res = await authFetch(`/api/monitor/${id}/history`);
-    setHistoryLoading(null);
-    if (!res.ok) return;
-    const data = (await res.json()) as { snapshots: Snapshot[] };
-    setHistoryMap((prev) => ({ ...prev, [id]: data.snapshots }));
+  // A fresh loading object invalidates even an in-flight read. Closed rows
+  // defer loading until opened, and ready rows reuse their cached results.
+  function refreshHistory(id: string) {
+    setHistoryMap(prev => ({ ...prev, [id]: { status: "loading" } }));
   }
 
-  async function handleToggleExpand(id: string) {
+  const activeHistory = expandedId ? historyMap[expandedId] : undefined;
+  useEffect(() => {
+    if (!expandedId || activeHistory?.status !== "loading") return;
+    const id = expandedId;
+    const controller = new AbortController();
+    function finish(result: HistoryState) {
+      if (controller.signal.aborted) return;
+      setHistoryMap(prev => prev[id] === activeHistory ? { ...prev, [id]: result } : prev);
+    }
+    async function readHistory() {
+      try {
+        const res = await authFetch(`/api/monitor/${id}/history`, { signal: controller.signal, cache: "no-store" });
+        if (!res.ok) return finish({ status: "error" });
+        const data = await res.json();
+        if (!Array.isArray(data?.snapshots)) return finish({ status: "error" });
+        finish({ status: "ready", snapshots: data.snapshots });
+      } catch {
+        finish({ status: "error" });
+      }
+    }
+    void readHistory();
+    return () => controller.abort();
+  }, [expandedId, activeHistory, authFetch]);
+
+  function handleToggleExpand(id: string) {
     if (expandedId === id) {
       setExpandedId(null);
       return;
     }
     setExpandedId(id);
-    await loadHistory(id);
+    if (historyMap[id]?.status !== "ready") refreshHistory(id);
   }
 
   // ── Derived state ────────────────────────────────────────────────────────────
@@ -467,8 +480,7 @@ export default function MonitorClient() {
                   const { grade, cls } = item.latest_score != null
                     ? scoreGrade(item.latest_score)
                     : { grade: "-", cls: "" };
-                  const snapshots = historyMap[item.id] ?? [];
-                  const isHistLoading = historyLoading === item.id;
+                  const history = historyMap[item.id];
 
                   return (
                     <div key={item.id} className={`monitor-row surface${isExpanded ? " monitor-row-expanded" : ""}`}>
@@ -536,6 +548,7 @@ export default function MonitorClient() {
                             type="button"
                             className="btn btn-secondary"
                             onClick={() => handleToggleExpand(item.id)}
+                            aria-expanded={isExpanded}
                             title={isExpanded ? "Collapse" : "Show history"}
                           >
                             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -559,13 +572,26 @@ export default function MonitorClient() {
                       {isExpanded && (
                         <div className="monitor-history-panel">
                           <div className="monitor-chart-wrap">
-                            <p className="monitor-chart-label">Score history - last {Math.min(snapshots.length, 10)} scans</p>
-                            {isHistLoading ? (
-                              <div className="monitor-chart-loading">
-                                <Loader2 className="h-5 w-5 animate-spin" />
-                              </div>
+                            <p className="monitor-chart-label">
+                              Score history{history?.status === "ready" && history.snapshots.length > 0
+                                ? ` - last ${history.snapshots.length} ${history.snapshots.length === 1 ? "scan" : "scans"}`
+                                : ""}
+                            </p>
+                            {history?.status === "ready" ? (
+                              <MonitorScoreHistory snapshots={history.snapshots} />
+                            ) : history?.status === "error" ? (
+                              <>
+                                <p role="alert">Could not load score history.</p>
+                                <button type="button" className="btn btn-secondary" style={{ outlineColor: "#00e5a0", outlineOffset: 3 }}
+                                  onClick={() => refreshHistory(item.id)}>
+                                  Retry history
+                                </button>
+                              </>
                             ) : (
-                              <MonitorScoreHistory snapshots={snapshots} />
+                              <div className="monitor-chart-loading" role="status">
+                                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                                <span className="sr-only">Loading score history</span>
+                              </div>
                             )}
                           </div>
 
