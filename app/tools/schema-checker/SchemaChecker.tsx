@@ -231,10 +231,10 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
 
           {comparison && (
             <section className="crawler-verdict" aria-label="FAQ retest comparison" aria-live="polite">
-              <h3>Same URL · previous → current</h3>
-              <p>FAQPage declarations {comparison.before.found} → {comparison.after.found}</p>
-              <p>With field issues {comparison.before.flagged} → {comparison.after.flagged}</p>
-              <p>Invalid JSON-LD blocks {comparison.before.invalid} → {comparison.after.invalid}</p>
+              <h3>Same URL · before → now</h3>
+              <p>FAQPage declarations <span className="whitespace-nowrap">{comparison.before.found} → {comparison.after.found}</span></p>
+              <p>With field issues <span className="whitespace-nowrap">{comparison.before.flagged} → {comparison.after.flagged}</span></p>
+              <p>Invalid blocks <span className="whitespace-nowrap">{comparison.before.invalid} → {comparison.after.invalid}</span></p>
               <p className="crawler-verdict-meta">{comparison.note}</p>
             </section>
           )}

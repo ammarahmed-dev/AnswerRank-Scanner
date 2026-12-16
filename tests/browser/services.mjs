@@ -1146,6 +1146,9 @@ try {
     schemaOutcome = 'faq';
     await checkFAQ.press('Enter');
     await comparison.getByText('With field issues 1 → 0').waitFor();
+    const pairs = comparison.locator('p span');
+    assert.equal(await pairs.count(), 3);
+    assert(await pairs.evaluateAll(items => items.every(item => item.getClientRects().length === 1)));
     assert.equal(await help.count(), 0);
     await noOverflow();
     await comparison.screenshot({ path: `${output}/faq-retest-${width}.png`, animations: 'disabled' });
