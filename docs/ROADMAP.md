@@ -1,5 +1,9 @@
 # AEOCheck Roadmap
 
+## Monitoring
+
+- [x] Refresh open history after a successful scan. Distinguish a failed history read from an empty result and retry without a scan.
+
 ## Dashboard
 
 - [x] Distinguish same-day scans and unchanged comparable scores in Recent scans. Keep retesting inside the selected report.

@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-16 — Monitor history
+
+A stale cache check made a successful rescan look like empty history. Refresh the expanded chart, defer closed rows and retry failed history reads independently. Synthetic local requests only. Scheduled scans and email delivery remain separate.
+
 ## 2026-12-16 — Recent scans
 
 Show local scan times, visible paths and previous scores where comparable. A flat score does not establish that individual findings stayed the same. Synthetic rows cover repeated scans, keyboard navigation and long paths. Signed-in usage remains unverified.
