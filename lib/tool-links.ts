@@ -14,7 +14,10 @@ export const TOOLS_FOR_CHECK: Record<string, ToolLink[]> = {
   llms_txt: [{ href: "/tools/llms-txt-generator", label: "Generate your llms.txt free" }],
   ai_bot_access: [AI_CRAWLER_TOOL, ROBOTS_GENERATOR],
   robots: [AI_CRAWLER_TOOL, ROBOTS_GENERATOR],
-  faq_schema: [{ href: "/tools/faq-schema-generator", label: "Build FAQ schema free" }],
+  faq_schema: [
+    { href: "/tools/faq-schema-generator", label: "Build FAQ schema free" },
+    { href: "/tools/faq-schema-validator", label: "Check FAQ code locally or retest a public URL" },
+  ],
   schema_present: [SCHEMA_TOOL, ORG_SCHEMA_TOOL],
   article_schema: [SCHEMA_TOOL, ARTICLE_SCHEMA_TOOL],
   structured_density: [SCHEMA_TOOL, ORG_SCHEMA_TOOL],

@@ -73,8 +73,8 @@ const FIX_MAP: Record<string, { why: string; fix: string }> = {
     fix: "Add Organization and WebSite JSON-LD on core pages, then validate with schema validators.",
   },
   faq_schema: {
-    why: "FAQPage schema gives AI systems a clear Q&A structure for answer extraction.",
-    fix: "Add real FAQ content and mark it up using FAQPage JSON-LD.",
+    why: "A question heading alone can trigger this check.",
+    fix: "Skip pages without an FAQ. Match the markup to visible answers and retest after publishing.",
   },
   article_schema: {
     why: "Article or BlogPosting schema helps AI classify informational content correctly.",
@@ -534,7 +534,7 @@ export default function PrintLayout({ report, presentationData }: Props) {
                   ? (presentationData?.schema.recommended ?? []).join(", ")
                   : (presentationData?.schema.missing ?? report.aiInsights?.schemaRecommendations?.missing ?? []).length > 0
                     ? (presentationData?.schema.missing ?? report.aiInsights?.schemaRecommendations?.missing ?? []).join(", ")
-                    : (presentationData?.schema.priority ?? report.aiInsights?.schemaRecommendations?.priority) || "No additional schema needed."}
+                    : (presentationData ? presentationData.schema.priority : report.aiInsights?.schemaRecommendations?.priority) || "No additional type suggested."}
               </p>
             </div>
             <div className="pl-schema-card">
@@ -546,7 +546,7 @@ export default function PrintLayout({ report, presentationData }: Props) {
               <p>{
                 (presentationData?.schema.missing ?? report.aiInsights?.schemaRecommendations?.missing ?? []).length
                   ? `Add: ${(presentationData?.schema.missing ?? report.aiInsights?.schemaRecommendations?.missing ?? []).join(", ")}`
-                  : "Add the recommended schema in JSON-LD and validate before publishing."
+                  : "Check existing markup against the visible page before publishing."
               }</p>
             </div>
           </div>

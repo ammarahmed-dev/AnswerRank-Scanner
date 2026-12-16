@@ -176,9 +176,9 @@ const CHECKS_CONFIG: CheckConfig[] = [
     },
     detail: (data: ScrapedData) => {
       if (data.schemaTypes.includes("FAQPage"))
-        return "FAQPage schema present (excellent for AI)";
+        return "FAQPage type detected. Check the questions and answers against the page.";
       if (hasFaqContent(data))
-        return "Page has Q&A content but no FAQPage schema - high-impact addition";
+        return "Possible FAQ content detected without FAQPage markup. Confirm the page contains questions with answers.";
       return "No FAQ content detected - FAQPage schema not required";
     },
   },

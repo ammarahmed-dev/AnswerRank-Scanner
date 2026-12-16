@@ -1,5 +1,10 @@
 # AEOCheck Roadmap
 
+## Scanner recommendations
+
+- [x] Gate FAQPage suggestions on a flagged check and absent markup. Keep free local repair and URL retesting ahead of optional shared-template help.
+- [ ] Compare completed retests and returning software use separately from qualified implementation enquiries. Verify consent, routing and private receipts before attribution or new measurement.
+
 ## Monitoring
 
 - [x] Refresh open history after a successful scan. Distinguish a failed history read from an empty result and retry without a scan.

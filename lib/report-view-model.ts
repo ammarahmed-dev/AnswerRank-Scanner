@@ -40,7 +40,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
 export const schemaWhyItMatters: Record<string, string> = {
   BreadcrumbList: "BreadcrumbList schema helps AI engines understand your site's navigation structure and page hierarchy, improving how your content is categorized and cited.",
   WebPage: "WebPage schema provides explicit page-level context including page type, description, and relationships that help AI engines classify your content accurately.",
-  FAQPage: "FAQPage schema gives AI systems a clear Q&A structure for direct answer extraction from your FAQ content.",
+  FAQPage: "Consider FAQPage only for real questions and answers readers can see on this page.",
   Article: "Article schema helps AI classify your content type and extract key information like author, publish date, and headline.",
   Organization: "Organization schema defines your brand entity so AI systems can connect your content to a trusted source.",
   WebSite: "WebSite schema helps AI engines understand your overall site identity and search context.",
@@ -89,7 +89,7 @@ export function whyItMattersById(id: string): string {
     h1: "The H1 is the most semantically important heading on the page. AI systems use it to determine what the page is about and whether it matches a user's query.",
     heading_structure: "A logical heading hierarchy (H1-H2-H3) acts as a table of contents for AI crawlers. Without it, content blocks are harder to parse and cite accurately.",
     schema_present: "JSON-LD schema is the clearest way to tell AI systems what your page is, who it's for, and what it contains. Pages without schema rely entirely on AI guesswork.",
-    faq_schema: "FAQPage schema surfaces Q&A content directly in AI answer results. It's one of the highest-impact schema types for answer engine visibility.",
+    faq_schema: "A question heading alone can trigger this check. FAQPage describes visible questions and answers. It cannot guarantee an AI citation.",
     article_schema: "Article or BlogPosting schema tells AI systems this is authoritative, dated content, increasing the likelihood it gets cited as a source.",
     og_tags: "Open Graph tags control how your page appears when shared or cited. Missing OG tags mean AI-assisted tools and social platforms display incomplete or inaccurate previews.",
     og_image: "An OG image is pulled whenever your page is cited or previewed. Without one, platforms display a blank or auto-generated placeholder that reduces click-through.",
@@ -125,7 +125,7 @@ export function recommendedFix(check: CheckResult) {
   if (check.id === "h1") return "Use one H1 that states exactly what the page offers and who it is for.";
   if (check.id === "heading_structure") return "Restructure sections with H2 and H3 hierarchy to improve crawl and comprehension.";
   if (check.id === "schema_present") return "Add at least one JSON-LD block to your page head. Start with Organization and WebSite schema - these establish your brand entity for AI engines. Use schema.org or a generator like technicalseo.com/tools/schema-markup-generator/";
-  if (check.id === "faq_schema") return "Wrap your Q&A content in FAQPage JSON-LD schema. Each question needs a Question and acceptedAnswer pair. Validate at validator.schema.org before publishing.";
+  if (check.id === "faq_schema") return "Skip this suggestion if the page has no FAQ. Otherwise, match each Question name and acceptedAnswer text to the visible Q&A. Check the JSON-LD locally, then retest the public URL after publishing.";
   if (check.id === "article_schema") return "Add Article or BlogPosting JSON-LD to this page. Include headline, author, datePublished, and dateModified fields. This tells AI engines your content is authoritative and dated.";
   if (check.id === "structured_density") return "Layer additional schema types relevant to this page. If it has navigation, add BreadcrumbList. If it has a FAQ section, add FAQPage. If it represents your brand, add Organization and WebSite.";
   if (check.id.includes("schema")) return "Add JSON-LD schema relevant to this page type. Visit schema.org to find the right type for your content.";
@@ -146,7 +146,7 @@ export function recommendedFix(check: CheckResult) {
     if (scoreNum < 50) return "Sentences are too long or complex for AI extraction. Break paragraphs into 2-3 sentence chunks. Use bullet points for lists. Lead each section with a direct answer statement.";
     return "Simplify sentence structure and use everyday language. Aim for a 7th-8th grade reading level (Flesch score 60-70) for optimal AI citation.";
   }
-  if (check.id === "word_count") return "Expand content to at least 300 words. Add a clear problem statement, how your solution works, who it is for, and 3-5 FAQ questions with direct answers. Each FAQ answer should be 40-60 words - the ideal length for AI extraction.";
+  if (check.id === "word_count") return "Explain the problem, who the solution is for and how it works. Add a concrete example if it helps readers. Avoid padding the page to reach a word count.";
   if (check.id === "internal_links") return "Add at least 3-5 internal links to related pages. Link to your About page, key product or service pages, and any FAQ or blog content. Use descriptive anchor text that includes the topic of the linked page.";
   if (check.id === "core_web_vitals") {
     const detail = check.detail.toLowerCase();
@@ -212,8 +212,10 @@ export function getSchemaRecommendation(report: ScanResult, issues: ReportIssue[
 
   const lowerSignals = `${report.url} ${report.metadata?.title ?? ""} ${report.metadata?.metaDescription ?? ""} ${issues.map((i) => i.problem).join(" ")}`.toLowerCase();
   const hasArticleSchemaWarning = checks.some((check) => check.id === "article_schema" && check.status === "warn");
-  const hasFaqSchemaWarning = checks.some((check) => check.id === "faq_schema" && check.status === "warn");
-  const suggested = ["Organization", "WebSite", "WebPage", "FAQPage"];
+  const hasFaqSchemaWarning = checks.some((check) =>
+    check.id === "faq_schema" && (check.status === "warn" || check.status === "fail")
+  );
+  const suggested = ["Organization", "WebSite", "WebPage"];
   if (hasArticleSchemaWarning || lowerSignals.includes("/blog/")) suggested.push("Article");
   if (hasArticleSchemaWarning && (lowerSignals.includes("how to") || lowerSignals.includes("step"))) suggested.push("HowTo");
   if (hasFaqSchemaWarning) suggested.push("FAQPage");
@@ -228,9 +230,7 @@ export function getSchemaRecommendation(report: ScanResult, issues: ReportIssue[
   const reasons = [
     "Organization and WebSite define your brand entity for AI and search systems.",
     "WebPage describes the page-level context for indexing and citation confidence.",
-    "FAQPage improves answer extraction for conversational search results.",
   ];
-  if (!detected.includes("FAQPage")) reasons.push("FAQ schema is recommended because it was not detected in this scan.");
 
   return {
     detected,
@@ -238,6 +238,25 @@ export function getSchemaRecommendation(report: ScanResult, issues: ReportIssue[
     missing,
     reasons,
   };
+}
+
+// Apply the same evidence gate to stored suggestions and new local reports.
+export function reportSchemaPlan(report: ScanResult, local: SchemaRecommendation) {
+  const saved = report.aiInsights?.schemaRecommendations;
+  const detected = report.schemaTypes ?? saved?.detected ?? local.detected;
+  const isFaq = (type: string) => type.trim().toLowerCase() === "faqpage";
+  const considerFaq = local.missing.includes("FAQPage") && !detected.some(isFaq);
+  const missing = (saved?.missing ?? local.missing).filter(type => !isFaq(type) || considerFaq);
+  const savedPriority = saved?.priority;
+  const priority = savedPriority && (!isFaq(savedPriority) || considerFaq)
+    ? savedPriority : missing[0] ?? null;
+  let reasoning = saved?.reasoning ?? local.reasons.join(" ");
+  if (priority && isFaq(priority)) {
+    reasoning = schemaWhyItMatters.FAQPage;
+  } else if ((savedPriority && isFaq(savedPriority)) || /\bFAQ(?:Page|s)?\b/i.test(saved?.reasoning ?? "")) {
+    reasoning = (priority && schemaWhyItMatters[priority]) || "Review the visible page content before adding structured data.";
+  }
+  return { detected, missing, priority, reasoning, considerFaq };
 }
 
 export function aboutContactSnapshotPhrase(detail: string) {

@@ -365,6 +365,36 @@ try {
   await page.getByRole('form', { name: 'Scan a website', exact: true }).waitFor();
   checks.push('Schema guide repair workflow: inert graph, coverage/source/FAQ deprecation guidance, original/revised dates and organization author, FAQ parity and checker/scanner paths at 1280/390/320');
   {
+    const original = page.viewportSize();
+    for (const status of ['pass', 'warn']) {
+      const id = 'synthetic-faq-' + status;
+      const fixture = {
+        ...sample, reportId: id, url: 'https://example.invalid', aiInsights: null, unlocked: true, isFullReport: true,
+        checks: sample.checks.map(c => c.id === 'faq_schema' ? { ...c, status, detail: 'Synthetic FAQ signal' } : c),
+      };
+      await page.addInitScript(({ id, fixture }) => sessionStorage.setItem('aeocheck_report:' + id, JSON.stringify(fixture)), { id, fixture });
+      await goto('/report?id=' + id);
+      await page.locator('.schema-analysis-grid').waitFor();
+      const flagged = status === 'warn';
+      assert.equal(await page.locator('.schema-tag-missing').filter({ hasText: 'FAQPage' }).count(), Number(flagged));
+      assert.equal((await page.locator('.service-cta').innerText()).includes('Fixes Sprint'), flagged);
+      assert.equal(await page.locator('.service-cta a').getAttribute('href'), path + '?source=report');
+      if (!flagged) continue;
+      const toggle = page.locator('.issue-accordion-toggle').filter({ hasText: 'FAQ Schema' });
+      if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.press('Enter');
+      const retest = page.locator('.issue-expanded a[href="/tools/faq-schema-validator"]');
+      await retest.waitFor();
+      for (const width of [1280, 390, 320]) {
+        await page.setViewportSize({ width, height: 810 });
+        await retest.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await noOverflow();
+        await screenshot('faq-report-retest-' + width);
+      }
+    }
+    await page.setViewportSize(original);
+    checks.push('Report offers conditional FAQ review, static free retest and optional implementation');
+  }
+  {
     const id = 'synthetic-retest-outcomes';
     const checks = [
       { id: 'title', label: 'Page title', status: 'pass' },
