@@ -1,5 +1,10 @@
 # AEOCheck Roadmap
 
+## FAQ validator
+
+- [x] Compare consecutive checks of one unchanged URL in memory. Separate field issues from disappearing markup and syntax errors.
+- [ ] Verify recurring use with consented task receipts before considering persistent history. Keep qualified implementation enquiries separate.
+
 ## Scanner recommendations
 
 - [x] Gate FAQPage suggestions on a flagged check and absent markup. Keep free local repair and URL retesting ahead of optional shared-template help.

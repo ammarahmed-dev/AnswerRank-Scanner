@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, CircleHelp, Code2, Loader2, XCircle } from "lucide-react";
 import type { SchemaCheckResult } from "@/lib/schema-check-core";
 import { checkPastedSchema, SCHEMA_PASTE_MAX_LENGTH } from "@/lib/schema-paste";
+import { compareFaqChecks } from "@/lib/faq-retest";
 import { schemaCheckSummary } from "@/lib/schema-check-summary";
 import SchemaRepairHelp from "./SchemaRepairHelp";
 import SchemaRepairExamples from "./SchemaRepairExamples";
@@ -33,7 +34,10 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
   const [error, setError] = useState("");
   const [exampleEpoch, setExampleEpoch] = useState(0);
 
+  const [comparison, setComparison] = useState<ReturnType<typeof compareFaqChecks>>(null);
+
   function resetResult() {
+    setComparison(null);
     setResult(null);
     setError("");
     setState("idle");
@@ -107,6 +111,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
   async function check(e: React.FormEvent) {
     e.preventDefault();
     if (!url.trim() || state === "loading") return;
+    setComparison(null);
     setState("loading");
     setError("");
     setResult(null);
@@ -122,6 +127,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
         setState("error");
         return;
       }
+      if (focus === "faq") setComparison(compareFaqChecks(result, data as Result));
       setResult(data as Result);
       setState("done");
     } catch {
@@ -207,6 +213,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
                 <p>{faqEntities.length
                   ? "Use nonblank text for each name and answer. Compare with the visible FAQ, then retest. Linked references and custom contexts need manual review."
                   : `${mode === "paste" ? "The pasted input" : "The page"} may contain other JSON-LD types, but no FAQPage declaration was detected.`}</p>
+                {mode === "url" && !comparison && <p className="crawler-verdict-meta">Check the same URL again in this tab to compare results. Editing the URL or switching modes clears the comparison.</p>}
                 <p className="crawler-verdict-meta">This is a JSON-LD field check, not a full schema.org validation or a Google rich-result eligibility test.</p>
               </>
             ) : (
@@ -221,6 +228,16 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
               </>
             )}
           </div>
+
+          {comparison && (
+            <section className="crawler-verdict" aria-label="FAQ retest comparison" aria-live="polite">
+              <h3>Same URL · before → now</h3>
+              <p>FAQPage declarations <span className="whitespace-nowrap">{comparison.before.found} → {comparison.after.found}</span></p>
+              <p>With field issues <span className="whitespace-nowrap">{comparison.before.flagged} → {comparison.after.flagged}</span></p>
+              <p>Invalid blocks <span className="whitespace-nowrap">{comparison.before.invalid} → {comparison.after.invalid}</span></p>
+              <p className="crawler-verdict-meta">{comparison.note}</p>
+            </section>
+          )}
 
           {invalid.length > 0 && (
             <ul className="extract-list">

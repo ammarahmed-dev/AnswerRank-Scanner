@@ -1141,6 +1141,32 @@ try {
     const checkFAQ = page.getByRole('button', { name: 'Check FAQ schema', exact: true });
     await checkFAQ.click();
     await help.waitFor();
+    const comparison = page.getByRole('region', { name: 'FAQ retest comparison' });
+    await comparison.getByText('With field issues 0 → 1').waitFor();
+    schemaOutcome = 'faq';
+    await checkFAQ.press('Enter');
+    await comparison.getByText('With field issues 1 → 0').waitFor();
+    const pairs = comparison.locator('p span');
+    assert.equal(await pairs.count(), 3);
+    // A single rendered line can contain several inline fragments.
+    assert(await pairs.evaluateAll(items => items.every(item => {
+      const lines = new Set(Array.from(item.getClientRects(), rect => Math.round(rect.top)));
+      return lines.size === 1 && getComputedStyle(item).whiteSpace === 'nowrap';
+    })));
+    assert.equal(await help.count(), 0);
+    await noOverflow();
+    await comparison.screenshot({ path: `${output}/faq-retest-${width}.png`, animations: 'disabled' });
+    schemaOutcome = 'absent';
+    await checkFAQ.click();
+    await comparison.getByText(/Missing markup cannot confirm a repair/).waitFor();
+    schemaOutcome = 'error';
+    await checkFAQ.click();
+    await page.locator('.llms-tool-error').waitFor();
+    assert.equal(await comparison.count(), 0);
+    schemaOutcome = 'faqMissing';
+    await checkFAQ.click();
+    await help.waitFor();
+    assert.equal(await comparison.count(), 0);
     const input = page.getByRole('textbox', { name: 'Page URL', exact: true });
     await input.fill('https://other.invalid');
     assert.equal(await help.count(), 0);
