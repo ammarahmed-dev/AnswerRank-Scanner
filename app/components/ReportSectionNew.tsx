@@ -35,20 +35,22 @@ export default function ReportSectionNew({ report, onReset }: Props) {
   const { user, plan, isAdmin: ctxIsAdmin, onetimeScanCount } = useAuth();
   const [copyOk, setCopyOk] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [selection, setSelection] = useState<{ id: string; fromPlan: boolean } | null>(null);
+  const expanded = selection?.id;
   const activeIssue = useRef<HTMLButtonElement>(null);
 
   useLayoutEffect(() => {
     // Measure after the previous panel collapses, before painting the new one.
     const toggle = activeIssue.current;
     if (!toggle) return;
+    if (selection?.fromPlan) toggle.focus({ preventScroll: true });
     const top = toggle.getBoundingClientRect().top;
     const clearance = (document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0) + 12;
     const problem = toggle.nextElementSibling?.querySelector(".issue-section-label");
-    if (top < clearance || (problem && problem.getBoundingClientRect().bottom > window.innerHeight)) {
+    if (selection?.fromPlan || top < clearance || (problem && problem.getBoundingClientRect().bottom > window.innerHeight)) {
       window.scrollBy({ top: top - clearance, behavior: "instant" });
     }
-  }, [expanded]);
+  }, [selection]);
 
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [retestError, setRetestError] = useState("");
@@ -90,6 +92,10 @@ export default function ReportSectionNew({ report, onReset }: Props) {
   const presentation = useMemo(() => getReportPresentation(report), [report]);
   const issues = useMemo(() => normalizeIssuesFromNormalized(presentation.issues), [presentation.issues]);
   const visibleIssues = hasFullReportAccess ? issues : issues.slice(0, 3);
+  // Plan summaries and detailed findings have different visibility limits.
+  const fixActions = new Map(visibleIssues.map(({ id }) => [
+    id, () => setSelection({ id, fromPlan: true }),
+  ]));
   const hiddenCount = Math.max(0, issues.length - visibleIssues.length);
   const critical = issues.filter((i) => i.priority === "critical");
   const high = issues.filter((i) => i.priority === "high");
@@ -510,15 +516,16 @@ const downloadPdf = async () => {
         <h3 className="section-heading">Priority Action Plan</h3>
         <p className="section-kicker mt-1">Your highest-impact fixes, grouped by urgency.</p>
         <div className="action-plan-grid mt-4">
-          <PriorityColumn title="Critical" description="Fix immediately to avoid visibility loss." items={critical} tone="critical" />
+          <PriorityColumn fixActions={fixActions} title="Critical" description="Fix immediately to avoid visibility loss." items={critical} tone="critical" />
           <PriorityColumn
+            fixActions={fixActions}
             title="High Impact"
             description="Strong lift with manageable effort."
             items={visibleHighImpact}
             tone="high"
           />
           {isPaidPlan ? (
-            <PriorityColumn title="Nice to Have" description="Quality boosters after core fixes." items={nice} tone="medium" />
+            <PriorityColumn fixActions={fixActions} title="Nice to Have" description="Quality boosters after core fixes." items={nice} tone="medium" />
           ) : (
             <article className="action-plan-column">
               <div className="action-plan-head">
@@ -585,7 +592,7 @@ const downloadPdf = async () => {
                 <button
                   ref={isOpen ? activeIssue : null}
                   className="issue-accordion-toggle"
-                  onClick={() => setExpanded(isOpen ? null : issue.id)}
+                  onClick={() => setSelection(isOpen ? null : { id: issue.id, fromPlan: false })}
                   type="button"
                   aria-expanded={isOpen}
                   aria-label={`${isOpen ? "Collapse" : "Expand"} details for ${issue.title}`}
