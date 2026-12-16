@@ -1,5 +1,10 @@
 # AEOCheck Roadmap
 
+## Scanner upgrade
+- [x] Open the matching visible fix from the priority plan. Preserve preview limits and keyboard focus.
+- [ ] Compare a repaired finding across two compatible scans. Audit existing comparison coverage first. Distinguish unresolved, resolved and untested checks.
+- [ ] Validate recurring client review with repeat use before expanding monitoring or agency features. Measure software activation separately from qualified implementation enquiries.
+
 ## Report issue navigation
 
 - [x] (2026-12-16) Keep the selected issue and problem label visible when switching between findings with keyboard or pointer. Preserve focus and avoid scrolling when already visible.

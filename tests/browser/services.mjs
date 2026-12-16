@@ -402,6 +402,22 @@ try {
     await center(second);
     await second.click();
     await verifyIssue(second);
+
+    const actions = page.locator('.action-plan-item button');
+    assert.equal(await actions.count(), await page.locator('.action-plan-item').count());
+    const jump = actions.first();
+    const title = (await jump.getAttribute('aria-label')).replace(/^View fix for /, '');
+    const target = page.getByRole('button', { name: 'Collapse details for ' + title, exact: true });
+    await center(jump);
+    await screenshot('plan-fix-' + width);
+    await jump.press('Enter');
+    await verifyIssue(target);
+    assert(await target.evaluate(el => el.matches(':focus-visible')));
+    await page.locator('.issue-expanded').getByText('Recommended fix', { exact: true }).waitFor();
+    await center(jump);
+    await jump.click();
+    await verifyIssue(target);
+    assert(await target.evaluate(el => document.activeElement === el));
   }
   await page.setViewportSize(originalViewport);
   checks.push('Report issue switching keeps the active heading and problem visible with keyboard and pointer');
@@ -440,6 +456,11 @@ try {
       assert.equal(await block.locator('a').getAttribute('href'), path + '?source=report');
       assert.equal(await page.getByText(full ? 'Full Report' : 'Free Preview', { exact: true }).count(), 1);
       await noOverflow();
+      const visibleTitles = await page.locator('.issue-toggle-title').allTextContents();
+      if (!full) assert(visibleTitles.length <= 3);
+      for (const action of await page.locator('.action-plan-item button').all()) {
+        assert(visibleTitles.includes((await action.getAttribute('aria-label')).replace(/^View fix for /, '')));
+      }
       await block.scrollIntoViewIfNeeded();
       await screenshot(`report-${full ? 'full' : 'preview'}-${width}`);
     }

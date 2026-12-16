@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-16 — Priority plan to repair
+
+The sample plan required finding the same title again in Detailed Issues. Select an actionable title to open and focus its existing finding, including on repeat selection. Summaries without accessible details remain text. No changes to scoring, access, tracking or billing. Verify repair and return use privately when consent and receipts are available.
+
 ## 2026-12-16 — Detailed issues
 
 Closing the preceding issue pushed the next heading behind the sticky header on desktop and above the viewport on mobile. The shared report now measures the open panel after layout and clears the header only when needed. Local sample report checks at 1280, 390 and 320 pixels cover switching, focus, collapse and stable placement. At 320 × 568 the floating back-to-top control can still overlap lower text until scrolling. Review that shared control separately.
