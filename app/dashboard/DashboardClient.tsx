@@ -1,6 +1,8 @@
 "use client";
 
 import "./dashboard.css";
+import ScanRow from "./ScanRow";
+import type { AccountReport } from "@/lib/account-reports";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -49,17 +51,7 @@ type AccountData = {
     remaining: number | null;
     unlimited: boolean;
   };
-  reports: Array<{
-    id: string;
-    url: string;
-    score: number;
-    created_at: string;
-    retest_count?: number;
-    max_retests?: number;
-    unlocked?: boolean;
-    /** Score of the earlier scan of the same URL, when this report was a rescan. */
-    previousScore?: number | null;
-  }>;
+  reports: AccountReport[];
   recentAudits: RecentAudit[];
   monitorCount: number;
   auditCountThisMonth: number;
@@ -590,36 +582,12 @@ export default function DashboardClient() {
         {account.reports.length ? (
           <div className="dashboard-report-list">
             {account.reports.map(report => (
-              <div className="dashboard-report-row" key={report.id}>
-                <a href={`/report?id=${report.id}`} className="dashboard-report-link">
-                  <div style={{ minWidth: 0 }}>
-                    <div className="dashboard-url-row">
-                      <strong>{report.url}</strong>
-                      {account.profile.plan === "onetime" && account.profile.onetimeUrl && account.profile.onetimeUrl === report.url && (
-                        <span className="onetime-full-badge">Full Report</span>
-                      )}
-                    </div>
-                    <span>
-                      {formatDate(report.created_at)}{report.unlocked && !(account.profile.plan === "onetime" && account.profile.onetimeUrl === report.url) ? " · Full Report" : ""}
-                      {typeof report.previousScore === "number" && report.score !== report.previousScore && (
-                        <b
-                          className={`dashboard-delta ${report.score > report.previousScore ? "dashboard-delta-up" : "dashboard-delta-down"}`}
-                          title={`Previous scan of this URL: ${report.previousScore}`}
-                        >
-                          {report.score > report.previousScore ? "▲ +" : "▼ "}{report.score - report.previousScore}
-                        </b>
-                      )}
-                    </span>
-                  </div>
-                  <em>{report.score}</em>
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-                {isPro && (
-                  <button type="button" className="btn btn-secondary dashboard-retest-btn" onClick={() => router.push(`/report?id=${encodeURIComponent(report.id)}`)}>
-                    Retest
-                  </button>
-                )}
-              </div>
+              <ScanRow
+                key={report.id}
+                report={report}
+                locked={account.profile.plan === "onetime" && account.profile.onetimeUrl === report.url}
+                isPro={isPro}
+              />
             ))}
           </div>
         ) : (

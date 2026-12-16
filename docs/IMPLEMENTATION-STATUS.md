@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-16 — Recent scans
+
+Show local scan times, visible paths and previous scores where comparable. A flat score does not establish that individual findings stayed the same. Synthetic rows cover repeated scans, keyboard navigation and long paths. Signed-in usage remains unverified.
+
 ## 2026-12-16 — Printable retests
 
 The paid print layout shares the screen comparison groups. Earlier results without matching scoring versions get a baseline note. Synthetic print checks cover transitions and coverage gaps. Signed-in customer exports remain unverified.
