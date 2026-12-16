@@ -1359,6 +1359,27 @@ try {
     await noOverflow();
   }
   checks.push('Schema Toolkit discovery at 1280/390/320: server-rendered task path, text bounds, existing canonical checker/paste entry, matching metadata and FAQ return journey');
+  // Render only synthetic scan rows with dashboard styles. No authenticated session.
+  {
+    await goto('/dashboard');
+    const styles = await page.locator('link[rel="stylesheet"]').evaluateAll(links => links.map(link => link.outerHTML).join(''));
+    const rows = await readFile(`${output}/dashboard-rows.html`, 'utf8');
+    await page.setContent(`<html><head>${styles}</head><body><div class="dashboard-report-list" style="padding:16px;max-width:860px">${rows}</div></body></html>`, { waitUntil: 'networkidle' });
+    const links = page.locator('.dashboard-report-link');
+    assert.equal(await links.count(), 3);
+    assert.equal(await links.nth(1).getAttribute('href'), '/report?id=repeat');
+    assert.notEqual(await links.first().locator('time').innerText(), await links.nth(1).locator('time').innerText());
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await links.first().focus();
+      await page.keyboard.press('Tab');
+      assert(await links.nth(1).evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineColor === 'rgb(0, 229, 160)'));
+      assert(await links.locator('strong').evaluateAll(labels => labels.every(el => el.scrollWidth <= el.clientWidth + 1)));
+      await noOverflow();
+      await screenshot('dashboard-progress-' + width);
+    }
+    checks.push('Synthetic dashboard scan history with timestamps, visible paths and keyboard focus');
+  }
   assert.deepEqual(errors, [], 'Browser page errors');
   await writeFile(`${output}/checks.json`, JSON.stringify({ checks, pageErrors: errors, synthetic: true }, null, 2));
   console.log(JSON.stringify({ passed: checks, pageErrors: errors, screenshots: output }));

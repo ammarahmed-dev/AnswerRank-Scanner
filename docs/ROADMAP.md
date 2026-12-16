@@ -1,5 +1,9 @@
 # AEOCheck Roadmap
 
+## Dashboard
+
+- [x] Distinguish same-day scans and unchanged comparable scores in Recent scans. Keep retesting inside the selected report.
+
 ## Scanner upgrade
 - [x] Open the matching visible fix from the priority plan. Preserve preview limits and keyboard focus.
 - [x] Separate newly passing, still flagged and newly flagged checks on compatible scans. Show gaps in coverage and unavailable evidence.
