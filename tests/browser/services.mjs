@@ -1148,7 +1148,11 @@ try {
     await comparison.getByText('With field issues 1 → 0').waitFor();
     const pairs = comparison.locator('p span');
     assert.equal(await pairs.count(), 3);
-    assert(await pairs.evaluateAll(items => items.every(item => item.getClientRects().length === 1)));
+    // A single rendered line can contain several inline fragments.
+    assert(await pairs.evaluateAll(items => items.every(item => {
+      const lines = new Set(Array.from(item.getClientRects(), rect => Math.round(rect.top)));
+      return lines.size === 1 && getComputedStyle(item).whiteSpace === 'nowrap';
+    })));
     assert.equal(await help.count(), 0);
     await noOverflow();
     await comparison.screenshot({ path: `${output}/faq-retest-${width}.png`, animations: 'disabled' });
