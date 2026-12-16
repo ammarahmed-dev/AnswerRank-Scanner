@@ -48,7 +48,7 @@ describe("rendered report comparison", () => {
   it("retains same-method numeric and check changes", () => {
     const html = renderToStaticMarkup(createElement(ReportChanges, { report, previous }));
     expect(html).toContain("+40");
-    expect(html).toContain("Checks Improved");
+    expect(html).toContain("Now passing");
     expect(html).not.toContain("cannot be");
   });
 
@@ -58,9 +58,27 @@ describe("rendered report comparison", () => {
     expect(html).toContain("new baseline");
     expect(html).toContain("40 out of 100");
     expect(html).not.toContain("Score Change");
-    expect(html).not.toContain("Checks Improved");
-    expect(html).not.toContain("Checks Worse");
+    expect(html).not.toContain("Now passing");
+    expect(html).not.toContain("Newly flagged");
     expect(html).not.toContain("+40");
+  });
+
+  it("keeps a partial repair flagged even when the overall score increases", () => {
+    const checks = [{ ...report.checks[0], status: "warn" as const }];
+    const html = renderToStaticMarkup(createElement(ReportChanges, { report: { ...report, checks }, previous }));
+    expect(html.replace(/<[^>]+>/g, "")).toContain("Now passing0");
+    expect(html).toContain("Still flagged");
+    expect(html).toContain("Fail → Warning");
+    expect(html).not.toContain("Fixes are working");
+  });
+
+  it("shows zero comparisons and both coverage gaps for disjoint scans", () => {
+    const checks = [{ ...report.checks[0], id: "other" }];
+    const html = renderToStaticMarkup(createElement(ReportChanges, { report: { ...report, checks }, previous }));
+    expect(html).toContain("0 compared");
+    expect(html).toContain("Absent from this scan · 1");
+    expect(html).toContain("Only in this scan · 1");
+    expect(html).not.toContain("No regressions");
   });
 
   it("handles an invalid prior date without displaying Invalid Date", () => {

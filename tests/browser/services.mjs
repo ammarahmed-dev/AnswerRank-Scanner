@@ -363,6 +363,61 @@ try {
   await page.waitForURL(origin + '/#scanner');
   await page.getByRole('form', { name: 'Scan a website', exact: true }).waitFor();
   checks.push('Schema guide repair workflow: inert graph, coverage/source/FAQ deprecation guidance, original/revised dates and organization author, FAQ parity and checker/scanner paths at 1280/390/320');
+  {
+    const id = 'synthetic-retest-outcomes';
+    const checks = [
+      { id: 'title', label: 'Page title', status: 'pass' },
+      { id: 'meta_desc', label: 'Meta description', status: 'warn' },
+      { id: 'robots', label: 'Robots policy', status: 'warn', diagnostic: { state: 'blocked' } },
+      { id: 'h1', label: 'Main heading', status: 'fail' },
+      { id: 'canonical', label: 'Canonical', status: 'pass' },
+    ].map(check => ({ ...check, weight: 1, detail: 'Synthetic finding' }));
+    const previous = { score: 41, scannedAt: '2026-12-10T12:00:00Z', methodologyVersion: 'fixture',
+      checks: [...checks.slice(0, 4).map(({ id, label }, i) => ({ id, label, status: ['warn','fail','warn','pass'][i] })),
+        { id: 'absent', label: 'Missing check', status: 'fail' }] };
+    for (const key of ['alt_text', 'faq_schema', 'article_schema']) {
+      const extra = { id: key, label: 'Additional ' + key, status: 'fail' };
+      previous.checks.push(extra);
+      checks.push({ ...extra, detail: 'Synthetic finding', weight: 1 });
+    }
+    const fixture = { ...sample, reportId: id, url: 'https://example.invalid', previous, methodology: { version: 'fixture', evidence: { pageSource: 'html' } }, checks, aiInsights: null, unlocked: true, isFullReport: true };
+    await page.addInitScript(({ id, fixture }) => sessionStorage.setItem(`aeocheck_report:${id}`, JSON.stringify(fixture)), { id, fixture });
+    const original = page.viewportSize();
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await goto('/report?id=' + id);
+      const panel = page.getByRole('region', { name: 'Changes since your last scan' });
+      await panel.waitFor();
+      for (const [category, title, transition] of [
+        ['Now passing', 'Page title', 'Warning → Pass'],
+        ['Still flagged', 'Meta description', 'Fail → Warning'],
+        ['Newly flagged', 'Main heading', 'Pass → Fail'],
+      ]) {
+        const card = panel.locator('.score-breakdown-card').filter({ hasText: category });
+        assert.equal(await card.locator('li').count(), category === 'Still flagged' ? 4 : 1);
+        assert((await card.innerText()).includes(title));
+        assert((await card.innerText()).includes(transition));
+      }
+      const more = panel.locator('summary');
+      const extra = panel.getByText('Additional article_schema', { exact: false });
+      assert(await extra.isHidden());
+      await more.press('Enter');
+      assert(await extra.isVisible());
+      await noOverflow();
+      await more.press('Space');
+      assert(await extra.isHidden());
+      const text = await panel.innerText();
+      assert.match(text, /Could not verify · Robots policy/);
+      assert.match(text, /Absent from this scan · 1/);
+      assert.match(text, /Only in this scan · 1/);
+      await noOverflow();
+      await panel.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await screenshot('retest-outcomes-' + width);
+    }
+    await page.setViewportSize(original);
+    checks.push('Retest separates passing, partial, newly flagged, unavailable and unmatched results');
+  }
+
   // Collapsing a tall preceding issue can carry the selected heading above the sticky header.
   const originalViewport = page.viewportSize();
   for (const width of [1280, 390, 320]) {

@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import type { PreviousScanSummary, ScanResult } from "@/types/index";
 import { diffReports } from "@/lib/report-diff";
 
@@ -18,60 +17,65 @@ export default function ReportChanges({ report, previous }: { report: ScanResult
       </section>
     );
   }
-  const compared = diff.improved.length + diff.regressed.length + diff.unchanged;
-  const share = (n: number) => (compared ? Math.round((n / compared) * 100) : 0);
-  const scoreColor = report.score >= 90 ? "#00d68f" : report.score >= 70 ? "#00f0b4" : report.score >= 50 ? "#ffb830" : "#ff4d6a";
-  const verdict = diff.scoreDelta > 0 ? "Improving" : diff.scoreDelta < 0 ? "Slipping" : "No change";
-  const pills = (items: typeof diff.improved, tone: "up" | "down") => (
-    <span className="report-diff-pills">
-      {items.slice(0, 6).map((c) => (
-        <span key={c.id} className={`mini-pill report-diff-pill-${tone}`}>{c.label}</span>
+  const groups = [
+    { label: "Now passing", color: "#00e5a0", items: diff.matched.filter(c => c.from !== "pass" && c.to === "pass") },
+    { label: "Still flagged", color: "#ffca74", items: diff.matched.filter(c => c.from !== "pass" && c.to !== "pass") },
+    { label: "Newly flagged", color: "#ff8fa3", items: diff.matched.filter(c => c.from === "pass" && c.to !== "pass") },
+  ];
+  const status = { fail: "Fail", warn: "Warning", pass: "Pass" };
+  const stillPassing = diff.matched.filter(c => c.from === "pass" && c.to === "pass").length;
+  const rows = (items: typeof diff.matched, color: string) => (
+    <ul className="space-y-2 text-sm [overflow-wrap:anywhere]">
+      {items.map(item => (
+        <li key={item.id}>
+          {item.label}
+          <span className="block text-xs" style={{ color }}>
+            {status[item.from]} &rarr; {status[item.to]}
+          </span>
+        </li>
       ))}
-      {items.length > 6 && <span className="mini-pill badge-low">+{items.length - 6} more</span>}
-    </span>
+    </ul>
   );
+  const coverageChanged = diff.added + diff.missing + diff.unverified.length > 0;
   return (
     <section className="surface report-card print-section" aria-label="Changes since your last scan">
       <h3 className="section-heading">Since Your Last Scan</h3>
-      <p className="section-kicker mt-1">Compared with your scan of this URL{dateLabel}.</p>
+      <p className="section-kicker mt-1">Compared with your scan of this URL{dateLabel}. A warning still needs review.</p>
       <div className="score-breakdown-grid mt-4">
         <div className="score-breakdown-card">
           <div className="score-breakdown-head">
             <span>Score Change</span>
             <strong>{diff.scoreDelta > 0 ? "+" : ""}{diff.scoreDelta}</strong>
           </div>
-          <div className="score-bar"><span className="score-bar-fill" style={{ width: `${report.score}%`, "--bar-color": scoreColor } as CSSProperties} /></div>
-          <small>{verdict}</small>
-          <p>{diff.previousScore} &rarr; {report.score} out of 100.</p>
+          <p>{diff.previousScore} &rarr; {report.score} out of 100</p>
+          <small>{diff.matched.length} compared<br />{stillPassing} kept passing</small>
         </div>
-        <div className="score-breakdown-card">
-          <div className="score-breakdown-head">
-            <span>Checks Improved</span>
-            <strong>{diff.improved.length}</strong>
+        {groups.map(({ label, color, items }) => (
+          <div key={label} className="score-breakdown-card !justify-start gap-3">
+            <div className="score-breakdown-head">
+              <span>{label}</span>
+              <strong style={{ color }}>{items.length}</strong>
+            </div>
+            {rows(items.slice(0, 3), color)}
+            {items.length > 3 && (
+              <details>
+                <summary className="cursor-pointer text-sm underline focus-visible:outline-2">
+                  {items.length - 3} more<span className="sr-only"> {label.toLowerCase()}</span>
+                </summary>
+                {rows(items.slice(3), color)}
+              </details>
+            )}
           </div>
-          <div className="score-bar"><span className="score-bar-fill" style={{ width: `${share(diff.improved.length)}%`, "--bar-color": "#00f0b4" } as CSSProperties} /></div>
-          <small>{diff.improved.length ? "Fixes are working" : "Nothing improved yet"}</small>
-          {diff.improved.length > 0 ? pills(diff.improved, "up") : <p>Apply the fixes below, then retest.</p>}
-        </div>
-        <div className="score-breakdown-card">
-          <div className="score-breakdown-head">
-            <span>Checks Worse</span>
-            <strong>{diff.regressed.length}</strong>
-          </div>
-          <div className="score-bar"><span className="score-bar-fill" style={{ width: `${share(diff.regressed.length)}%`, "--bar-color": "#ff4d6a" } as CSSProperties} /></div>
-          <small>{diff.regressed.length ? "Needs attention" : "No regressions"}</small>
-          {diff.regressed.length > 0 ? pills(diff.regressed, "down") : <p>Nothing dropped since your last scan.</p>}
-        </div>
-        <div className="score-breakdown-card">
-          <div className="score-breakdown-head">
-            <span>Unchanged</span>
-            <strong>{diff.unchanged}</strong>
-          </div>
-          <div className="score-bar"><span className="score-bar-fill" style={{ width: `${share(diff.unchanged)}%`, "--bar-color": "#94a3b8" } as CSSProperties} /></div>
-          <small>Same status</small>
-          <p>{diff.added > 0 ? `${diff.added} new check${diff.added === 1 ? "" : "s"} added since your last scan.` : "Checks that kept the same result."}</p>
-        </div>
+        ))}
       </div>
+      {coverageChanged && (
+        <div className="grid gap-1 text-sm [overflow-wrap:anywhere]" style={{ marginTop: 16 }}>
+          <p><strong>Outside the comparison</strong> · Differences in coverage can affect scores.</p>
+          {diff.unverified.length > 0 && <p>Could not verify &middot; {diff.unverified.map(c => c.label).join(", ")}. Retry to verify.</p>}
+          {diff.missing > 0 && <p>Absent from this scan &middot; {diff.missing}. No retest result available.</p>}
+          {diff.added > 0 && <p>Only in this scan &middot; {diff.added}. No earlier result available.</p>}
+        </div>
+      )}
     </section>
   );
 }
