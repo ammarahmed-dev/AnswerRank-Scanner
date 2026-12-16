@@ -2,6 +2,7 @@
 
 ## FAQ validator
 
+- [x] Offer an explicit one-use scanner draft after a successful FAQ URL check. Keep submission manual.
 - [x] Compare consecutive checks of one unchanged URL in memory. Separate field issues from disappearing markup and syntax errors.
 - [ ] Verify recurring use with consented task receipts before considering persistent history. Keep qualified implementation enquiries separate.
 

@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-17 — FAQ to scanner
+
+Following #131, the scanner opened empty and unfocused at all three test widths. The successful URL result now offers a one-use draft in the same tab. The user reviews and submits it separately. No draft for paste, unchecked or flagged FAQ fields, syntax errors, credentials, queries or fragments. No new storage, tracking or automatic scan. Reused the same finalized evidence through 13 December. Verify completion and repeat use separately from service enquiries when consent and receipt checks allow.
+
 ## 2026-12-17 — FAQ URL retesting
 
 Following #130, the validator now compares consecutive successful URL checks. Previously a retest replaced the only visible result. Count declarations and invalid blocks without assuming a particular question was fixed. Input edits, mode changes and failed requests clear the comparison. Paste, storage, request counts per check and service routing stay unchanged. Reused the finalized comparison through 13 December within the same Pacific reporting day. Repeat demand and commercial outcomes remain unverified.

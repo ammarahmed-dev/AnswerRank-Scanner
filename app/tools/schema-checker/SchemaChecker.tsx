@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, CircleHelp, Code2, Loader2, XCircle } from "lucide-react";
 import type { SchemaCheckResult } from "@/lib/schema-check-core";
 import { checkPastedSchema, SCHEMA_PASTE_MAX_LENGTH } from "@/lib/schema-paste";
+import { canOfferScannerDraft, prepareScannerDraft } from "@/lib/scanner-handoff";
 import { compareFaqChecks } from "@/lib/faq-retest";
 import { schemaCheckSummary } from "@/lib/schema-check-summary";
 import SchemaRepairHelp from "./SchemaRepairHelp";
@@ -140,6 +141,10 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
   const faqEntities = result?.entities.filter((entity) => entity.type === "FAQPage") ?? [];
   const shownEntities = focus === "faq" ? faqEntities : result?.entities ?? [];
   const faqNeedsFixes = faqEntities.some((entity) => entity.missingRequired.length > 0);
+  const scannerDraft = focus === "faq" && mode === "url" && !localOnly && result &&
+    faqEntities.length > 0 && !invalid.length && !faqNeedsFixes &&
+    faqEntities.every(entity => entity.rulesChecked === true) && canOfferScannerDraft(result.url)
+    ? result.url : null;
   const summary = result ? schemaCheckSummary(result) : null;
   const tone = focus === "faq"
     ? !result || !faqEntities.length || invalid.length ? "bad" : faqNeedsFixes ? "warn" : "good"
@@ -279,13 +284,20 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
 
           {mode === "url" && !localOnly && <SchemaRepairHelp result={result} focus={focus} />}
           <div className="llms-tool-cta">
-            <p>{localOnly
+            <p>{scannerDraft
+              ? "Review the same page for crawlability, metadata and content. Open the scanner in this tab to prefill the URL, then review it before starting a scan."
+              : localOnly
               ? "For broader vocabulary checks use Schema Markup Validator, or Google’s Rich Results Test for supported search features. After publishing, compare the markup with visible page content."
               : focus === "faq"
               ? "FAQPage markup does not create a Google FAQ rich result. For wider crawlability, metadata, and content checks, try the AEO readiness scan."
               : "For broader vocabulary checks use Schema Markup Validator, or Google’s Rich Results Test for supported search features. The AEO scan adds 25 readiness checks; a score does not prove AI citations."}</p>
             {(focus === "all" || localOnly) && <p><a href="https://validator.schema.org/">Schema Markup Validator</a>{" · "}<a href="https://search.google.com/test/rich-results">Google Rich Results Test</a></p>}
-            {!localOnly && <Link href="/#scanner" className="btn btn-primary">Run a free AEO scan</Link>}
+            {!localOnly && (
+              <Link href="/#scanner" className="btn btn-primary"
+                onNavigate={scannerDraft ? () => prepareScannerDraft(scannerDraft) : undefined}>
+                {scannerDraft ? "Use URL in scanner" : "Run a free AEO scan"}
+              </Link>
+            )}
           </div>
         </div>
       )}
