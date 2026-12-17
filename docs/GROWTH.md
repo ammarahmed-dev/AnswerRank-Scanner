@@ -1,5 +1,11 @@
 # Traffic growth plan
 
+## Research and earned links
+
+Aim for a substantive monthly analysis. Prioritize a question a practitioner can verify, an accessible table, a dated download and a reproducible calculation. Separate historical reanalysis from new observations. Keep source snapshots and never reuse customer scans.
+
+Privately check the Search Console Links report where authorized. Confirm each editorial mention on the linking page, record the date first observed and destination, and deduplicate by referring domain. Exclude self-links, badges, directories and syndicated copies from the editorial count. Coverage is partial. Keep referral outcomes separate and unknown until verified. No external submissions or contact without approval.
+
 Current assessment (5 December 2026): [Schema Toolkit opportunity map and implementation gates](SCHEMA-TOOLKIT-OPPORTUNITIES.md). Use that assessment and the latest ROADMAP decision before expanding the cluster. The October plan below is historical context; its traffic targets are not measured results or current forecasts.
 
 Written 2026-10-04. Historical private search-performance figures were removed from this public plan on 6 December 2026. Use an authorized private analytics channel for current evidence. The historical plan focused on distribution of the existing tools, audit page and scanner; it is not a statement of current traffic or ranking.
@@ -13,7 +19,7 @@ Written 2026-10-04. Historical private search-performance figures were removed f
    convert well. 10 exist. Add only when GSC or Trends shows demand; do not ship tools for their own sake.
 3. **Prioritize relevant long-tail tasks.** Use private query/page evidence to improve existing pages and internal links before creating competing pages.
 4. **Distribution on communities and directories** (needs the owner's accounts; drafts below).
-5. **Referral loops inside the product**: shareable report link, embeddable score badge (backlink per use).
+5. **Referral loops inside the product**: shareable report link, embeddable score badge (exclude embeds from earned links).
 
 ## Done so far
 - AI SEO audit landing page and "AI SEO / AI visibility" positioning (broader terms than "AEO").

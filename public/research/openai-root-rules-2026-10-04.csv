@@ -1,0 +1,5 @@
+collected_at,category,sites,readable,unreadable,gptbot_only_blocked,oai_searchbot_only_blocked,both_blocked,neither_blocked
+2026-10-04,SaaS,49,45,4,3,0,0,42
+2026-10-04,Media,21,12,9,6,0,2,4
+2026-10-04,Ecommerce,10,10,0,1,0,1,8
+2026-10-04,AI companies,5,5,0,0,0,0,5
