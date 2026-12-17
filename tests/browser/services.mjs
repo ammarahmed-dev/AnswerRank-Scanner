@@ -1,3 +1,4 @@
+import { verifyProposal } from "./proposal-review.mjs";
 import { verifyHistory } from "./monitor-history.mjs";
 import { chromium } from 'playwright';
 import ts from 'typescript';
@@ -1542,6 +1543,12 @@ try {
     }
     checks.push('Synthetic dashboard scan history with timestamps, visible paths and keyboard focus');
   }
+  const reviewPage = await context.newPage();
+  reviewPage.setDefaultTimeout(10000);
+  reviewPage.on("pageerror", error => errors.push(error.message));
+  await verifyProposal(reviewPage, origin, output);
+  await reviewPage.close();
+  checks.push("Synthetic owner review, scope changes and reset without requests");
   const monitorPage = await context.newPage();
   monitorPage.setDefaultTimeout(10000);
   monitorPage.on('pageerror', error => errors.push(error.message));

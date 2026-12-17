@@ -9,6 +9,7 @@ Keep a private service record from verified enquiry through qualification (publi
 Owner-approved direction, 11 December 2026: develop AEOCheck into a profitable, transferable micro-SaaS through useful organic acquisition. Small SEO agencies and website teams with repeat client-review/retesting needs are a customer hypothesis, not verified product-market fit. Retain the [Schema Toolkit opportunity gates](SCHEMA-TOOLKIT-OPPORTUNITIES.md); inspect real usage before expanding paid features, generators or pages. No paid traffic, bought links, artificial usage/reviews, doorway pages, mass content, unsolicited outreach or marketplace listing/sale execution.
 
 ## Proposal review
+In owner admin, open **Prepare a service proposal**. Start with **Reset review** for each enquiry. Confirm receipt and authority privately. Select only reproduced findings within one agreed scope. Changing scope clears findings. Recheck costs after any change. Copy the draft manually into a private workspace for evidence and quote review, then reset. Closing the panel alone retains choices until unmount.
 
 A scan, selection or draft is not a lead. Only consider a submitted request after confirming receipt. Never mine scan history for prospects. Keep the following review private and require owner approval before sending anything.
 
