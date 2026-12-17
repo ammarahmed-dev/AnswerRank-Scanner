@@ -1,5 +1,9 @@
 # Audit implementation status
 ## 2026-12-17 — Owner proposal worksheet
+## 2026-12-17 — Structured data for AI search
+
+New schema hub with tested byline mismatch, two-page retest and limits of field checks. Verify the article and sitemap after deployment.
+
 
 After #134, owner admin can prepare an unsent draft from manually verified choices. No scan import, record writes or messaging. Receipt and cost checks remain manual. See [review steps](ORGANIC-ASSET-PLAN.md#proposal-review).
 

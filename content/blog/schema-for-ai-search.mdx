@@ -1,0 +1,132 @@
+---
+title: "Structured Data for AI Search: Who Wrote This Page?"
+description: "Choose schema that fits the page, catch a wrong author in valid JSON-LD and retest the CMS template with a simple two-page audit."
+date: "2026-12-17"
+slug: "schema-for-ai-search"
+author: "AEOCheck Team"
+tags: ["structured data", "AI search", "schema markup", "technical SEO"]
+coverImage: "/images/blog/schema-for-ai-search.png"
+coverImageAlt: "Structured Data for AI Search: Who Wrote This Page?"
+faqs:
+  - question: "Do I need special schema for Google AI search?"
+    answer: "No. Google says its generative search features require no special schema. Choose markup that describes the visible page accurately."
+  - question: "Can an organization be both author and publisher?"
+    answer: "Yes, if the organization actually wrote and published the work. Check the byline before assigning both roles to the same organization."
+  - question: "Can a schema checker prove that AI cited my page?"
+    answer: "No. To document a citation, inspect an actual answer and record the linked source, prompt, product and date. That observation applies to that answer."
+---
+
+A client sees “By Mina Shah” on an article. The JSON-LD says the publisher wrote it. Your schema checker finds a headline, a publication date and an author. All three fields are present. **Which part of the audit would catch the wrong credit?**
+
+Start with the visible page. Write down who did what, then compare that statement with the markup. This is particularly useful when a CMS fills every author field with a default company name.
+
+[Google's guide to generative search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) says you don't need special structured data for its AI features. Google still uses structured data for supported search features. A useful goal for the next hour is to get one page template to describe its content consistently. You can verify that work even if you never see an AI citation.
+
+## Choose markup by the fact you can verify
+
+Imagine a small repair business that publishes maintenance guides, sells spare parts and answers customer questions. The company name appears on every page. The subject changes.
+
+| Page | Start with | Check against the page |
+| --- | --- | --- |
+| About page | [Organization](https://schema.org/Organization) | Does the name identify the business behind the site? Does the URL lead to that business? |
+| Maintenance guide | [Article](https://schema.org/Article) | Who wrote this guide, who published it and when did it first appear? |
+| Spare part listing | [Product](https://schema.org/Product) and an applicable [Offer](https://schema.org/Offer) | Do the price, currency and availability refer to the selected part? |
+| Dedicated FAQ | [FAQPage](https://schema.org/FAQPage) | Can a visitor find the same questions and answers on the page? |
+
+Use this as a starting point. A page can describe several things. An article can name the business as its publisher without turning the business into the author. If the site doesn't sell the part, don't invent a price to fill an offer field.
+
+For a product example, see [how to compare an offer with the product page](/blog/chatgpt-product-recommendations). For an FAQ, compare one visible answer with the corresponding entry in the [FAQ schema validator](/tools/faq-schema-validator).
+
+## Try the wrong-author test
+
+Here is a fictional page. Its visible header reads:
+
+> Choosing a pump seal\
+> By Mina Shah · Published 2 June 2026\
+> Published by North Mill Repairs
+
+Paste this deliberately incorrect example into the [Schema Markup Checker](/tools/schema-checker) using its local JSON-LD mode. It is a teaching example, so don't publish it on your site.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Choosing a pump seal",
+  "datePublished": "2026-06-02",
+  "author": {
+    "@type": "Organization",
+    "name": "North Mill Repairs"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "North Mill Repairs"
+  }
+}
+```
+
+Look at the Article's required-field result. The author object is present, so this check won't flag a missing author. You may also see recommendations for other fields. A missing image recommendation tells you nothing about whether Mina received credit.
+
+Change only the author object. Leave the publisher alone. Here is the full corrected example for a second run:
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Choosing a pump seal",
+  "datePublished": "2026-06-02",
+  "author": {
+    "@type": "Person",
+    "name": "Mina Shah"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "North Mill Repairs"
+  }
+}
+```
+
+Run the check again. **Both versions satisfy the same selected required fields.** Only the second one agrees with the byline. The evidence of repair is the change from the business to Mina in the author field, with the publisher preserved.
+
+[Google's Article documentation](https://developers.google.com/search/docs/appearance/structured-data/article) explains how to represent people and organizations and list multiple authors. [Schema.org defines the publisher separately](https://schema.org/publisher). If two engineers share a byline, give each a separate author entry. Keep job titles and “By” out of the name field.
+
+## Repair the template and test a second page
+
+Before editing a shared template, pick two published articles with different authors. Use the same publisher for both. This gives you a quick way to catch a fix that hardcodes Mina's name across the entire blog.
+
+1. **Capture the baseline.** Record the visible byline, the JSON-LD author and the publisher for each article. If you find two Article blocks, identify which component emits each before editing. The [schema inspection guide](/blog/how-to-check-schema-markup) shows how to locate a block.
+2. **Trace the source.** Check whether the visible byline uses a CMS author reference while the markup uses the site settings. If both use the same reference, inspect any fallback or plugin that also emits markup.
+3. **Correct the mapping in preview.** Read the name and type from the credited author record. Keep the business in the publisher field. If a byline is missing, ask the editor who wrote the piece before adding a name.
+4. **Retest both outputs.** Compare what a visitor sees with what the published page emits. A corrected paste only demonstrates the proposed change. Check the live URLs after the approved deployment.
+
+For the fictional site, the acceptance check looks like this:
+
+| Page | Expected author | Expected publisher |
+| --- | --- | --- |
+| Choosing a pump seal | Mina Shah | North Mill Repairs |
+| Replacing a valve | Eli Reed | North Mill Repairs |
+
+If both pages say Mina, the first page looks fixed while the template still fails. If one page shows two competing bylines in separate scripts, investigate the extra output before signing off.
+
+## What to put in the client report
+
+Write a finding someone else can reproduce. For example, after a successful two-page retest:
+
+> The template used the business name for every author. We connected the author field to each article's byline. The seal guide now credits Mina and the valve guide credits Eli. Both retain North Mill Repairs as publisher. We checked these two pages only.
+
+Keep [Google's structured data policies](https://developers.google.com/search/docs/appearance/structured-data/sd-policies) in view. Compare the markup with visible content, use the [Schema.org validator](https://validator.schema.org/) for vocabulary checks and the [Rich Results Test](https://search.google.com/test/rich-results) for supported Google features. None of those checks establishes that a search engine displayed a particular result.
+
+For a broader review, [scan a public page for free](/#scanner). If you maintain several templates, [compare monitoring options](/pricing). If the same mapping problem persists across a shared template, you can [request an implementation scope](/services/aeo-geo-implementation) with the two examples and the expected result.
+
+## Frequently asked questions
+
+### Do I need special schema for Google AI search?
+
+No. Google says its generative search features require no special schema. Choose markup that describes the visible page accurately.
+
+### Can an organization be both author and publisher?
+
+Yes, if the organization actually wrote and published the work. Check the byline before assigning both roles to the same organization.
+
+### Can a schema checker prove that AI cited my page?
+
+No. To document a citation, inspect an actual answer and record the linked source, prompt, product and date. That observation applies to that answer.
