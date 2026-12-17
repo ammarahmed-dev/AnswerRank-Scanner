@@ -1,5 +1,10 @@
 # AEOCheck Roadmap
 
+## Implementation requests
+
+- [x] Let users choose visible topics and review an optional editable request. Keep the existing service form and manual submission.
+- [ ] Verify private receipt, qualification and contribution separately from subscription outcomes. See [proposal review](ORGANIC-ASSET-PLAN.md#proposal-review).
+
 ## Navigation
 
 - [x] Keep desktop Features open on the first click after hover. Support keyboard dismissal and native link traversal.

@@ -8,6 +8,15 @@ Keep a private service record from verified enquiry through qualification (publi
 
 Owner-approved direction, 11 December 2026: develop AEOCheck into a profitable, transferable micro-SaaS through useful organic acquisition. Small SEO agencies and website teams with repeat client-review/retesting needs are a customer hypothesis, not verified product-market fit. Retain the [Schema Toolkit opportunity gates](SCHEMA-TOOLKIT-OPPORTUNITIES.md); inspect real usage before expanding paid features, generators or pages. No paid traffic, bought links, artificial usage/reviews, doorway pages, mass content, unsolicited outreach or marketplace listing/sale execution.
 
+## Proposal review
+
+A scan, selection or draft is not a lead. Only consider a submitted request after confirming receipt. Never mine scan history for prospects. Keep the following review private and require owner approval before sending anything.
+
+1. Confirm the requester manages the site, the public page is in scope and the platform is known. Treat each selected topic as a question. Reproduce it before proposing work.
+2. Record the affected pages or template, visible evidence, free repair option and retest. Identify approvals and exclusions. If there is no verified implementation need, omit the work.
+3. Draft the smallest suitable existing offer. Use Fixes Sprint for bounded fixes, Foundation for a broader key-page engagement or Ongoing Optimization for agreed recurring work. Check delivery hours, external costs and expected contribution before quoting.
+4. Prepare an unsent proposal using this outline. “On [page], we verified [finding]. We propose [change] on [scope], excluding [limits]. We would retest by [method] and provide [evidence]. The agreed inputs would be [dependencies].” Leave price and dates for owner review. Never promise rankings or citations.
+
 ## Current evidence boundary
 
 | Stage | Existing evidence | Acceptance still needed |

@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SERVICE_ENGAGEMENTS, SERVICE_PLATFORMS, serviceSource, type ServiceEnquiry, type ServiceErrors } from "@/lib/service-enquiry";
 
+import { takeRequest } from "@/lib/proposal-request";
 import { useServiceScope } from "./ServiceScope";
 import { emitFunnelEvent } from "@/lib/funnel-events";
 
@@ -66,9 +67,14 @@ export default function ContactForm({ services = false }: { services?: boolean }
   }, [isUpgradeRequest]);
 
   useEffect(() => {
-    if (!isServicesRequest) return;
-    setValues((prev) => ({ ...prev, subject: "Optimization services" }));
-  }, [isServicesRequest]);
+    const draft = services ? takeRequest(location.pathname + location.search + location.hash) : "";
+    if (!isServicesRequest && !draft) return;
+    setValues(prev => ({
+      ...prev,
+      subject: "Optimization services",
+      message: prev.message || draft,
+    }));
+  }, [isServicesRequest, services]);
 
   const setField = <K extends keyof ContactFormValues>(key: K, value: ContactFormValues[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
