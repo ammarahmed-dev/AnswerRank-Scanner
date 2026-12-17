@@ -2,7 +2,7 @@
   "$schema": "./topical-map.schema.json",
   "site": "https://www.aeocheck.co",
   "blogBasePath": "/blog/",
-  "updated": "2026-10-03",
+  "updated": "2026-12-17",
   "pillars": [
     {
       "id": "aeo-core",
@@ -481,11 +481,11 @@
     },
     {
       "slug": "schema-for-ai-search",
-      "title": "Structured Data for AI Search: The Complete Schema Guide",
+      "title": "Structured Data for AI Search: Who Wrote This Page?",
       "pillar": "schema",
       "role": "hub",
       "tier": 1,
-      "status": "planned",
+      "status": "published",
       "targetQueries": [
         "schema for ai search",
         "structured data for ai",
