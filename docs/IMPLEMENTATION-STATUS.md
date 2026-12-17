@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-17 — Desktop Features navigation
+
+At 1280px hover followed by a click closed the links. Escape and Tab exit left the panel open. Separate hover from explicit expansion, restore focus on Escape within the disclosure and close when focus leaves. Keep the mobile navigation and destinations unchanged.
+
 ## 2026-12-17 — FAQ to scanner
 
 Following #131, the scanner opened empty and unfocused at all three test widths. The successful URL result now offers a one-use draft in the same tab. The user reviews and submits it separately. No draft for paste, unchecked or flagged FAQ fields, syntax errors, credentials, queries or fragments. No new storage, tracking or automatic scan. Reused the same finalized evidence through 13 December. Verify completion and repeat use separately from service enquiries when consent and receipt checks allow.

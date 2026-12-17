@@ -1,5 +1,9 @@
 # AEOCheck Roadmap
 
+## Navigation
+
+- [x] Keep desktop Features open on the first click after hover. Support keyboard dismissal and native link traversal.
+
 ## FAQ validator
 
 - [x] Offer an explicit one-use scanner draft after a successful FAQ URL check. Keep submission manual.
