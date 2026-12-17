@@ -1,5 +1,9 @@
 # Audit implementation status
 ## 2026-12-17 — Owner proposal worksheet
+## 2026-12-17 — Search and training rule comparison
+
+Reanalysis of the October snapshot only. Category CSV and regression checks cover exclusions and paired outcomes. External citations and referral outcomes remain unverified.
+
 ## 2026-12-17 — Structured data for AI search
 
 New schema hub with tested byline mismatch, two-page retest and limits of field checks. Verify the article and sitemap after deployment.

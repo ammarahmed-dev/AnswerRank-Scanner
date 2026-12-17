@@ -3,12 +3,12 @@ import Link from "next/link";
 import SiteFooter from "@/app/components/SiteFooter";
 import SiteHeader from "@/app/components/SiteHeader";
 import { buildPageMetadata, SITE_URL } from "@/lib/seo";
-import { STUDY_DATE, STUDY_SITES, computeStats, pct } from "@/lib/ai-readiness-study";
+import { STUDY_DATE, STUDY_SITES, computeStats, compareOpenAiRules, pct } from "@/lib/ai-readiness-study";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "AI Readiness Study: How 85 Major Sites Treat AI Crawlers | AEOCheck",
   description:
-    "We checked robots.txt, llms.txt and structured data on 85 well-known SaaS, media, ecommerce and AI sites. See who blocks AI search crawlers and who publishes llms.txt.",
+    "We checked robots.txt, llms.txt and structured data on 85 well-known SaaS, media, ecommerce and AI sites. Compare GPTBot and OAI-SearchBot rules at the root path.",
   path: "/research/ai-readiness-study",
 });
 
@@ -16,6 +16,7 @@ const CATEGORIES = ["SaaS", "Media", "Ecommerce", "AI companies"];
 
 export default function AiReadinessStudyPage() {
   const all = computeStats(STUDY_SITES);
+  const pair = compareOpenAiRules(STUDY_SITES);
   const rows = CATEGORIES.map((category) => {
     const sites = STUDY_SITES.filter((s) => s.category === category);
     return { category, ...computeStats(sites) };
@@ -25,7 +26,7 @@ export default function AiReadinessStudyPage() {
   const findings = [
     `${all.llmsTxt} of ${all.total} sites (${pct(all.llmsTxt, all.total)}%) publish an llms.txt file. Adoption is concentrated in software companies: ${rows[0].llmsTxt} of ${rows[0].total} SaaS sites have one, against ${rows[1].llmsTxt} of ${rows[1].total} media sites.`,
     `${all.blocksGptbot} of ${all.robotsChecked} readable robots.txt files (${pct(all.blocksGptbot, all.robotsChecked)}%) block GPTBot, OpenAI's training crawler. Media sites account for most of them (${rows[1].blocksGptbot} of ${rows[1].robotsChecked}).`,
-    `${all.blocksSearchCrawler} of ${all.robotsChecked} (${pct(all.blocksSearchCrawler, all.robotsChecked)}%) block at least one AI search crawler (OAI-SearchBot, PerplexityBot or Claude-SearchBot). Blocking those is the choice that removes a site from that engine's answers.`,
+    `${all.blocksSearchCrawler} of ${all.robotsChecked} (${pct(all.blocksSearchCrawler, all.robotsChecked)}%) block at least one AI search crawler (OAI-SearchBot, PerplexityBot or Claude-SearchBot). This measures rules at the root path only.`,
     `${all.organizationSchema} of ${all.homepagesChecked} homepages (${pct(all.organizationSchema, all.homepagesChecked)}%) declare Organization-type JSON-LD, and only ${all.faqSchema} (${pct(all.faqSchema, all.homepagesChecked)}%) have FAQPage markup on the homepage.`,
   ];
 
@@ -36,11 +37,11 @@ export default function AiReadinessStudyPage() {
     },
     {
       q: "Is this a representative sample?",
-      a: "No. The list is 85 well-known sites we picked by hand across four categories. It shows how prominent sites behave, not the whole web. Sites whose robots.txt or homepage our request could not read (bot protection, redirects, errors) are excluded from the matching percentages, which is why the denominators differ.",
+      a: "No. The list is 85 well-known sites we picked by hand across four categories. It shows how prominent sites behave, not the whole web. We counted crawler rules among readable robots files and markup among successfully fetched homepages. The llms.txt figure counts positive detections across all attempted sites.",
     },
     {
       q: "Does blocking an AI crawler mean a site is not cited?",
-      a: "Not necessarily. Robots.txt is one signal. Some systems also use licensed data or other crawlers, and robots.txt is advisory. Blocking an AI search crawler does remove the site from that engine's own crawl, which is the relevant risk for visibility.",
+      a: "Not necessarily. Robots.txt is one signal. Some systems also use licensed data or other crawlers, and robots.txt is advisory. A root-path rule alone cannot establish what happened on a particular article or in a particular answer.",
     },
     {
       q: "Does having llms.txt improve AI visibility?",
@@ -89,6 +90,43 @@ export default function AiReadinessStudyPage() {
             </ul>
           </div>
 
+          <section className="llms-tool-faq" style={{ display: "grid", gap: "1rem", gridTemplateColumns: "minmax(0, 1fr)" }} aria-labelledby="search-vs-training">
+            <h2 id="search-vs-training" style={{ scrollMarginTop: "7rem" }}>Did sites block training and search together?</h2>
+            <p>
+              In the {STUDY_DATE} sample, <strong>{pair.trainingOnly} of {all.robotsChecked} readable robots.txt files</strong> blocked
+              GPTBot at the root path without blocking OAI-SearchBot there. Another {pair.both} blocked both.
+              Using a GPTBot block as a proxy for a ChatGPT search block would misclassify the first group.
+            </p>
+            <p>
+              <a href="https://developers.openai.com/api/docs/bots">OpenAI documents separate controls</a> for
+              GPTBot (training) and OAI-SearchBot (search). We compared each site’s recorded block list for
+              these two names only, including rules inherited from wildcard groups. We excluded {pair.unreadable} sites
+              without a readable file. “Neither” means we detected no block for either agent at <code>/</code>.
+            </p>
+            <table className="study-table" style={{ tableLayout: "fixed" }}>
+              <caption>Root rules in readable files</caption>
+              <thead>
+                <tr><th scope="col" style={{ width: "70%" }}>Blocked agent</th><th scope="col">Files</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>GPTBot only</td><td>{pair.trainingOnly}</td></tr>
+                <tr><td>OAI-SearchBot only</td><td>{pair.searchOnly}</td></tr>
+                <tr><td>Both</td><td>{pair.both}</td></tr>
+                <tr><td>Neither</td><td>{pair.neither}</td></tr>
+              </tbody>
+            </table>
+            <p>
+              <a href="/research/openai-root-rules-2026-10-04.csv" download>Download the category counts (CSV)</a>.
+              Sum the four outcome columns across categories to reproduce the table. Compare each category with
+              its readable count, especially for media sites where {rows[1].total - rows[1].robotsChecked} of {rows[1].total} files were unreadable.
+            </p>
+            <p>
+              <a href="#search-vs-training">Link to this comparison</a>. Cite AEOCheck, AI Readiness Study,
+              data collected {STUDY_DATE}, comparison published 2026-12-17. This historical sample measures
+              declared rules. It cannot establish actual fetches, model training, rankings or citations.
+            </p>
+          </section>
+
           <div className="surface report-card" style={{ overflowX: "auto" }}>
             <h2 className="section-heading">By category</h2>
             <table className="study-table">
@@ -118,20 +156,18 @@ export default function AiReadinessStudyPage() {
           </div>
 
           <div className="llms-tool-faq">
-            <h2>Sites that block an AI search crawler</h2>
+            <h2>Sites with a recorded AI search crawler block at the root</h2>
             <p>{searchBlockers.join(", ")}.</p>
             <p>
-              Whether that is a deliberate licensing decision or a leftover rule, the effect is the same: the
-              blocked engine cannot fetch those pages for its answers. Check your own file with the{" "}
-              <Link href="/tools/ai-crawler-checker">AI crawler checker</Link>.
+              A rule for the homepage can differ from one for an article. Use the{" "}
+              <Link href="/tools/ai-crawler-checker">AI crawler checker</Link> to check a public page.
             </p>
             <h2>What to take from this</h2>
             <p>
-              Publishers often block on purpose. A business that wants to be recommended should not. If your
-              robots.txt came from a template, a CDN default or an old security rule, confirm that it lets AI search
-              crawlers in, then build a clean one with the <Link href="/tools/robots-txt-generator">robots.txt generator</Link>.
-              Publish an <Link href="/tools/llms-txt-generator">llms.txt</Link> and add{" "}
-              <Link href="/tools/organization-schema-generator">Organization schema</Link> to your homepage.
+              Decide separately which crawlers may access each section. For example, if a public guide should
+              be available to search while training is restricted, check both agents against the guide’s exact
+              path in the <Link href="/tools/robots-txt-tester">robots.txt tester</Link>. Retest after publishing
+              any approved change. A crawler can still encounter a sign-in screen or a firewall.
             </p>
           </div>
           <p style={{ textAlign: "center" }}>

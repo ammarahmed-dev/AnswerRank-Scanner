@@ -1,5 +1,10 @@
 # AEOCheck Roadmap
 
+## Original research and earned links
+
+- [x] Compare training and search root rules from the October study. Provide a stable section link and dated aggregate CSV.
+- [ ] Establish a private baseline of independently verified editorial linking domains and destination pages. Evaluate new public evidence separately from the weekly blog count. See [growth plan](GROWTH.md).
+
 ## Editorial cadence
 
 Publish three distinct new guides per Karachi week across all jobs. Count verified live additions only. Check draft PRs, review unmet reader tasks and write directly when the selector skips. Keep publication checks and source review. The schema hub enables follow-up guides on distinct questions.

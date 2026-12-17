@@ -52,3 +52,21 @@ export function computeStats(sites: StudySite[]): StudyStats {
 }
 
 export const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
+
+/** Compare only the two named agents at the root path. Missing files are not allows. */
+export function compareOpenAiRules(sites: StudySite[]) {
+  const counts = { trainingOnly: 0, searchOnly: 0, both: 0, neither: 0, unreadable: 0 };
+  for (const site of sites) {
+    if (!site.robotsReachable) {
+      counts.unreadable++;
+      continue;
+    }
+    const training = site.blocked.includes("gptbot");
+    const search = site.blocked.includes("oai-searchbot");
+    if (training && search) counts.both++;
+    else if (training) counts.trainingOnly++;
+    else if (search) counts.searchOnly++;
+    else counts.neither++;
+  }
+  return counts;
+}
