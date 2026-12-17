@@ -233,7 +233,9 @@ try {
   await page.locator('#service-website').fill('https://example.invalid');
   let payload;
   let succeed = false;
+  let contactRequests = 0;
   await page.route('**/api/contact', async route => {
+    contactRequests++;
     payload = route.request().postDataJSON();
     await pause(350);
     await route.fulfill({ status: succeed ? 200 : 503, contentType: 'application/json', body: JSON.stringify(succeed ? { success: true } : { error: 'Synthetic storage unavailable. Please retry.' }) });
@@ -576,11 +578,12 @@ try {
     const fixture = { ...sample, reportId: id, url: 'https://example.invalid', unlocked: full, isFullReport: full, redacted: !full };
     if (!full) fixture.aiInsights = { ...fixture.aiInsights, recommendations: [], quickWin: '', contentGap: '' };
     await page.addInitScript(({ id, fixture }) => sessionStorage.setItem(`aeocheck_report:${id}`, JSON.stringify(fixture)), { id, fixture });
-    for (const width of [1280, 390]) {
+    for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await goto('/report?id=' + id);
       const block = page.getByRole('complementary', { name: 'Implementation help' });
       await block.waitFor();
+      const requestsBefore = contactRequests;
       assert.equal(await block.count(), 1);
       assert.equal(await block.locator('a').getAttribute('href'), path + '?source=report');
       assert.equal(await page.getByText(full ? 'Full Report' : 'Free Preview', { exact: true }).count(), 1);
@@ -592,6 +595,38 @@ try {
       }
       await block.scrollIntoViewIfNeeded();
       await screenshot(`report-${full ? 'full' : 'preview'}-${width}`);
+      const topics = block.getByRole('checkbox');
+      const summary = block.locator('summary');
+      await summary.press('Enter');
+      assert.equal(await block.getByRole('checkbox', { checked: true }).count(), 0);
+      assert.equal(await block.getByRole('checkbox', { name: 'FAQ markup' }).count(), Number(full));
+      await topics.first().press('Space');
+      await block.getByRole('button', { name: 'Clear selection' }).press('Enter');
+      assert.equal(await block.locator('a').getAttribute('href'), path + '?source=report');
+      assert(await topics.first().evaluate(el => document.activeElement === el));
+      const meta = block.getByRole('checkbox', { name: 'Meta description' });
+      await meta.press('Space');
+      const review = block.getByRole('link', { name: 'Review request' });
+      const draft = await block.getByText(/^Please review these areas/).textContent();
+      assert.match(draft, /Meta description/);
+      assert.doesNotMatch(draft, /example\.invalid|synthetic-|FAQ markup|No meta description found/);
+      assert.equal(await review.getAttribute('href'), path + '?source=report#enquiry');
+      await review.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await noOverflow();
+      await screenshot('proposal-preview-' + full + '-' + width);
+      await review.press('Enter');
+      await page.waitForURL(origin + path + '?source=report#enquiry');
+      const message = page.locator('#contact-message');
+      await until(async () => await message.inputValue() === draft, 'only selected topics reach editable request');
+      assert.equal(await page.locator('#service-website').inputValue(), '');
+      assert.equal(await page.locator('#contact-email').inputValue(), '');
+      assert.equal(await page.locator('#service-engagement').inputValue(), 'unsure');
+      assert.equal(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, window.dataLayer]).includes('Please review these areas')), false);
+      await message.fill('Changed locally before submission.');
+      assert.equal(await message.inputValue(), 'Changed locally before submission.');
+      assert.equal(contactRequests, requestsBefore);
+      await page.reload({ waitUntil: 'networkidle' });
+      assert.equal(await message.inputValue(), '');
     }
   }
   checks.push('Synthetic full/preview reports at both widths; one CTA, no private report context');

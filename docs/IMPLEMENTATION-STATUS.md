@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-17 — Opt-in proposal requests
+
+Report users can select standard topics from visible checks and preview a request before opening the services form. No raw findings, website, scan IDs or scores in the draft. The sample stays generic. Same-tab memory only, no new tracking, routing or automatic submission. Real delivery, qualification and paid outcomes require separate private evidence.
+
 ## 2026-12-17 — Desktop Features navigation
 
 At 1280px hover followed by a click closed the links. Escape and Tab exit left the panel open. Separate hover from explicit expansion, restore focus on Escape within the disclosure and close when focus leaves. Keep the mobile navigation and destinations unchanged.

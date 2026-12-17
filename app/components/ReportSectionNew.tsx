@@ -16,6 +16,7 @@ import { getReportPresentation } from "@/lib/report-presentation";
 import { toolsForCheck } from "@/lib/tool-links";
 import ReportChanges from "./ReportChanges";
 import FixPackSection from "./FixPackSection";
+import { proposalTopics } from "@/lib/proposal-request";
 import ServiceCta from "./ServiceCta";
 import { MetaRow, PriorityColumn } from "./ReportParts";
 import {
@@ -753,7 +754,8 @@ const downloadPdf = async () => {
       </section>
 
       <FixPackSection report={report} hasFullReportAccess={hasFullReportAccess} onUpgrade={() => setIsUpgradeModalOpen(true)} />
-      <ServiceCta placement="report" faqReview={considerFaq} />
+      <ServiceCta key={report.scannedAt} placement="report" faqReview={considerFaq}
+        topics={report.reportId ? proposalTopics(visibleIssues.map(issue => issue.id)) : []} />
 
       <section className="surface report-card print-section">
         <h3 className="section-heading">PDF Export</h3>
