@@ -68,6 +68,47 @@ try {
   await screenshot('services-desktop', true);
   checks.push('Desktop page, canonical, packages and overflow');
 
+  // Ordinary disclosure links keep native Tab navigation.
+  {
+    const trigger = page.getByRole('button', { name: 'Features', exact: true });
+    const panel = page.locator('.nav-features-dropdown');
+    const links = panel.getByRole('link');
+    const expanded = async open => {
+      await until(async () => await trigger.getAttribute('aria-expanded') === String(open) &&
+        await panel.isVisible() === open, 'Features disclosure state');
+    };
+    await trigger.hover();
+    await expanded(true);
+    await trigger.click();
+    await expanded(true);
+    assert.equal(await trigger.getAttribute('aria-controls'), await panel.getAttribute('id'));
+    await trigger.click();
+    await expanded(false);
+    await page.mouse.move(5, 560);
+    await trigger.press('Enter');
+    await page.keyboard.press('Tab');
+    assert.equal(await links.count(), 5);
+    assert(await links.first().evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'));
+    await screenshot('features-focus');
+    await page.keyboard.press('Escape');
+    await expanded(false);
+    assert(await trigger.evaluate(el => el === document.activeElement));
+    await trigger.press('Space');
+    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+    await expanded(false);
+    assert(await page.locator('.site-nav a[href="/blog"]').evaluate(el => el === document.activeElement));
+    await trigger.hover();
+    await expanded(true);
+    await page.keyboard.press('Escape');
+    await expanded(false);
+    assert(await page.locator('.site-nav a[href="/blog"]').evaluate(el => el === document.activeElement));
+    await page.mouse.move(5, 560);
+    await trigger.click();
+    await page.mouse.click(5, 560);
+    await expanded(false);
+    checks.push('Desktop Features disclosure click, keyboard focus, Tab exit, Escape and outside dismissal');
+  }
+
   for (const [width, height] of [[1280, 800], [390, 844], [320, 568]]) {
     await page.setViewportSize({ width, height });
     await goto('/#scanner');
