@@ -1,4 +1,7 @@
 # Audit implementation status
+## 2026-12-17 — Owner proposal worksheet
+
+After #134, owner admin can prepare an unsent draft from manually verified choices. No scan import, record writes or messaging. Receipt and cost checks remain manual. See [review steps](ORGANIC-ASSET-PLAN.md#proposal-review).
 
 ## 2026-12-17 — Opt-in proposal requests
 

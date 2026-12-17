@@ -1,5 +1,7 @@
 "use client";
 
+import ProposalReview from "./ProposalReview";
+import "./proposal-review.css";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BarChart3, Crown, ExternalLink, Loader2, ShieldCheck, UsersRound } from "lucide-react";
@@ -150,6 +152,7 @@ export default function AdminClient() {
               <a href="/dashboard" className="btn btn-secondary">Account dashboard</a>
             </div>
 
+            <ProposalReview />
             <div className="dashboard-grid admin-stat-grid">
               <section className="surface dashboard-card admin-stat-card">
                 <span className="icon-tile"><UsersRound className="h-5 w-5" /></span>

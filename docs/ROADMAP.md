@@ -1,6 +1,8 @@
 # AEOCheck Roadmap
 
 ## Implementation requests
+- [x] Add an owner-only qualification worksheet and unsent scope draft for confirmed enquiries.
+- [ ] When Content Draft skips, privately compare unmatched editorial tasks and missing prerequisite hubs against existing tool intent before expanding the topic map.
 
 - [x] Let users choose visible topics and review an optional editable request. Keep the existing service form and manual submission.
 - [ ] Verify private receipt, qualification and contribution separately from subscription outcomes. See [proposal review](ORGANIC-ASSET-PLAN.md#proposal-review).

@@ -1,0 +1,32 @@
+.proposal-review {
+  margin-block: 1rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.proposal-review summary, .proposal-review legend, .proposal-review [role=status] {
+  font-weight: 650;
+}
+.proposal-review summary, .proposal-review label {
+  cursor: pointer;
+  padding-block: .6rem;
+}
+.proposal-review label {
+  display: flex;
+  gap: .65rem;
+  align-items: baseline;
+}
+.proposal-review input { flex: none; }
+.proposal-review fieldset { min-width: 0; }
+.proposal-review p, .proposal-review fieldset { margin-block: 1rem; }
+.proposal-review textarea {
+  width: 100%;
+  padding: .75rem;
+  margin-bottom: 1rem;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+}
+.proposal-review :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
