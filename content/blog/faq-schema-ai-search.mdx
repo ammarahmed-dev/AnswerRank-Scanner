@@ -1,0 +1,106 @@
+---
+title: "Does FAQ Schema Still Matter for AI Search?"
+description: "Two valid FAQ blocks give different pickup times. Find the stale answer, decide which markup to keep and retest the published page for free."
+date: "2026-12-18"
+slug: "faq-schema-ai-search"
+author: "AEOCheck Team"
+tags: ["FAQ schema", "AI search", "JSON-LD", "technical SEO"]
+coverImage: "/images/blog/faq-schema-ai-search.png"
+coverImageAlt: "Does FAQ Schema Still Matter for AI Search?"
+faqs:
+  - question: "Should I remove working FAQ schema?"
+    answer: "Keep it if it describes a real FAQ and you can keep it accurate. If nobody maintains a separate copy, remove that copy and preserve the visible answers."
+  - question: "Does a passing FAQ check prove both answers agree?"
+    answer: "No. Two answers can both contain text and contradict each other. Compare each answer with the published wording and the current policy."
+  - question: "What counts as evidence of an AI citation?"
+    answer: "Inspect an actual answer for a link to your page. Record the product, prompt, date and linked page. A single observation cannot establish why the link appeared."
+---
+
+**Keep accurate FAQ markup if it helps you describe a real FAQ. Skip it if the only goal is an AI citation.** If you have ten minutes to spend on a client page, check whether the answer a customer reads agrees with every copy in the page source.
+
+Google [retired FAQ rich results on May 7, 2026](https://developers.google.com/search/updates). Its [guidance for generative search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) says these features require no special schema. [FAQPage](https://schema.org/FAQPage) still describes a page of frequently asked questions. A vocabulary definition, a search feature and a link in an AI answer are three separate things.
+
+## A pickup deadline that passes twice
+
+Imagine a rental shop whose current policy and visible FAQ both say **“Collect your rental by 4 pm on Friday.”** The shop recently moved its closing time forward by two hours. Its site still publishes two JSON-LD scripts.
+
+Try each example separately in the [free FAQ schema validator](/tools/faq-schema-validator). Choose the paste option and use the raw JSON. The examples are fictional and the paste check runs in your browser.
+
+### Block 1 from the current template
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [{
+    "@type": "Question",
+    "name": "When can I collect my rental?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Collect your rental by 4 pm on Friday."
+    }
+  }]
+}
+```
+
+### Block 2 from an old page embed
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [{
+    "@type": "Question",
+    "name": "When can I collect my rental?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Collect your rental by 6 pm on Friday."
+    }
+  }]
+}
+```
+
+Both blocks parse. Both provide a question name and answer text. Yet a customer following the second answer could arrive two hours late.
+
+For a control, replace the second answer with an empty string, keeping the quotes. Run the check again. You should see a warning about answer text for question 1. Restore the old time and the warning disappears. **The checker detects an empty answer. Only a comparison with the policy catches the wrong time.**
+
+## Find the copy to fix
+
+Start with a public page you manage. Check its URL and note the block numbers for each FAQPage. Open the page source and search for the question or a distinctive phrase from the answer. In this example, searching for “6 pm” locates the old copy quickly.
+
+A block number identifies a location in that response. It cannot tell you which editor produced it. Check the page embed, shared template and any plugin that writes structured data. On a preview copy, disable one suspected source at a time and inspect the output before publishing.
+
+| What you find | What to do |
+| --- | --- |
+| Both blocks repeat the same question with different times | Confirm the policy, keep the accurate source and retire the stale copy. |
+| The older block also contains a unique returns question | Preserve the visible returns answer and move its matching markup before removing the old embed. |
+| Both blocks agree but the visible page is wrong | Correct the visible answer first. Check the source again after publishing. |
+| The checker finds nothing but the browser shows markup | Compare the original HTML with the rendered page. A script may add markup after loading. |
+
+Two blocks alone give you no reason to delete one. Compare the questions they cover. [Google’s structured data policies](https://developers.google.com/search/docs/appearance/structured-data/sd-policies) also call for markup that accurately represents what readers can see.
+
+## Retest the repair on two pages
+
+After removing the obsolete embed in the rental example, check the **same public URL** again in the same validator session. The comparison should show two FAQ declarations before and one after, with zero flagged declarations in both checks. If you removed the correct block by mistake, those counts would look exactly the same.
+
+1. Read the remaining answer. Confirm it says 4 pm, including Friday.
+2. Search the source for the old deadline and confirm no stale pickup answer remains.
+3. Check a second location that uses the same template but has a different deadline. Compare it with that location’s own policy. A hard-coded 4 pm would pass the first test and fail this one.
+
+For a client handoff, record the page, expected answer, source of the answer, observed wording after publishing and date checked. Keep that record private. The [structured data guide](/blog/schema-for-ai-search) applies the same approach to a byline that changes between articles.
+
+If a single embed caused the conflict, the free retest may finish the job. If a shared template keeps overwriting local answers, [review implementation options](/services/aeo-geo-implementation). For broader checks, [scan a public page](/#scanner) or [compare monitoring plans](/pricing). Keep the wording comparison in your checklist even if you monitor the page.
+
+## Frequently asked questions
+
+### Should I remove working FAQ schema?
+
+Keep it if it describes a real FAQ and you can keep it accurate. If nobody maintains a separate copy, remove that copy and preserve the visible answers.
+
+### Does a passing FAQ check prove both answers agree?
+
+No. Two answers can both contain text and contradict each other. Compare each answer with the published wording and the current policy.
+
+### What counts as evidence of an AI citation?
+
+Inspect an actual answer for a link to your page. Record the product, prompt, date and linked page. A single observation cannot establish why the link appeared.
