@@ -503,7 +503,7 @@
       "pillar": "schema",
       "role": "spoke",
       "tier": 1,
-      "status": "planned",
+      "status": "published",
       "targetQueries": [
         "faq schema ai search",
         "is faq schema still worth it",
