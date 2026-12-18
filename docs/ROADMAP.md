@@ -7,6 +7,8 @@
 
 ## Editorial cadence
 
+- [x] Reproduce a Microdata scope error and distinguish it from missing JSON-LD.
+
 - [x] Test conflicting FAQ answers in the FAQ schema guide and show how to retest a template.
 
 Publish three distinct new guides per Karachi week across all jobs. Count verified live additions only. Check draft PRs, review unmet reader tasks and write directly when the selector skips. Keep publication checks and source review. The schema hub enables follow-up guides on distinct questions.
