@@ -1,0 +1,104 @@
+---
+title: "JSON-LD vs Microdata: Why a Checker Finds Nothing"
+description: "A website link is visible but missing from the organization record. Reproduce the Microdata error, repair the HTML and compare it with JSON-LD."
+date: "2026-12-18"
+slug: "json-ld-vs-microdata"
+author: "AEOCheck Team"
+tags: ["Microdata", "JSON-LD", "structured data", "technical SEO"]
+coverImage: "/images/blog/json-ld-vs-microdata.png"
+coverImageAlt: "JSON-LD vs Microdata: Why a Checker Finds Nothing"
+faqs:
+  - question: "Should I convert working Microdata to JSON-LD?"
+    answer: "Keep accurate Microdata if your team can maintain it. Consider a switch when layout edits repeatedly break the connections between items and properties."
+  - question: "Can one page contain both formats?"
+    answer: "Yes. Check which items each format describes. If two systems describe the same organization, compare the names and URLs before removing either source."
+  - question: "Does JSON-LD make an AI answer cite my site?"
+    answer: "A successful markup check cannot establish that. To document a citation, inspect an actual answer and record the linked page, prompt, product and date."
+---
+
+A client sends you two reports. One lists an organization. The other says **“No JSON-LD blocks found.”** Before you install another plugin, check which formats each report reads. Both reports can be accurate, and the organization can still be missing its website address.
+
+**For a new template, start with JSON-LD if you can generate it from the same fields readers see.** For an existing Microdata template, try the small repair below first. A misplaced closing tag can cost less to fix than a migration.
+
+## One organization, two ways to describe it
+
+Schema.org supplies terms such as [Organization](https://schema.org/Organization), name and URL. Microdata attaches those terms to HTML elements. JSON-LD puts the description in a separate data block.
+
+[Google supports both formats](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) and generally recommends JSON-LD for ease of maintenance. Its [guidance for generative search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) requires no special schema. Choose the format your team can keep accurate.
+
+| When you change the page | Microdata | JSON-LD |
+| --- | --- | --- |
+| Move a website link into a new footer | Check whether the link still belongs to the organization. | Check whether the script still appears on the intended page. |
+| Change the destination of that link | The marked link supplies its own destination. | Compare the script’s URL with the new destination. |
+| Check a page after a redesign | Inspect the extracted item and its properties. | Inspect the script and compare its values with the visible page. |
+
+## Reproduce the missing URL
+
+Here is a fictional directory entry after a designer moved the website link below a card. The name and link still appear on screen.
+
+```html
+<div itemscope itemtype="https://schema.org/Organization">
+  <span itemprop="name">Cedar Press</span>
+</div>
+<a itemprop="url" href="https://cedar.example/">Website</a>
+```
+
+Try the snippet in the [Schema Markup Validator](https://validator.schema.org/). Use only this fictional example or material you can share with an external service. Expand the Organization and look for the **url property on that item**. Finding the address somewhere in the source is insufficient.
+
+The div starts an item with `itemscope`. The name sits inside it. The link sits outside it. Nothing connects the link back to the item. The [HTML Microdata specification](https://html.spec.whatwg.org/multipage/microdata.html#items) also allows a connection through `itemref`, which this example does not use.
+
+### Repair the scope and retest
+
+Move the closing div below the link. Keep the link text, destination and property names unchanged.
+
+```html
+<div itemscope itemtype="https://schema.org/Organization">
+  <span itemprop="name">Cedar Press</span>
+  <a itemprop="url" href="https://cedar.example/">Website</a>
+</div>
+```
+
+Run the same test again. The organization should now have both the name Cedar Press and the URL `https://cedar.example/`. The text “Website” is the link label. The address comes from `href`.
+
+AEOCheck’s URL checker will find **zero JSON-LD blocks in both snippets**. That result stays the same after a successful Microdata repair because the checker reads JSON-LD scripts. [Schema.org’s validator reads several formats](https://schema.org/docs/validator.html), including Microdata.
+
+## Compare the JSON-LD version for free
+
+If the card layout changes often, the same organization can be described independently of where the link sits. Open the [schema checker](/tools/schema-checker), choose **Paste JSON-LD** and check this raw JSON locally in your browser.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Cedar Press",
+  "url": "https://cedar.example/"
+}
+```
+
+The checker should find the organization and both required fields on its checklist. To test the difference yourself, delete the entire URL line **and the comma after the name**. Check again. You should get a missing URL finding. Restore the original example and retest.
+
+Now change only the destination to `https://old.example/`. The field is present again, but the script disagrees with the website link. This is the maintenance cost of a separate block. Generate the link and the JSON value from one field whenever possible.
+
+## Decide what to ship
+
+If the repaired Microdata describes the correct business and survives a layout change, you can stop there. Adding a second copy solely to make a JSON-LD report turn green creates another place to maintain the address.
+
+If you switch formats, keep the visible name and link. Put the JSON inside a script with type `application/ld+json` in the template. Compare the old and new properties in preview before retiring any attributes. Check a second directory entry with a different business address to catch hard-coded values.
+
+After publishing, [check the page source and retest the URL](/blog/how-to-check-schema-markup). Record the item type, expected destination, extracted destination and format checked. For other content types, use the [guide to choosing structured data](/blog/schema-for-ai-search).
+
+For a broader review, [scan a public page for free](/#scanner). If a shared template repeatedly drops properties, you can [review implementation options](/services/aeo-geo-implementation). Teams planning recurring reviews can [compare monitoring plans](/pricing).
+
+## Frequently asked questions
+
+### Should I convert working Microdata to JSON-LD?
+
+Keep accurate Microdata if your team can maintain it. Consider a switch when layout edits repeatedly break the connections between items and properties.
+
+### Can one page contain both formats?
+
+Yes. Check which items each format describes. If two systems describe the same organization, compare the names and URLs before removing either source.
+
+### Does JSON-LD make an AI answer cite my site?
+
+A successful markup check cannot establish that. To document a citation, inspect an actual answer and record the linked page, prompt, product and date.

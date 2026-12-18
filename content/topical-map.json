@@ -568,11 +568,11 @@
     },
     {
       "slug": "json-ld-vs-microdata",
-      "title": "JSON-LD vs Microdata for AI Engines",
+      "title": "JSON-LD vs Microdata: Why a Checker Finds Nothing",
       "pillar": "schema",
       "role": "spoke",
       "tier": 3,
-      "status": "planned",
+      "status": "published",
       "targetQueries": [
         "json-ld vs microdata",
         "best schema format"

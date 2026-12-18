@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-18 — JSON-LD vs Microdata
+
+The new schema guide isolates a misplaced closing tag. Independent Microdata extraction recovered the organization URL after repair. The JSON-LD checker correctly found no scripts in either HTML example. The separate local paste exercise distinguishes missing fields from stale values. Direct editorial fallback while #88 remains open.
+
 ## 2026-12-18 — FAQ schema guide
 
 The FAQ spoke tests conflicting pickup deadlines and a blank answer in paste and source checks. Verify the surviving wording after a retest, then offer optional template help. Thursday draft generation failed again (#88). Review finalized discovery separately from verified task completions and qualified requests. Consent and receipt checks remain open.
