@@ -1,5 +1,11 @@
 # Audit implementation status
 
+## 2026-12-19 — Production dependency maintenance
+
+Patched semver 7.8.5 to 7.8.6 within Sharp’s declared range for [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). The old lock fails the new guard. A cover resize passed with the patched install. No visitor-controlled range was established. Five moderate selector findings remain. Review compatible parent updates separately.
+
+Keep FAQ retest completion and opted-in implementation requests separate. Consent, analytics receipts and draft provider acceptance (#88) remain unverified.
+
 ## 2026-12-18 — JSON-LD vs Microdata
 
 The new schema guide isolates a misplaced closing tag. Independent Microdata extraction recovered the organization URL after repair. The JSON-LD checker correctly found no scripts in either HTML example. The separate local paste exercise distinguishes missing fields from stale values. Direct editorial fallback while #88 remains open.

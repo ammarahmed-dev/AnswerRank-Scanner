@@ -90,6 +90,8 @@ Based on the full code review from 2026-10-03.
 
 ## Phase 1 - Critical revenue and security fixes
 
+- [x] Patch the transitive semver range parser and verify the Next image dependency.
+
 - [x] (2026-11-18, A01) Apply the narrow Next.js 16.4.5 security patch with matching ESLint config/compiler lock entries; recheck production audit, all regression/build/browser gates and same-commit production health. Broader dev-tool advisories and open dependency PRs remain separate.
 
 
