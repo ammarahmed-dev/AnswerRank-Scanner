@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-20 — Repair JSON before recommending additions
+
+Malformed input could hide FAQ markup while the checker suggested adding it again. Keep readable findings and defer additions until a clean parse. Test both paste and fetched HTML, including a mixed response and a same-page retry. No tracking change. Verify consent and receipts before measuring completed retests separately from implementation enquiries. Draft generation remains blocked by #88.
+
 ## 2026-12-19 — Production dependency maintenance
 
 Patched semver 7.8.5 to 7.8.6 within Sharp’s declared range for [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). The old lock fails the new guard. A cover resize passed with the patched install. No visitor-controlled range was established. Five moderate selector findings remain. Review compatible parent updates separately.

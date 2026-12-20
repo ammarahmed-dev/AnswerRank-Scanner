@@ -156,7 +156,11 @@ export function checkJsonLdBlocks(rawBlocks: string[]): SchemaCheckResult {
   const has = (...names: string[]) => names.some((n) => types.includes(n) || nestedTypes.has(n));
   const suggestions: string[] = [];
   if (!blocks.length) suggestions.push("No JSON-LD structured data found. Add Organization and WebSite markup to the homepage and Article markup to posts.");
-  if (blocks.some((b) => !b.valid)) suggestions.push("Fix the blocks that fail to parse. Other parseable blocks are listed separately.");
+  if (blocks.some((b) => !b.valid)) {
+    // A broken block may already contain any apparently absent declaration.
+    suggestions.push("Fix the blocks that fail to parse, then retest before adding markup. Invalid JSON can hide declarations.");
+    return { blocks, entities, types, suggestions };
+  }
   if (blocks.length && !has("Organization", "LocalBusiness", "Person")) suggestions.push("Add Organization (or LocalBusiness / Person) markup so AI engines can identify who publishes the page.");
   if (blocks.length && !has("WebSite", "WebPage", "Article", "BlogPosting", "NewsArticle", "Product", "SoftwareApplication")) suggestions.push("Add markup that describes the page itself (WebPage, Article, Product or SoftwareApplication).");
   if (blocks.length && !has("FAQPage")) suggestions.push("If the page answers common questions, add FAQPage markup that matches the visible Q&A.");

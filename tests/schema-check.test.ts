@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { checkPastedSchema } from "@/lib/schema-paste";
 import { checkSchema } from "@/lib/schema-check";
 
 const page = (...blocks: string[]) => `<html><head>${blocks.map((b) => `<script type="application/ld+json">${b}</script>`).join("")}</head><body></body></html>`;
@@ -15,6 +16,25 @@ describe("checkSchema", () => {
     expect(r.blocks[0].valid).toBe(false);
     expect(r.blocks[0].error).toBeTruthy();
     expect(r.suggestions.join(" ")).toContain("fail to parse");
+  });
+
+  it("defers additions until the malformed FAQ can be read in either mode", () => {
+    const broken = '{"@type":"FAQPage",}';
+    const fixed = '{"@type":"FAQPage"}';
+    for (const result of [checkPastedSchema(broken), checkSchema(page(broken))]) {
+      expect(result.suggestions).toEqual([expect.stringContaining("fail to parse")]);
+    }
+    for (const result of [checkPastedSchema(fixed), checkSchema(page(fixed))]) {
+      expect(result.entities[0].missingRequired).toEqual(["mainEntity"]);
+      expect(result.suggestions.join(" ")).toContain("Organization");
+    }
+  });
+
+  it("preserves findings from readable siblings without guessing what failed", () => {
+    const result = checkSchema(page('{"@type":"Organization","name":"Cedar"}', '{"@type":"FAQPage",}'));
+    expect(result.entities[0].missingRequired).toEqual(["url"]);
+    expect(result.blocks.map(block => block.valid)).toEqual([true, false]);
+    expect(result.suggestions).toEqual([expect.stringContaining("fail to parse")]);
   });
 
   it("reads @graph and arrays and lists missing required and recommended properties", () => {

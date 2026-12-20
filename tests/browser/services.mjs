@@ -1237,6 +1237,12 @@ try {
     schemaOutcome = 'absent';
     await checkFAQ.click();
     await comparison.getByText(/Missing markup cannot confirm a repair/).waitFor();
+    schemaOutcome = 'syntax';
+    await checkFAQ.click();
+    await page.getByText('FAQ check incomplete: invalid JSON', { exact: true }).waitFor();
+    await page.getByText(/Invalid JSON can hide FAQPage markup/).waitFor();
+    await comparison.getByText(/Invalid JSON can hide declarations/).waitFor();
+    await noOverflow();
     schemaOutcome = 'error';
     await checkFAQ.click();
     await page.locator('.llms-tool-error').waitFor();

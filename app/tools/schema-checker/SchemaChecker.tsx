@@ -204,7 +204,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
                 ? !result.blocks.length
                   ? "No JSON-LD blocks found"
                   : !faqEntities.length
-                    ? "No FAQPage JSON-LD found"
+                    ? invalid.length ? "FAQ check incomplete: invalid JSON" : "No FAQPage JSON-LD found"
                     : invalid.length
                       ? "FAQPage found, but some JSON-LD blocks are invalid"
                       : faqNeedsFixes
@@ -217,7 +217,9 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
               <>
                 <p>{faqEntities.length
                   ? "Use nonblank text for each name and answer. Compare with the visible FAQ, then retest. Linked references and custom contexts need manual review."
-                  : `${mode === "paste" ? "The pasted input" : "The page"} may contain other JSON-LD types, but no FAQPage declaration was detected.`}</p>
+                  : invalid.length
+                    ? "Invalid JSON can hide FAQPage markup. Fix the syntax in the flagged block, then retest before adding another FAQ."
+                    : `${mode === "paste" ? "The pasted input" : "The page"} may contain other JSON-LD types, but no FAQPage declaration was detected.`}</p>
                 {mode === "url" && !comparison && <p className="crawler-verdict-meta">Check the same URL again in this tab to compare results. Editing the URL or switching modes clears the comparison.</p>}
                 <p className="crawler-verdict-meta">This is a JSON-LD field check, not a full schema.org validation or a Google rich-result eligibility test.</p>
               </>
