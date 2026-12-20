@@ -1,0 +1,102 @@
+---
+title: 'How to Fix the "Page Title" Check in Your AEOCheck Report'
+description: >-
+  Your scan flagged a missing, short or long page title. Here is what each
+  result means, how to write a title that fits, and how to verify the fix.
+date: 2026-11-28T00:00:00.000Z
+slug: fix-page-title-warning
+tags:
+  - page-title
+  - technical-aeo
+  - meta-tags
+  - on-page-seo
+author: Ammar Ahmed
+coverImage: /images/blog/fix-page-title-warning.png
+coverImageAlt: 'Cover for How to Fix the Page Title Check'
+faqs:
+  - question: What does the Page Title check test?
+    answer: >-
+      It reads the title tag in the page HTML. It fails when the title is missing,
+      under 20 characters or over 90 characters, warns when it is 20-29 or 61-90
+      characters, and passes when the length is 30-60 characters.
+  - question: Does a long title warn or fail?
+    answer: >-
+      Both, depending on length. A title of 61-90 characters only warns, because
+      it is usually truncated in search results but still read in full. Past 90
+      characters the check fails, as it does for a missing title or one under 20
+      characters.
+  - question: Does the title tag affect AI citations?
+    answer: >-
+      There is no documented citation factor for it. The title is the clearest
+      one-line label of what the page is about, which helps search engines and AI
+      tools that read the page understand and describe it.
+  - question: Should the title match the H1?
+    answer: >-
+      They should describe the same topic but they do not need to be identical.
+      The title can carry the brand and a qualifier, while the H1 is the heading
+      readers see on the page.
+---
+
+If your report shows **Page Title** as failed or warned, the scanner either found no title tag in the page HTML or found one whose length is far from the target. This guide covers each result and the fix. It belongs to the checklist in our [technical AEO guide](/blog/technical-aeo-guide).
+
+## What each result means
+
+| Result | What the scanner saw |
+| --- | --- |
+| Fail | No title, or one under 20 or over 90 characters |
+| Warn | A title of 20-29 or 61-90 characters |
+| Pass | A title of 30-60 characters |
+
+## Step 1: Write the label
+
+Say what the page is in plain words, with the main topic first and the brand last. A title like `Home` or `Acme` tells neither people nor machines anything. Aim for 30-60 characters.
+
+Weak: `Home | Acme`
+
+Better: `AEO Scanner: Check Your Page for AI Search Readiness`
+
+## Step 2: Add the tag to the page head
+
+```html
+<title>AEO Scanner: Check Your Page for AI Search Readiness</title>
+```
+
+The tag must be in the served HTML, not injected by client-side JavaScript, because many crawlers do not run scripts.
+
+In Next.js, set it through metadata:
+
+```ts
+export const metadata = {
+  title: "AEO Scanner: Check Your Page for AI Search Readiness",
+};
+```
+
+Most CMS SEO plugins have a title field that renders the same tag.
+
+## Step 3: Fix the warnings
+
+- **Too short:** add what the page covers or who it is for, not extra brand words.
+- **Too long:** move the main topic to the front and drop filler, so the useful part survives truncation.
+- **Template duplicates:** if every page shares one title, build it from each page's own heading.
+- **Several tags:** keep exactly one title per page. Themes and plugins sometimes each add their own.
+
+## Step 4: Verify and rescan
+
+1. Open the [meta tag checker](/tools/meta-tag-checker) with your URL to see the title as a crawler reads it, with its length, next to your description and Open Graph tags.
+2. Run the [AEOCheck scanner](/#scanner) again. The check reads the live page, so it clears on the next scan after you deploy.
+
+## What not to do
+
+Do not stuff keywords or repeat the brand several times. A title that reads like a list of search terms is a worse label for both people and machines.
+
+For the other checks in the report, see the [AEO checklist](/blog/aeo-checklist). The complete report with fix guidance for every issue is available on the [pricing page](/pricing).
+
+## FAQ
+
+**What does the Page Title check test?** The presence and length of the title tag in the HTML.
+
+**Does a long title warn or fail?** Both. A title of 61-90 characters only warns, but past 90 characters the check fails, as it does for a missing title or one under 20 characters.
+
+**Does the title tag affect AI citations?** There is no documented factor, but it is the clearest label of the page.
+
+**Should the title match the H1?** Same topic, not necessarily identical text.
