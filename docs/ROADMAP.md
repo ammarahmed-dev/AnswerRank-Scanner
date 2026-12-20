@@ -60,6 +60,8 @@ Publish three distinct new guides per Karachi week across all jobs. Count verifi
 
 ## FAQ text checks
 
+- [x] Prevent syntax failures from prompting duplicate markup before a retest.
+
 - [x] (2026-12-15) Check inline question names and answer text in both FAQ input modes. Identify the first affected question and verify a free retest.
 
 ## Pasted schema results
