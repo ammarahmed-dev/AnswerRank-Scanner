@@ -2,7 +2,7 @@
   "$schema": "./topical-map.schema.json",
   "site": "https://www.aeocheck.co",
   "blogBasePath": "/blog/",
-  "updated": "2026-12-17",
+  "updated": "2026-12-21",
   "pillars": [
     {
       "id": "aeo-core",
@@ -534,11 +534,11 @@
     },
     {
       "slug": "article-schema-guide",
-      "title": "Article Schema for AI Citations: Setup Guide",
+      "title": "Article Schema: Fix Dates That Change on Every Build",
       "pillar": "schema",
       "role": "spoke",
       "tier": 2,
-      "status": "planned",
+      "status": "published",
       "targetQueries": [
         "article schema",
         "article json-ld",
@@ -546,8 +546,7 @@
       ],
       "schemaTypes": [
         "Article",
-        "FAQPage",
-        "HowTo"
+        "FAQPage"
       ]
     },
     {
