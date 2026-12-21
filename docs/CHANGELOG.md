@@ -1,3 +1,7 @@
+## 2026-12-21 — Schema guide repair and retest
+
+Both raw examples run in the browser-local checker. Regression coverage compares each with HTML extraction and checks the neighboring page stays intact. Confirm the deployed revision and sitemap after merge.
+
 ## 2026-12-16 — Report navigation
 
 Switching detailed issues keeps the selected heading and start of the explanation in view. Keyboard focus uses an inset accent outline. Report contents and access rules are unchanged.

@@ -386,12 +386,17 @@ try {
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://www.aeocheck.co/blog/how-to-check-schema-markup');
     const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent())['@graph'];
     const post = graph.find(node => node['@type'] === 'BlogPosting');
-    assert.match(post.datePublished, /^2026-11-16/); assert.match(post.dateModified, /^2026-11-29/);
+    assert.match(post.datePublished, /^2026-11-16/); assert.match(post.dateModified, /^2026-12-21/);
     assert.equal(post.author['@type'], 'Organization');
     const articleText = await page.locator('article').textContent();
     for (const q of graph.find(node => node['@type'] === 'FAQPage').mainEntity) { assert(articleText.includes(q.name)); assert(articleText.includes(q.acceptedAnswer.text)); }
     assert.equal(await page.locator('script[type="application/ld+json"]').count(), 1, 'Schema example stays inert');
-    assert((await page.locator('pre code').textContent()).includes('Harbor Workshop'));
+    const examples = await page.locator('pre code').allTextContents();
+    assert.equal(examples.length, 2);
+    const [before, after] = examples.map(code => JSON.parse(code)['@graph']);
+    assert.equal(before[0].name, 'Harbor Workshop');
+    assert.equal(before[0].url, undefined);
+    assert.deepEqual(after, [{ ...before[0], url: 'https://example.com/' }, before[1]]);
     assert(articleText.includes('block 1, /@graph/0')); assert(articleText.includes('May 7, 2026'));
     await page.getByRole('heading', { name: 'How do you turn a schema finding into a fix?', exact: true }).waitFor();
     assert.equal(await page.getByRole('link', { name: 'page JSON-LD checker', exact: true }).getAttribute('href'), '/tools/schema-checker');
