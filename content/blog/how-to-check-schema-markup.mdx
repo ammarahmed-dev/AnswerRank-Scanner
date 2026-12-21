@@ -2,7 +2,7 @@
 title: "How to Check Schema Markup on Any Website (JSON-LD Guide)"
 description: "Learn how to check JSON-LD schema markup, identify missing fields, and distinguish a schema check from Google's rich-result eligibility test."
 date: "2026-11-16"
-updated: "2026-11-29"
+updated: "2026-12-21"
 slug: "how-to-check-schema-markup"
 author: "AEOCheck Team"
 tags: ["schema markup", "json-ld checker", "structured data", "technical seo"]
@@ -64,8 +64,9 @@ A mixed result can contain both checked and unassessed declarations. A passing O
 
 This fictional page is for **Harbor Workshop**, whose visible contact section links to **https://example.com/**. It also has a page named **Workshop contact**. The example deliberately leaves the organization's url out of the JSON-LD so you can follow a finding to a precise declaration. It is illustrative code, not this article's structured data or evidence from a customer scan.
 
-```html
-<script type="application/ld+json">
+Open the [schema checker](/tools/schema-checker), choose **Paste JSON-LD** and copy the entire object below. Select **Check pasted JSON-LD**. The checker processes this input in your browser. For your own example, copy only the JSON inside one [JSON-LD script element](https://www.w3.org/TR/json-ld11/#embedding-json-ld-in-html-documents). Leave both script tags on the page and out of the editor.
+
+```json
 {
   "@context": "https://schema.org",
   "@graph": [
@@ -81,14 +82,46 @@ This fictional page is for **Harbor Workshop**, whose visible contact section li
     }
   ]
 }
-</script>
 ```
 
 With this as the only JSON-LD script, the checker locates Organization at **block 1, /@graph/0** and reports url missing from its selected checklist. The zero is the first array entry, not a source-code line number. The WebPage declaration is at **/@graph/1**; its publisher reference does not add url to the Organization object. If other scripts precede this one, the block number changes. Older saved responses may lack source locations, so do not guess a block from their type name alone.
 
-Before editing, verify the real organization identity and destination against the visible page. In this fictional scenario, add **url: https://example.com/** to the Organization object, keeping its stable @id. Do not copy the placeholder business or invent logos, reviews or profile links to remove warnings. If a plugin already publishes a second definition of the same entity, inspect both before changing either.
+### Repair the Organization and retest the same graph
+
+The contact page and the organization have different destinations. [Schema.org’s Organization definition](https://schema.org/Organization) describes `url` as the URL of the item. Here the organization links to its homepage. The fragment in `@id` lets the publisher reference identify that same organization. Keep both copies of the identifier intact.
+
+In the editor, add a comma after `"Harbor Workshop"` and put `"url": "https://example.com/"` on the next line. [JSON object syntax](https://www.rfc-editor.org/rfc/rfc8259#section-4) requires a comma between members. Leave the last value without a trailing comma. Compare your edit with this complete working version.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://example.com/#organization",
+      "name": "Harbor Workshop",
+      "url": "https://example.com/"
+    },
+    {
+      "@type": "WebPage",
+      "name": "Workshop contact",
+      "publisher": { "@id": "https://example.com/#organization" }
+    }
+  ]
+}
+```
+
+Run **Check pasted JSON-LD** again. The missing `url` finding should clear at `/@graph/0` and the WebPage at `/@graph/1` should still be present. If the WebPage disappears, check that you kept both entries in the array. Clearing a warning by deleting a declaration loses information.
+
+### Verify the published template
+
+Local edits leave your website unchanged. Confirm the real homepage against the visible link, then update the source that emits the Organization. If a plugin and theme both publish it, compare both definitions before editing. Never publish the fictional values.
 
 Retest the deployed page with the [page JSON-LD checker](/tools/schema-checker), then use [Schema Markup Validator](https://validator.schema.org/) for the broader graph. Its [official documentation](https://schema.org/docs/validator.html) explains its supported formats and graph extraction. A local field checklist clearing does not prove the graph is accurate, that Google has recrawled it, or that an AI assistant cited it.
+
+If the local check passes but the public URL still shows the old object, compare the returned HTML with your edit. Check a second page using the same template. If only one page is stale, inspect its page override or cached HTML before changing a shared template. If neither returns a JSON-LD script, [check for Microdata](/blog/json-ld-vs-microdata) before adding markup.
+
+You can repeat these checks for free. If the same issue persists across pages and you want implementation help, bring two public examples and the expected result to a [Fixes Sprint scope discussion](/services/aeo-geo-implementation). Keep unpublished code private.
 
 ## Common schema markup errors and how to fix them
 

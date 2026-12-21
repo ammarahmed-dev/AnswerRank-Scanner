@@ -1,5 +1,9 @@
 # AEOCheck Roadmap
 
+## Schema guide
+
+- [x] Make the existing Organization example runnable locally and verify the repair against published markup.
+
 ## Original research and earned links
 
 - [x] Compare training and search root rules from the October study. Provide a stable section link and dated aggregate CSV.

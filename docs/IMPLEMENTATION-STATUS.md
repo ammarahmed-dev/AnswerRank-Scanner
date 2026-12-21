@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-21 — Run the schema guide examples locally
+
+The guide now separates raw JSON from HTML and compares the same graph before and after a single field repair. Verify both examples through paste and HTML extraction. Free retesting precedes optional implementation scoping. Compare finalized guide intent by device and verify consent and outcome receipts before measuring repeat use or qualified enquiries. No tracking changes.
+
 ## 2026-12-20 — Repair JSON before recommending additions
 
 Malformed input could hide FAQ markup while the checker suggested adding it again. Keep readable findings and defer additions until a clean parse. Test both paste and fetched HTML, including a mixed response and a same-page retry. No tracking change. Verify consent and receipts before measuring completed retests separately from implementation enquiries. Draft generation remains blocked by #88.
