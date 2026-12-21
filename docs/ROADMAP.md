@@ -11,6 +11,8 @@
 
 ## Editorial cadence
 
+- [x] Test a CMS rebuild that overwrites the publication date in BlogPosting markup.
+
 - [x] Reproduce a Microdata scope error and distinguish it from missing JSON-LD.
 
 - [x] Test conflicting FAQ answers in the FAQ schema guide and show how to retest a template.

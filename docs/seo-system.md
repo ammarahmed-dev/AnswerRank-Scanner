@@ -65,7 +65,7 @@ Hub: `/blog/schema-for-ai-search` - "Structured Data for AI Search: The Complete
 |---|---|---|
 | /blog/faq-schema-ai-search | Does FAQ Schema Still Matter for AI Search? | T1 |
 | /blog/organization-schema-entity | Organization Schema: Building Entity Clarity for AI | T2 |
-| /blog/article-schema-guide | Article Schema for AI Citations: Setup Guide | T2 |
+| /blog/article-schema-guide | Article Schema: Fix Dates That Change on Every Build | T2 |
 | /blog/breadcrumb-schema | BreadcrumbList Schema and AI Crawlers | T3 |
 | /blog/json-ld-vs-microdata | JSON-LD vs Microdata for AI Engines | T3 |
 | /blog/speakable-schema | Speakable Schema: Worth Implementing? | T3 |

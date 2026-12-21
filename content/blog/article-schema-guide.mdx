@@ -1,0 +1,108 @@
+---
+title: "Article Schema: Fix Dates That Change on Every Build"
+description: "Catch a BlogPosting date error that passes a field check. Compare JSON-LD with the byline, repair the CMS mapping and retest after a rebuild."
+date: "2026-12-21"
+slug: "article-schema-guide"
+author: "AEOCheck Team"
+tags: ["Article schema", "BlogPosting", "JSON-LD", "technical SEO"]
+coverImage: "/images/blog/article-schema-guide.png"
+coverImageAlt: "Article Schema: Fix Dates That Change on Every Build"
+faqs:
+  - question: "Should datePublished change when I revise an article?"
+    answer: "Keep the original publication date. For a substantive revision, record the revision in dateModified and label the update next to the byline."
+  - question: "Can I use a date without a time?"
+    answer: "Yes. If you only know the day, use a date such as 2026-09-03. If you know the time, include the correct time zone instead of inventing a midnight timestamp."
+  - question: "Will fixing these dates change the date in Google Search?"
+    answer: "Google estimates the date from several signals and may omit it. Verify what your page publishes separately from what appears in search results."
+---
+
+When a footer deployment makes every blog post look brand new, compare the dates in the page source with the dates beside the author's name. A template can put the build time into both Article schema fields and still produce perfectly readable JSON.
+
+Use the first public release for [datePublished](https://schema.org/datePublished) and the last editorial revision for [dateModified](https://schema.org/dateModified). To find out whether your template follows that rule, you need one unchanged post and two builds.
+
+## Reproduce the error with a BlogPosting
+
+Imagine a repair shop publishes **How to mend a torn pocket** by **Mina Reed**. The editor's log records three events, all in the same time zone.
+
+| Event | Local time | What readers see |
+| --- | --- | --- |
+| First publication | 3 September 2026, 09:00 | Original sewing instructions |
+| Editor corrects the stitch length | 11 October 2026, 14:30 | Revised instructions |
+| Site footer changes | 2 December 2026, 08:00 | Same instructions |
+
+The byline reads **Published 3 September 2026 · Updated 11 October 2026**. Here is the fictional template's output after the footer change.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "How to mend a torn pocket",
+  "author": {
+    "@type": "Person",
+    "name": "Mina Reed"
+  },
+  "datePublished": "2026-12-02T08:00:00+05:00",
+  "dateModified": "2026-12-02T08:00:00+05:00"
+}
+```
+
+Choose **Paste JSON-LD** in the [free schema checker](/tools/schema-checker) and run **Check pasted JSON-LD**. The paste check runs in your browser. Both dates are present. The checker has no access to the shop's editorial log, so it cannot tell you that both values describe the footer release. Any image or publisher suggestions are separate from this date error.
+
+Equal dates alone prove nothing. A post that has never been revised could legitimately have matching timestamps. Here the giveaway is that neither date agrees with the documented history.
+
+## Fix the source fields once
+
+Find the template that produces the `BlogPosting` object. If you see a call to the current clock or a site-wide deployment timestamp, trace where its value goes. Also check whether a CMS import reset the original publication field. A template can faithfully print the wrong source value.
+
+1. Bind `datePublished` to the recorded first public release. A draft creation time can be weeks earlier. Recover missing dates from the original publishing records before changing the template.
+2. Bind `dateModified` to the last meaningful edit. If your CMS updates its generic “saved” timestamp on every sync, use a separate editorial date field. Leave an unknown revision date out rather than guessing.
+3. Render the visible byline from the same records. Convert timestamps to the site's display time zone before comparing calendar days.
+
+For this post, the corrected output is below. You can also use the [Article schema generator](/tools/article-schema-generator) to prepare a fresh example. Choose BlogPosting and supply both verified dates. Leaving the modified field blank in this generator repeats the publication date, so inspect the output before using it. If a plugin already emits the article, fix its mapping instead of adding a second script.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "How to mend a torn pocket",
+  "author": {
+    "@type": "Person",
+    "name": "Mina Reed"
+  },
+  "datePublished": "2026-09-03T09:00:00+05:00",
+  "dateModified": "2026-10-11T14:30:00+05:00"
+}
+```
+
+Paste this version and check again. In our test, both examples passed the same selected field checks. The evidence of repair is the match with September and October in the editorial log.
+
+## Retest without editing the post
+
+Use a staging build for this comparison. Save the two date strings from the rendered article, rebuild without editing it, then read the same two fields again. Compare the values as instants if one build uses UTC. For example, `09:00:00+05:00` and `04:00:00Z` on the same day represent the same time.
+
+| What changed? | Where to look next |
+| --- | --- |
+| Both fields moved to the new build time | Inspect the shared template and any fallback to the build clock. |
+| Only the modified date moved | Check whether a CMS sync rewrote the last saved timestamp. |
+| Dates stayed stable but still disagree with the byline | Compare the source records, time zones and any second article script. |
+| Both values stayed correct | Revise a staging copy and confirm only the modified date advances. |
+
+After publishing your fix, [inspect the live page's JSON-LD blocks](/blog/how-to-check-schema-markup). Repeat on an older post that nobody edited. A one-off correction to the first post can hide a template problem.
+
+[Google's Article documentation](https://developers.google.com/search/docs/appearance/structured-data/article) covers supported types and date formats. Its [byline date guidance](https://developers.google.com/search/docs/appearance/publication-dates) explains how visible dates and structured data work together. Neither a field check nor consistent dates establish that an AI assistant cited the page. See [schema for AI search](/blog/schema-for-ai-search) for the broader role of structured data.
+
+For a wider review of a public page, [run a free readiness scan](/#scanner). If your team reviews the same pages regularly, you can [compare monitoring plans](/pricing). If several posts still inherit the wrong dates, you can also [review implementation options](/services/aeo-geo-implementation). Keep draft URLs and private editorial records out of public URL checks.
+
+## Frequently asked questions
+
+### Should datePublished change when I revise an article?
+
+Keep the original publication date. For a substantive revision, record the revision in dateModified and label the update next to the byline.
+
+### Can I use a date without a time?
+
+Yes. If you only know the day, use a date such as 2026-09-03. If you know the time, include the correct time zone instead of inventing a midnight timestamp.
+
+### Will fixing these dates change the date in Google Search?
+
+Google estimates the date from several signals and may omit it. Verify what your page publishes separately from what appears in search results.
