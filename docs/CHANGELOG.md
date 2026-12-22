@@ -1,3 +1,7 @@
+## 2026-12-22 - Historical study coverage
+
+Compare search rules with and without failed homepage observations. Add an offline calculation, category CSV and citation anchor. Retain the original data and comparison.
+
 ## 2026-12-22 - Single-node JSON-LD graphs
 
 Schema and FAQ checks now locate a declaration directly under @graph in pasted JSON and fetched HTML. Regression fixtures cover field repairs, source pointers and mixed arrays. Check repeated use only with verified receipts.

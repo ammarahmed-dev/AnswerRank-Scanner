@@ -6,6 +6,8 @@
 
 ## Original research and earned links
 
+- [x] Measure the impact of excluding failed homepage requests from the October root-rule analysis.
+
 - [x] Compare training and search root rules from the October study. Provide a stable section link and dated aggregate CSV.
 - [ ] Establish a private baseline of independently verified editorial linking domains and destination pages. Evaluate new public evidence separately from the weekly blog count. See [growth plan](GROWTH.md).
 

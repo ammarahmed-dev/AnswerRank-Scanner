@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-22 - October study coverage
+
+The homepage sensitivity table uses the frozen October observations. Run `node scripts/study-coverage.mjs` offline to verify the new CSV. The snapshot cannot identify failure causes. Keep verified editorial domains and referral outcomes separate.
+
 ## 2026-12-22 - Avoid duplicate markup advice
 
 The free checkers missed single nodes allowed by the [JSON-LD graph keyword](https://www.w3.org/TR/json-ld11/#syntax-tokens-and-keywords). Retest a missing answer at /@graph before considering implementation help. Context expansion, arbitrary nesting and scanner scoring remain outside this change. Consent, task receipts and qualified enquiries remain unverified.
