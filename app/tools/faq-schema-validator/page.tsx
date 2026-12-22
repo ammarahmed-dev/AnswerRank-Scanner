@@ -36,7 +36,7 @@ const faqs = [
   },
   {
     q: "Why is FAQ schema missing when I can see an FAQ on the page?",
-    a: "Visible FAQ text does not automatically create FAQPage JSON-LD. Check the page source for an application/ld+json script and confirm the correct URL was published. This tool does not execute page JavaScript, so markup added only after scripts run may be absent from its fetched HTML.",
+    a: "Visible FAQ text does not automatically create FAQPage JSON-LD. Look for FAQPage at the top level or inside @graph, which can hold a single object or an array. Repair an existing declaration before adding another. Check the page source for an application/ld+json script and confirm the correct URL was published. This tool does not execute page JavaScript, so markup added only after scripts run may be absent from its fetched HTML.",
   },
   {
     q: "Is the validator free?",
