@@ -1019,6 +1019,7 @@ try {
       ['nontext', '{"@type":"FAQPage","mainEntity":[{"name":"Where?","acceptedAnswer":{"text":"Here."}},{"name":"Why?","acceptedAnswer":{"text":false}}]}', /Review the inline question or answer/],
       ['repaired', '{"@type":"FAQPage","mainEntity":[{"name":"Where?","acceptedAnswer":{"text":"Here."}},{"name":"Why?","acceptedAnswer":{"text":"For testing."}}]}', /1 FAQPage declaration/],
       ['typed', '{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why?","acceptedAnswer":{"@type":"Answer","text":"For testing."}}]}', /1 FAQPage declaration/],
+      ['graph', '{"@graph":{"@type":"FAQPage","mainEntity":[{"name":"When?","acceptedAnswer":{"text":"Today."}}]}}', /1 FAQPage declaration/],
       ['error', '<script></script>', /Paste JSON only/],
     ]) {
       await faqEditor.fill(input);
@@ -1026,6 +1027,10 @@ try {
       await page.keyboard.press('Enter');
       await until(() => feedback.evaluateAll(nodes => nodes.some(n => n === document.activeElement)), 'focus pasted ' + kind);
       assert.match(await feedback.innerText(), expected);
+      if (kind === 'graph') {
+        assert.equal(await page.locator('.schema-source-location code').innerText(), '/@graph');
+        assert.equal(await page.getByLabel('Schema repair options').count(), 0);
+      }
       if (kind === 'nontext') {
         assert.match(await page.locator('.extract-issue').innerText(), /Question 2: check answer text/);
         assert.equal(await page.getByLabel('Schema repair options').count(), 0);

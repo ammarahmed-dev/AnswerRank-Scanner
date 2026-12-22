@@ -32,6 +32,8 @@ Publish three distinct new guides per Karachi week across all jobs. Count verifi
 
 ## FAQ validator
 
+- [x] Recognize a single node under @graph and preserve its exact source in paste and URL checks.
+
 - [x] Offer an explicit one-use scanner draft after a successful FAQ URL check. Keep submission manual.
 - [x] Compare consecutive checks of one unchanged URL in memory. Separate field issues from disappearing markup and syntax errors.
 - [ ] Verify recurring use with consented task receipts before considering persistent history. Keep qualified implementation enquiries separate.

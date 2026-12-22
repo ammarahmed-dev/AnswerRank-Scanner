@@ -83,7 +83,12 @@ function flatten(parsed: unknown): Array<{ node: Json; pointer?: string }> {
   const visit = (value: unknown, pointer: string | undefined) => {
     if (Array.isArray(value)) return value.forEach((item, index) => visit(item, childPointer(pointer, String(index))));
     if (!isObject(value)) return;
-    if (Array.isArray(value["@graph"])) visit(value["@graph"], childPointer(pointer, "@graph"));
+    // JSON-LD 1.1 also permits a single node. Preserve its actual path and
+    // avoid reading a literal's datatype as an entity declaration.
+    const graph = value["@graph"];
+    if (Array.isArray(graph) || (isObject(graph) && !Object.hasOwn(graph, "@value"))) {
+      visit(graph, childPointer(pointer, "@graph"));
+    }
     if (value["@type"] !== undefined) nodes.push({ node: value, pointer });
   };
   visit(parsed, "");

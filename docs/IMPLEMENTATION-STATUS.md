@@ -1,5 +1,11 @@
 # Audit implementation status
 
+## 2026-12-22 - Avoid duplicate markup advice
+
+The free checkers missed single nodes allowed by the [JSON-LD graph keyword](https://www.w3.org/TR/json-ld11/#syntax-tokens-and-keywords). Retest a missing answer at /@graph before considering implementation help. Context expansion, arbitrary nesting and scanner scoring remain outside this change. Consent, task receipts and qualified enquiries remain unverified.
+
+Dependency follow-up remains open for [parse5](https://github.com/advisories/GHSA-wp8c-jm64-5g84). Cheerio requires the 7.x line and the fix starts at 8.1.1. The reviewed HTML fetch uses bounded UTF-8 decoding before parsing. This does not establish reachability or exclude other paths. Recheck compatible releases without forcing a major override.
+
 ## 2026-12-21 — Run the schema guide examples locally
 
 The guide now separates raw JSON from HTML and compares the same graph before and after a single field repair. Verify both examples through paste and HTML extraction. Free retesting precedes optional implementation scoping. Compare finalized guide intent by device and verify consent and outcome receipts before measuring repeat use or qualified enquiries. No tracking changes.

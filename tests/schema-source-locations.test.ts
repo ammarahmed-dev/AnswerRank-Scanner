@@ -84,3 +84,50 @@ describe("schema finding source locations", () => {
     }
   });
 });
+
+describe("single-node JSON-LD graphs", () => {
+  const faq = (text: string) => ({
+    "@type": "FAQPage",
+    mainEntity: [{ "@type": "Question", name: "When?", acceptedAnswer: { "@type": "Answer", text } }],
+  });
+
+  it("keeps an FAQ visible while repairing its answer locally", async () => {
+    const { checkPastedSchema } = await import("@/lib/schema-paste");
+    for (const text of ["", "On Friday."]) {
+      const input = { "@context": "https://schema.org", "@graph": faq(text) };
+      const result = checkPastedSchema(JSON.stringify(input));
+      expect(result).toEqual(checkSchema(script(input)));
+      expect(result.entities).toMatchObject([{
+        type: "FAQPage", source: { block: 1, pointer: "/@graph" },
+        missingRequired: text ? [] : ["1 question needs review. Question 1: check answer text."],
+      }]);
+      expect(result.suggestions.join(" ")).not.toContain("add FAQPage");
+    }
+  });
+
+  it("returns the original pointer without a synthetic zero in a fetched named graph", async () => {
+    const { fetchHtml } = await import("@/lib/scrape");
+    const { POST } = await import("@/app/api/tools/schema-checker/route");
+    vi.mocked(fetchHtml).mockResolvedValueOnce(script(org) + script([{ "@id": "https://example.com/faq", "@graph": faq("Today.") }]));
+    const response = await POST(new Request("https://example.invalid/api/tools/schema-checker", {
+      method: "POST", body: JSON.stringify({ url: "https://example.invalid/page" }),
+    }));
+    expect(response.status).toBe(200);
+    expect((await response.json()).entities[1]).toMatchObject({
+      type: "FAQPage", source: { block: 2, pointer: "/0/@graph" }, missingRequired: [],
+    });
+  });
+
+  it("preserves order, array indices and unassessed neighbors across mixed graph forms", () => {
+    const result = checkSchema(script({ "@graph": [{ "@graph": org }, { "@type": "Recipe" }] }));
+    expect(result.entities.map(e => [e.type, e.source?.pointer, e.rulesChecked])).toEqual([
+      ["Organization", "/@graph/0/@graph", true], ["Recipe", "/@graph/1", false],
+    ]);
+  });
+
+  it("does not treat a typed literal, ordinary property or scalar as a graph node", () => {
+    for (const graph of [null, 1, "FAQPage", { "@value": "Today", "@type": "https://example.org/date" }, { nested: faq("Today.") }]) {
+      expect(checkSchema(script({ "@graph": graph })).entities).toEqual([]);
+    }
+  });
+});

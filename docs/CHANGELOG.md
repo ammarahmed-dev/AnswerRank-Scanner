@@ -1,3 +1,7 @@
+## 2026-12-22 - Single-node JSON-LD graphs
+
+Schema and FAQ checks now locate a declaration directly under @graph in pasted JSON and fetched HTML. Regression fixtures cover field repairs, source pointers and mixed arrays. Check repeated use only with verified receipts.
+
 ## 2026-12-21 - Article schema dates
 
 New guide with a fictional publishing history, a one-post rebuild check and two examples tested through local paste and HTML extraction. Verify the new URL and sitemap after publication.

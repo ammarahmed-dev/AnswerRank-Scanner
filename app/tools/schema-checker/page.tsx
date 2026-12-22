@@ -44,7 +44,7 @@ const faqs = [
   },
   {
     q: "How do I find the JSON-LD declaration behind a finding?",
-    a: "Each finding shows its JSON-LD block number in fetched HTML, starting at 1, and a JSON Pointer within that block. The empty pointer means the root object; /@graph/1 means the second item in @graph. Match that location in your page source or template before editing. Blocks count JSON-LD scripts, not all script tags. Older responses may have no location, and paths beyond the 512-character display budget are marked unavailable. Locations identify inspected declarations; they do not expand contexts or verify every nested entity.",
+    a: "Each finding shows its JSON-LD block number in fetched HTML, starting at 1, and a JSON Pointer within that block. The empty pointer means the root object. For a single object under @graph, look at /@graph. For an array, /@graph/0 points to the first item and /@graph/1 to the second. Match that location in your page source or template before editing. Blocks count JSON-LD scripts, not all script tags. Older responses may have no location, and paths beyond the 512-character display budget are marked unavailable. Locations identify inspected declarations; they do not expand contexts or verify every nested entity.",
   },
   {
     q: "Is the checker free?",
