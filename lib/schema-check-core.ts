@@ -107,7 +107,7 @@ function hasFaqText(value: unknown): boolean {
 function faqProblems(node: Json): string[] {
   const questions = Array.isArray(node.mainEntity) ? node.mainEntity : [node.mainEntity];
   let count = 0;
-  let first = "";
+  const examples: string[] = [];
   questions.forEach((question, index) => {
     const name = isObject(question) && hasFaqText(question.name);
     const answer = isObject(question) ? question.acceptedAnswer : undefined;
@@ -115,12 +115,15 @@ function faqProblems(node: Json): string[] {
     const text = answers.length > 0 && answers.every(item => isObject(item) && hasFaqText(item.text));
     if (name && text) return;
     count++;
-    if (!first) {
+    if (examples.length < 3) {
       const fields = name ? "answer text" : text ? "name" : "name and answer text";
-      first = `Question ${index + 1}: check ${fields}.`;
+      examples.push(`Question ${index + 1}: check ${fields}.`);
     }
   });
-  return count ? [`${count} ${count === 1 ? "question needs" : "questions need"} review. ${first}`] : [];
+  if (!count) return [];
+  const remaining = count - examples.length;
+  if (remaining) examples.push(`${remaining} more ${remaining === 1 ? "question needs" : "questions need"} review.`);
+  return [`${count} ${count === 1 ? "question needs" : "questions need"} review. ${examples.join(" ")}`];
 }
 
 export function checkJsonLdBlocks(rawBlocks: string[]): SchemaCheckResult {

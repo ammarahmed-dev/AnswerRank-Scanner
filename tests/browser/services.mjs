@@ -1016,6 +1016,7 @@ try {
     const back = page.getByRole('button', { name: 'Return to code', exact: true });
     for (const [kind, input, expected] of [
       ['missing', '{"@type":"FAQPage","mainEntity":[]}', /Review the inline question or answer/],
+      ['batch', JSON.stringify({ '@type': 'FAQPage', mainEntity: Array.from({ length: 4 }, () => ({ name: 'When?', acceptedAnswer: { text: '' } })) }), /Review the inline question or answer/],
       ['nontext', '{"@type":"FAQPage","mainEntity":[{"name":"Where?","acceptedAnswer":{"text":"Here."}},{"name":"Why?","acceptedAnswer":{"text":false}}]}', /Review the inline question or answer/],
       ['repaired', '{"@type":"FAQPage","mainEntity":[{"name":"Where?","acceptedAnswer":{"text":"Here."}},{"name":"Why?","acceptedAnswer":{"text":"For testing."}}]}', /1 FAQPage declaration/],
       ['typed', '{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why?","acceptedAnswer":{"@type":"Answer","text":"For testing."}}]}', /1 FAQPage declaration/],
@@ -1030,6 +1031,11 @@ try {
       if (kind === 'graph') {
         assert.equal(await page.locator('.schema-source-location code').innerText(), '/@graph');
         assert.equal(await page.getByLabel('Schema repair options').count(), 0);
+      }
+      if (kind === 'batch') {
+        const issue = page.locator('.extract-issue');
+        assert.match(await issue.innerText(), /Question 3: check answer text. 1 more question needs review/);
+        assert.ok(await issue.evaluate(el => el.scrollWidth <= el.clientWidth));
       }
       if (kind === 'nontext') {
         assert.match(await page.locator('.extract-issue').innerText(), /Question 2: check answer text/);

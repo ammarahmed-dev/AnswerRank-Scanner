@@ -1,5 +1,11 @@
 # Audit implementation status
 
+## 2026-12-23 - FAQ repair and retest
+
+A mixed FAQ fixture exposed only the first affected question. Both free checks now identify up to three per declaration in source order and count the rest without quoting input. Correct the fields against visible answers and retest. Keep implementation optional. Compare finalized FAQ intent by device separately from verified repeat use and qualified enquiries. Consent, routing and business receipts remain unverified.
+
+Dependency review remains open. The installed domutils 3.x line lacks the [4.1.0 traversal fix](https://github.com/advisories/GHSA-5pwf-qwq7-cwxj). Review compatible parent upgrades and parser coverage separately. No exploit was established.
+
 ## 2026-12-22 - October study coverage
 
 The homepage sensitivity table uses the frozen October observations. Run `node scripts/study-coverage.mjs` offline to verify the new CSV. The snapshot cannot identify failure causes. Keep verified editorial domains and referral outcomes separate.
