@@ -1,0 +1,105 @@
+---
+title: "Breadcrumb Schema: Fix a Wrong Parent Link in JSON-LD"
+description: "Find a stale parent URL in BreadcrumbList markup, repair the CMS mapping and retest two pages without changing their public URLs."
+date: "2026-12-23"
+slug: "breadcrumb-schema"
+author: "AEOCheck Team"
+tags: ["BreadcrumbList", "JSON-LD", "technical SEO", "CMS"]
+coverImage: "/images/blog/breadcrumb-schema.png"
+coverImageAlt: "Breadcrumb Schema: Fix a Wrong Parent Link in JSON-LD"
+faqs:
+  - question: "Does a breadcrumb have to follow the URL folders?"
+    answer: "No. Choose a path readers actually use. A guide at /help/export can sit under Reports even though its URL has no reports folder."
+  - question: "Can I leave out item on the last breadcrumb?"
+    answer: "Google can use the containing page URL for the last entry. Keep the destination on earlier entries so each parent is identifiable."
+  - question: "What if the page belongs to two sections?"
+    answer: "Google supports multiple trails. Check each complete route separately. A parent from another route is a problem when its label and destination disagree."
+---
+
+You move **Export a report** from Billing to Reports. The breadcrumb now reads **Help → Reports → Export a report**. Clicking Reports opens the right section. But the page source still pairs the word Reports with the billing URL.
+
+You can miss this even if you check every link for a successful response. Both sections still exist. To catch the mismatch, compare each breadcrumb label **and its destination** with the corresponding entry in the page's structured data.
+
+## Reproduce the stale link
+
+Use this fictional help center as a test case. Both pages share one CMS template. Only the first page moved.
+
+| Page | Visible parent | Expected parent link |
+| --- | --- | --- |
+| Export a report | Reports | /help/reports |
+| Download an invoice | Billing | /help/billing |
+
+Paste the following JSON into [Schema Checker](/tools/schema-checker) using **Paste JSON-LD**. The example runs locally without fetching the example URLs.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Help", "item": "https://example.com/help"},
+    {"@type": "ListItem", "position": 2, "name": "Reports", "item": "https://example.com/help/billing"},
+    {"@type": "ListItem", "position": 3, "name": "Export a report"}
+  ]
+}
+```
+
+The checker finds a BreadcrumbList and sees the required list field. It has no copy of your navigation to compare with the nested links. In our test, both this example and the repaired one below passed that same field check.
+
+Look at position 2. Its name matches the visible breadcrumb, but its destination belongs to Billing. In this example the stale value is at `/itemListElement/1/item`. The array starts at zero. The breadcrumb positions start at one. If your entries appear in a different order, locate the entry by its explicit [position in the trail](https://schema.org/BreadcrumbList) first.
+
+## Repair the template without moving the page
+
+A common way to create this bug is to bind the label to a category reference while leaving the link fixed in a copied template. Replacing the fixed URL with Reports would break the invoice page. Instead, build both outputs from the same parent record.
+
+1. Open the export article in your CMS. Verify that its parent reference resolves to the Reports section and that the section has a published destination.
+2. Use that record's display name for the visible link text and the JSON-LD name. Use its published URL for the link destination and the JSON-LD item. Resolve relative paths against the public site origin before comparing them.
+3. If the parent is missing, flag the record for editorial review. Avoid silently falling back to Billing. Serialize the list as JSON with your framework's safe structured data helper.
+4. Preview both articles before publishing. Keep the existing article URLs if the only error was in the breadcrumb mapping.
+
+Here is the corrected output for the export article. Only the middle destination changes.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Help", "item": "https://example.com/help"},
+    {"@type": "ListItem", "position": 2, "name": "Reports", "item": "https://example.com/help/reports"},
+    {"@type": "ListItem", "position": 3, "name": "Export a report"}
+  ]
+}
+```
+
+The final entry deliberately omits `item`. [Google's breadcrumb documentation](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb) explains how Google uses the containing page for that entry and shows examples with more than one trail.
+
+## Retest the moved page and a control
+
+Run the corrected snippet locally. Then check the published pages using the URL mode. Follow the visible parent link on each page and record where it lands. Compare that destination with the JSON-LD in the [published HTML](/blog/how-to-check-schema-markup). If JavaScript changes the trail, compare the rendered version as well.
+
+| Export parent | Invoice parent | What to inspect |
+| --- | --- | --- |
+| Billing | Billing | The old value may still be shared or cached. |
+| Reports | Reports | The replacement may still be hard-coded. |
+| Reports | Billing | Both expected destinations match. Verify the labels and final pages too. |
+
+For a client handover, save the two page paths, the expected and observed parent links, and the time of the published check. This gives the next editor a repeatable test after a category change.
+
+Use the [Rich Results Test](https://search.google.com/test/rich-results) for Google's supported features on public pages. A clean test cannot establish that a search result will show a breadcrumb or that an AI answer will cite the page. The [structured data guide](/blog/schema-for-ai-search) explains how to separate those outcomes.
+
+## Frequently asked questions
+
+### Does a breadcrumb have to follow the URL folders?
+
+No. Choose a path readers actually use. A guide at /help/export can sit under Reports even though its URL has no reports folder.
+
+### Can I leave out item on the last breadcrumb?
+
+Google can use the containing page URL for the last entry. Keep the destination on earlier entries so each parent is identifiable.
+
+### What if the page belongs to two sections?
+
+Google supports multiple trails. Check each complete route separately. A parent from another route is a problem when its label and destination disagree.
+
+## After the repair
+
+For a broader review, [scan a public page](/#scanner) for other readiness issues. If you repeat these checks for clients, [compare monitoring plans](/pricing). If the shared template needs implementation work, you can [review the Fixes Sprint scope](/services/aeo-geo-implementation#scope).

@@ -551,11 +551,11 @@
     },
     {
       "slug": "breadcrumb-schema",
-      "title": "BreadcrumbList Schema and AI Crawlers",
+      "title": "Breadcrumb Schema: Fix a Wrong Parent Link in JSON-LD",
       "pillar": "schema",
       "role": "spoke",
       "tier": 3,
-      "status": "planned",
+      "status": "published",
       "targetQueries": [
         "breadcrumblist schema",
         "breadcrumb schema example"
