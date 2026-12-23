@@ -34,6 +34,8 @@ Publish three distinct new guides per Karachi week across all jobs. Count verifi
 
 ## FAQ validator
 
+- [x] Show the first three affected questions per FAQ declaration and count any remaining issues.
+
 - [x] Recognize a single node under @graph and preserve its exact source in paste and URL checks.
 
 - [x] Offer an explicit one-use scanner draft after a successful FAQ URL check. Keep submission manual.
