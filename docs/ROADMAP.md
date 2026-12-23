@@ -13,6 +13,8 @@
 
 ## Editorial cadence
 
+- [x] Test a stale BreadcrumbList parent against a second CMS page and document the repair.
+
 - [x] Test a CMS rebuild that overwrites the publication date in BlogPosting markup.
 
 - [x] Reproduce a Microdata scope error and distinguish it from missing JSON-LD.
