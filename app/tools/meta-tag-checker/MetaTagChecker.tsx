@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, AlertTriangle, Loader2, Tags, XCircle } from "lucide-react";
 import { resolveMetaPreviewImage } from "@/lib/meta-preview";
+import { SERVICES_PATH } from "@/lib/service-enquiry";
+import styles from "../schema-checker/SchemaRepairHelp.module.css";
 import type { MetaReport } from "@/lib/meta-check";
 
 const CLIENT_STORAGE_KEY = "aeocheck_client_id_v1";
@@ -127,6 +129,20 @@ export default function MetaTagChecker() {
               </li>
             ))}
           </ul>
+
+          {result.checks.some(check => check.id === "canonical_multiple") && (
+            <aside className={styles.panel} aria-label="Canonical repair options">
+              <h3>Fix and retest the canonical links</h3>
+              <p>Compare the links in the published head with the URL you intend to keep. For example, a theme may point to the homepage while an SEO plugin points to the article. Check which setting generates each link before removing a duplicate.</p>
+              <p>Keep one intended canonical link, publish and check this URL again. Test a second page on the same template to catch a hard-coded URL.</p>
+              <p>This check excludes HTTP Link headers and changes made by JavaScript. It cannot tell which URL Google chose. <a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls" referrerPolicy="no-referrer">Google’s canonical guidance</a></p>
+              <details>
+                <summary>Need help with a shared template?</summary>
+                <p>Review the Fixes Sprint if you want implementation help. No results are attached.</p>
+                <a href={SERVICES_PATH + "#scope"} referrerPolicy="no-referrer">Review scope and pricing</a>
+              </details>
+            </aside>
+          )}
 
           <div className="llms-tool-cta">
             <p>The scan adds 25 readiness checks. Metadata and illustrative previews do not prove indexing, rankings or AI citations.</p>

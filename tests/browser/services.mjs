@@ -1333,7 +1333,7 @@ try {
       url: 'https://meta.example.invalid/page',
       ...(metaOutcome === 'googlebot' ? {} : { fetchedUrl: 'https://destination.example.invalid/articles/page' }),
       values: { title: 'Example page title', description: 'Example page description', ogTitle: 'Example social title', ogDescription: 'Example social description', ogImage: '' },
-      checks: [{ id: 'robots_meta', label: 'Robots meta tags (generic / Googlebot)', status: fixture.status, detail: fixture.detail }],
+      checks: [...(metaOutcome === 'generic' ? [{ id: 'canonical_multiple', label: 'Multiple canonical links', status: 'warn', detail: 'Found 2 canonical links in the HTML head.' }] : []), { id: 'robots_meta', label: 'Robots meta tags (generic / Googlebot)', status: fixture.status, detail: fixture.detail }],
     }) });
   });
   for (const width of [1280, 390]) {
@@ -1345,6 +1345,17 @@ try {
       metaOutcome = outcome;
       await page.getByRole('button', { name: 'Check meta tags', exact: true }).click();
       await until(async () => (await page.locator('.extract-list').innerText()).includes(metaFixtures[outcome].detail), 'meta robots result');
+      const panel = page.getByLabel('Canonical repair options');
+      assert.equal(await panel.count(), outcome === 'generic' ? 1 : 0);
+      if (outcome === 'generic') {
+        assert.match(await panel.innerText(), /Test a second page/);
+        assert.equal(await panel.locator('details').evaluate(el => el.open), false);
+        await panel.locator('summary').click();
+        const scope = panel.getByRole('link', { name: 'Review scope and pricing' });
+        assert.equal(await scope.getAttribute('href'), '/services/aeo-geo-implementation#scope');
+        assert.equal(await scope.getAttribute('referrerpolicy'), 'no-referrer');
+        assert.equal(await panel.locator('form').count(), 0);
+      }
       assert.match(await page.locator('.crawler-verdict').innerText(), /HTTP X-Robots-Tag headers/);
       assert.match(await page.locator('.crawler-verdict').innerText(), /actual indexing are not verified/);
       assert.equal(await page.getByLabel('Illustrative search result preview', { exact: true }).count(), 1);

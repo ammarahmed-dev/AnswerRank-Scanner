@@ -2,12 +2,7 @@ import * as cheerio from "cheerio";
 import { parseHtmlToScrapedData } from "@/lib/scrape";
 import { runDeterministicChecks } from "@/lib/score-engine";
 
-/**
- * Meta tag report for the free meta tag checker. Title, description, canonical and Open Graph are
- * graded by the scanner's own checks so the tool and the report always agree; the extra checks
- * (robots meta, viewport, language, Twitter card) are specific to this tool.
- */
-
+// Use scanner checks except when multiple head canonicals make a single-link verdict misleading.
 export type MetaValues = {
   title: string;
   description: string;
@@ -34,7 +29,10 @@ export type MetaReport = { values: MetaValues; checks: MetaCheck[] };
 const SCANNER_CHECKS = ["title", "meta_desc", "canonical", "og_tags", "og_image"];
 
 export function extractMeta(html: string): MetaValues {
-  const $ = cheerio.load(html);
+  return readValues(cheerio.load(html));
+}
+
+function readValues($: cheerio.CheerioAPI): MetaValues {
   const meta = (selector: string) => ($(selector).first().attr("content") ?? "").trim();
   const allMeta = (name: string) => $(`meta[name="${name}" i]`).toArray()
     .map((node) => ($(node).attr("content") ?? "").trim()).filter(Boolean).join(", ");
@@ -60,9 +58,26 @@ export function extractMeta(html: string): MetaValues {
 }
 
 export function buildMetaReport(html: string, url: string): MetaReport {
-  const values = extractMeta(html);
+  const $ = cheerio.load(html);
+  const values = readValues($);
+  const links = $('head link[rel~="canonical" i]').filter((_, el) => !$(el).parents("template").length);
+  const multiple = links.length > 1;
   const scanner = runDeterministicChecks(parseHtmlToScrapedData(html, url)).filter((c) => SCANNER_CHECKS.includes(c.id));
   const checks: MetaCheck[] = scanner.map((c) => ({ id: c.id, label: c.label, status: c.status, detail: c.detail }));
+
+  if (multiple) {
+    const hrefs = links.toArray().map(el => ($(el).attr("href") ?? "").trim());
+    const evidence = hrefs.includes("") ? "at least one href is empty or missing"
+      : hrefs.every(href => href === hrefs[0]) ? "all use the same href"
+      : "different href strings may resolve to the same destination";
+    const warning: MetaCheck = {
+      id: "canonical_multiple", label: "Multiple canonical links", status: "warn",
+      detail: `Found ${links.length} canonical links in the HTML head. After trimming whitespace, ${evidence}. No preferred URL selected for comparison with og:url.`,
+    };
+    const index = checks.findIndex(check => check.id === "canonical");
+    if (index === -1) checks.push(warning);
+    else checks[index] = warning;
+  }
 
   // Combine repeated tags; an earlier index/all cannot override a later restriction.
   // Ignore `none` used as a directive argument, e.g. max-image-preview: none.
@@ -97,7 +112,7 @@ export function buildMetaReport(html: string, url: string): MetaReport {
       ? { id: "twitter_card", label: "Twitter / X card", status: "pass", detail: `twitter:card is "${values.twitterCard}".` }
       : { id: "twitter_card", label: "Twitter / X card", status: "warn", detail: 'No twitter:card tag. Add <meta name="twitter:card" content="summary_large_image"> for rich link previews on X.' }
   );
-  if (values.ogUrl && values.canonical && values.ogUrl.replace(/\/$/, "") !== values.canonical.replace(/\/$/, "")) {
+  if (!multiple && values.ogUrl && values.canonical && values.ogUrl.replace(/\/$/, "") !== values.canonical.replace(/\/$/, "")) {
     checks.push({ id: "og_url_match", label: "og:url matches canonical", status: "warn", detail: `og:url (${values.ogUrl}) differs from the canonical URL (${values.canonical}). Keep them identical.` });
   }
   return { values, checks };

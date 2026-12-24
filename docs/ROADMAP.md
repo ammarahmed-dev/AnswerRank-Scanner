@@ -1,5 +1,9 @@
 # AEOCheck Roadmap
 
+## Meta checker
+
+- [x] Flag repeated canonical links in the HTML head and offer a free template retest.
+
 ## Schema guide
 
 - [x] Make the existing Organization example runnable locally and verify the repair against published markup.
