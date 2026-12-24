@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-24 - Repeated canonical links
+
+Meta and Open Graph checks previously passed a first link despite a second target. Compare trimmed attributes in the parsed head, skip ambiguous social URL advice and retest two pages before optional implementation. See [Google’s example](https://developers.google.com/search/blog/2013/04/5-common-mistakes-with-relcanonical). Scanner scoring, HTTP headers and rendered changes remain separate. Compare finalized tool intent by device. Consent, repeat use, qualified enquiries and payment receipts remain unverified.
+
 ## 2026-12-23 - FAQ repair and retest
 
 A mixed FAQ fixture exposed only the first affected question. Both free checks now identify up to three per declaration in source order and count the rest without quoting input. Correct the fields against visible answers and retest. Keep implementation optional. Compare finalized FAQ intent by device separately from verified repeat use and qualified enquiries. Consent, routing and business receipts remain unverified.

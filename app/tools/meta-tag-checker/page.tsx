@@ -31,6 +31,10 @@ const faqs = [
     a: "Metadata is often the first summary an engine reads of a page, and it shapes how the page is labeled when it is shown or cited. A specific title, a clear description and a canonical URL reduce ambiguity about what the page is and which URL to cite.",
   },
   {
+    q: "Why does the checker flag multiple canonical links?",
+    a: "A theme and a plugin can both add a canonical link. The checker counts links in the parsed HTML head and compares trimmed href text. Two different strings can lead to the same URL. Check the intended destination, keep one link and retest. HTTP Link headers, JavaScript changes and the search engine’s chosen URL are outside this check.",
+  },
+  {
     q: "What does a noindex robots tag do?",
     a: "A readable generic noindex directive asks search crawlers to exclude the page; a Googlebot-specific directive addresses Google Search. The checker reviews all matching HTML meta tags and flags noindex or none even when another tag says index. Crawlers must access the page to read these instructions. No detected noindex is not proof of indexability or AI inclusion.",
   },

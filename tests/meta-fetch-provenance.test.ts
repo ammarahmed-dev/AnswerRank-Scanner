@@ -61,3 +61,34 @@ describe("metadata fetch-source evidence", () => {
     expect(releaseUsage).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("repeated canonical declarations", () => {
+  const repeated = (tag: string) => html.replace("</head>", tag + "</head>");
+  it("warns through the real route without choosing a winner or fetching link targets", async () => {
+    const document = repeated('<link rel="alternate CANONICAL" href="/another?private-marker">');
+    safeFetch.mockResolvedValue({ response: new Response(document, { headers: { "content-type": "text/html" } }), finalUrl: fetched });
+    const result = await (await POST(request())).json();
+    expect(result.checks).toContainEqual(expect.objectContaining({
+      id: "canonical_multiple", status: "warn", detail: expect.stringContaining("different href strings"),
+    }));
+    expect(JSON.stringify(result.checks)).not.toContain("private-marker");
+    expect(result.checks.map((c: { id: string }) => c.id)).not.toContain("canonical");
+    expect(safeFetch).toHaveBeenCalledTimes(1);
+    expect(buildMetaReport(html, fetched).checks.find(c => c.id === "canonical")?.status).toBe("pass");
+  });
+  it.each([
+    ['<link rel="canonical" href="' + fetched + '">', "same href"],
+    ['<link rel="canonical" href="  ">', "empty or missing"],
+    ['<link rel="canonical">', "empty or missing"],
+    ['<link rel="canonical" href="/articles/page">', "different href strings"],
+  ])("distinguishes the literal evidence for %s", (extra, detail) => {
+    const checks = buildMetaReport(repeated(extra).replace('property="og:url" content="' + fetched, 'property="og:url" content="https://example.org/'), fetched).checks;
+    expect(checks.find(c => c.id === "canonical_multiple")?.detail).toContain(detail);
+    expect(checks.some(c => c.id === "og_url_match")).toBe(false);
+  });
+  it("ignores inactive templates, body links and unrelated relation tokens", () => {
+    const link = '<link rel="canonical" href="/ignored">';
+    const doc = repeated('<template>' + link + '</template><link rel="noncanonical">').replace('Example.', link);
+    expect(buildMetaReport(doc, fetched).checks).toEqual(buildMetaReport(html, fetched).checks);
+  });
+});
