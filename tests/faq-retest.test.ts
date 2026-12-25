@@ -25,6 +25,34 @@ describe("FAQ URL retests", () => {
     expect(compareFaqChecks(page(bad), page(bad))?.note).toContain("Matching counts");
   });
 
+  it("flags lost entries even when a declaration stops reporting issues", () => {
+    const mixed = JSON.parse(good);
+    mixed.mainEntity.push({ name: "Private marker", acceptedAnswer: { text: "" } });
+    const prior = page(JSON.stringify(mixed));
+    const comparison = compareFaqChecks(prior, page(good));
+    expect(comparison?.before).toMatchObject({ found: 1, flagged: 1, entries: 2 });
+    expect(comparison?.after).toMatchObject({ found: 1, flagged: 0, entries: 1 });
+    expect(comparison?.note).toContain("Fewer entries");
+    expect(JSON.stringify(comparison)).not.toContain("Private marker");
+    expect(compareFaqChecks(prior, page(good, "{"))?.note).toContain("Invalid JSON");
+    mixed.mainEntity[1].acceptedAnswer.text = "Repaired";
+    expect(compareFaqChecks(prior, page(JSON.stringify(mixed)))?.note).toContain("Matching counts");
+  });
+
+  it("counts raw slots across declarations without trusting input counts or resolving links", () => {
+    const graph = JSON.stringify({ "@graph": [undefined, null, [], { "@id": "#q" }, [null, {}, {}]]
+      .map(mainEntity => ({ "@type": "FAQPage", mainEntity, faqEntryCount: 99 })) });
+    expect(compareFaqChecks(page(graph), page(bad))?.before.entries).toBe(4);
+    expect(compareFaqChecks(page(graph), page(bad))?.after.entries).toBe(0);
+  });
+
+  it("keeps legacy declaration comparisons without inventing an entry total", () => {
+    const legacy = page(good, good);
+    delete legacy.entities[0].faqEntryCount;
+    expect(compareFaqChecks(legacy, page(good))?.before.entries).toBeNull();
+    expect(compareFaqChecks(page(good), legacy)?.after.entries).toBeNull();
+  });
+
   it("requires consecutive same-URL results with known field coverage", () => {
     const result = page(good);
     expect(compareFaqChecks(null, result)).toBeNull();

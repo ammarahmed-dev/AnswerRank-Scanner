@@ -14,6 +14,8 @@ export type SchemaEntity = {
   source?: { block: number; pointer?: string };
   /** Explicit coverage; absent in an older response means unassessed, not a pass. */
   rulesChecked?: boolean;
+  /** Raw mainEntity slots, including malformed entries and references. */
+  faqEntryCount?: number;
   missingRequired: string[];
   missingRecommended: string[];
 };
@@ -152,7 +154,15 @@ export function checkJsonLdBlocks(rawBlocks: string[]): SchemaCheckResult {
           }
           const missingRequired = spec.required.filter((p) => !hasValue(node[p]));
           if (type === "FAQPage" && !missingRequired.length) missingRequired.push(...faqProblems(node));
-          entities.push({ type, source, rulesChecked: true, missingRequired, missingRecommended: spec.recommended.filter((p) => !hasValue(node[p])) });
+          const entity: SchemaEntity = {
+            type, source, rulesChecked: true, missingRequired,
+            missingRecommended: spec.recommended.filter((p) => !hasValue(node[p])),
+          };
+          if (type === "FAQPage") {
+            const value = node.mainEntity;
+            entity.faqEntryCount = Array.isArray(value) ? value.length : value == null ? 0 : 1;
+          }
+          entities.push(entity);
         }
       }
     } catch (err) {

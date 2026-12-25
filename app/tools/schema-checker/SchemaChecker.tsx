@@ -241,6 +241,9 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
               <h3>Same URL · before → now</h3>
               <p>FAQPage declarations <span className="whitespace-nowrap">{comparison.before.found} → {comparison.after.found}</span></p>
               <p>With field issues <span className="whitespace-nowrap">{comparison.before.flagged} → {comparison.after.flagged}</span></p>
+              {comparison.before.entries !== null && comparison.after.entries !== null && (
+                <p>mainEntity entries <span className="whitespace-nowrap">{comparison.before.entries} → {comparison.after.entries}</span> (includes references and malformed items)</p>
+              )}
               <p>Invalid blocks <span className="whitespace-nowrap">{comparison.before.invalid} → {comparison.after.invalid}</span></p>
               <p className="crawler-verdict-meta">{comparison.note}</p>
             </section>

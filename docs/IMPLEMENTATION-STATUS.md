@@ -1,5 +1,11 @@
 # Audit implementation status
 
+## 2026-12-25 - FAQ retest coverage
+
+Removing a question with a blank answer cleared the warning in a synthetic retest. Compare raw [mainEntity](https://schema.org/mainEntity) entries across parsed FAQ declarations, including references and malformed items. Check visible questions before restoring omitted markup and retesting for free. Counts cannot establish identity or completeness. Keep optional implementation separate from monitoring.
+
+Compare finalized FAQ validation intent by device. Consent, routing, repeat use, qualified enquiries and payment receipts remain unverified. Parser dependency upgrades still require compatibility review.
+
 ## 2026-12-24 - Repeated canonical links
 
 Meta and Open Graph checks previously passed a first link despite a second target. Compare trimmed attributes in the parsed head, skip ambiguous social URL advice and retest two pages before optional implementation. See [Google’s example](https://developers.google.com/search/blog/2013/04/5-common-mistakes-with-relcanonical). Scanner scoring, HTTP headers and rendered changes remain separate. Compare finalized tool intent by device. Consent, repeat use, qualified enquiries and payment receipts remain unverified.
