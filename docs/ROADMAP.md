@@ -17,6 +17,8 @@
 
 ## Editorial cadence
 
+- [x] Test a shared profile fallback and distinguish sameAs from parentOrganization across two company records.
+
 - [x] Test a stale BreadcrumbList parent against a second CMS page and document the repair.
 
 - [x] Test a CMS rebuild that overwrites the publication date in BlogPosting markup.

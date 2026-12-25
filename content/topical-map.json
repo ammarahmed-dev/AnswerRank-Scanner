@@ -2,7 +2,7 @@
   "$schema": "./topical-map.schema.json",
   "site": "https://www.aeocheck.co",
   "blogBasePath": "/blog/",
-  "updated": "2026-12-21",
+  "updated": "2026-12-25",
   "pillars": [
     {
       "id": "aeo-core",
@@ -516,11 +516,11 @@
     },
     {
       "slug": "organization-schema-entity",
-      "title": "Organization Schema: Building Entity Clarity for AI",
+      "title": "Organization Schema: Fix a Parent Company in sameAs",
       "pillar": "schema",
       "role": "spoke",
       "tier": 2,
-      "status": "planned",
+      "status": "published",
       "targetQueries": [
         "organization schema",
         "entity seo schema",
@@ -528,8 +528,7 @@
       ],
       "schemaTypes": [
         "Article",
-        "FAQPage",
-        "HowTo"
+        "FAQPage"
       ]
     },
     {
