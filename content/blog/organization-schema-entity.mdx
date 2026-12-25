@@ -1,0 +1,100 @@
+---
+title: "Organization Schema: Fix a Parent Company in sameAs"
+description: "Test a shared CMS template that gives a subsidiary the parent company's profile. Repair the JSON-LD and check what happens when a profile is missing."
+date: "2026-12-25"
+slug: "organization-schema-entity"
+author: "AEOCheck Team"
+tags: ["Organization", "JSON-LD", "technical SEO", "CMS"]
+coverImage: "/images/blog/organization-schema-entity.png"
+coverImageAlt: "Organization Schema: Fix a Parent Company in sameAs"
+faqs:
+  - question: "Can a subsidiary use the group’s only social account?"
+    answer: "You can link to the group account in a clearly labelled footer. Leave it out of the subsidiary’s sameAs list if the account identifies the group."
+  - question: "Should I remove a profile that uses the old company name?"
+    answer: "Check who the profile identifies today. A name change alone does not establish a different organization. Omit the link while ownership or identity is unclear."
+  - question: "Will fixing sameAs get my company cited in AI answers?"
+    answer: "The repair makes the identity claim more precise. To verify a citation, record an actual answer and inspect its sources separately."
+---
+
+Open the first profile in your company’s `sameAs` list. If the profile says “Our companies” and lists your business alongside six others, you may have found the group’s profile. The URL works. The organization it identifies is wrong for this field.
+
+[Schema.org defines sameAs](https://schema.org/sameAs) as a link to a page that unambiguously identifies the subject. Use [parentOrganization](https://schema.org/parentOrganization) for the larger organization a subsidiary belongs to. A shared footer can still link to the group without making an identity claim about every company in it.
+
+## Reproduce the mistake with two company records
+
+Suppose you manage a fictional directory for Cedar Group. Its About page states that it owns Reed Maps, a separate subsidiary. Reed Maps has its own website. The group maintains one public profile, and its heading and description identify Cedar Group.
+
+| Organization on the page | Company profile field | Expected sameAs |
+| --- | --- | --- |
+| Reed Maps | Empty | Omit |
+| Cedar Group | https://example.org/cedar | https://example.org/cedar |
+
+The CMS uses a shared fallback. When a company has no profile, the template inserts the group profile. Here is the resulting JSON-LD on the Reed Maps page.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Reed Maps",
+  "url": "https://example.com/reed/",
+  "sameAs": ["https://example.org/cedar"]
+}
+```
+
+Copy the object into **Paste JSON-LD** in the [free schema checker](/tools/schema-checker). The example URLs stand in for the records above. You can run the check locally without fetching them.
+
+The name and URL are present. The checker sees a value for `sameAs` too. It does not open the profile and compare its subject with Reed Maps. That is why a check for missing fields can miss this error.
+
+## Repair the template where it chooses the profile
+
+1. Find the expression that supplies the profile list. Remove the fallback to the group account for this field. Keep the footer navigation separate.
+2. Use the current company’s verified profiles. If that list is empty, omit the property. An empty string or a link to a partner would still leave you without a usable identity reference.
+3. Read the parent from the company record’s relationship field. Include it only when the relationship is established. A reseller agreement or a shared office is insufficient evidence.
+
+Here is the repaired output for Reed Maps.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Reed Maps",
+  "url": "https://example.com/reed/",
+  "parentOrganization": {
+    "@type": "Organization",
+    "name": "Cedar Group",
+    "url": "https://example.com/"
+  }
+}
+```
+
+Paste this version into the same checker. You should now see `sameAs` among the recommended fields to review. **The corrected example has one more suggestion.** Leave it that way until you have a profile for Reed Maps. Check the nested parent manually against the About page.
+
+If you use the [Organization generator](/tools/organization-schema-generator), start with the subsidiary’s name and URL and leave profile links blank. Review the generated JSON before adding the parent relationship. [Google’s Organization examples](https://developers.google.com/search/docs/appearance/structured-data/organization) show how to list several profiles when they identify the same organization.
+
+## Retest the page that already worked
+
+Removing the shared field everywhere would fix Reed Maps and quietly strip Cedar Group’s correct link. Test both records after publishing.
+
+- **Reed Maps:** Check the public URL and inspect each Organization block in the page source. Confirm the company URL still ends in `/reed/`, Cedar Group appears as the parent and the subsidiary no longer claims the group profile.
+- **Cedar Group:** Confirm its own profile remains in its own `sameAs` array. Check that the template has not made Cedar Group its own parent.
+- **Future edit:** In a preview, give Reed Maps a fictional dedicated profile at `https://example.org/reed`. Confirm it appears only for Reed Maps. Clear the field and verify that the group fallback stays gone.
+
+For client sign-off, record the page, the organization named in the markup, the profile’s displayed name and the decision to keep or remove each link. That gives another reviewer a way to repeat the check after a rebrand. For a broader review, see [how to match schema to visible page facts](/blog/schema-for-ai-search).
+
+## Frequently asked questions
+
+### Can a subsidiary use the group’s only social account?
+
+You can link to the group account in a clearly labelled footer. Leave it out of the subsidiary’s sameAs list if the account identifies the group.
+
+### Should I remove a profile that uses the old company name?
+
+Check who the profile identifies today. A name change alone does not establish a different organization. Omit the link while ownership or identity is unclear.
+
+### Will fixing sameAs get my company cited in AI answers?
+
+The repair makes the identity claim more precise. To verify a citation, record an actual answer and inspect its sources separately.
+
+## After the repair
+
+[Scan a public page for other readiness issues](/#scanner). If you manage recurring reviews, [compare monitoring plans](/pricing). If the incorrect fallback affects a shared template and you need implementation help, [review the Fixes Sprint scope](/services/aeo-geo-implementation#scope).
