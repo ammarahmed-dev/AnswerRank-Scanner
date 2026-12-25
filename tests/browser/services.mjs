@@ -1119,7 +1119,7 @@ try {
   const checkedEntity = { type: 'Organization', source: { block: 1, pointer: '' }, rulesChecked: true, missingRequired: [], missingRecommended: [] };
   const unassessedEntity = { type: 'Recipe', rulesChecked: false, missingRequired: [], missingRecommended: [] };
   const schemaFixtures = {
-    faqMissing: { title: 'Checked fields need review', tone: 'warn', entities: [{ ...checkedEntity, type: 'FAQPage', missingRequired: ['mainEntity'] }] },
+    faqMissing: { title: 'Checked fields need review', tone: 'warn', entities: [{ ...checkedEntity, type: 'FAQPage', faqEntryCount: 2, missingRequired: ['Question 2: acceptedAnswer.text'] }] },
     unsupported: { title: 'Types detected; field checks unavailable', tone: 'warn', entities: [unassessedEntity] },
     mixed: { title: 'Checked fields present; some types unassessed', tone: 'warn', entities: [checkedEntity, unassessedEntity] },
     checked: { title: 'Checked fields present', tone: 'good', entities: [checkedEntity] },
@@ -1135,7 +1135,7 @@ try {
     assert.equal(route.request().method(), 'POST');
     assert.equal(route.request().postDataJSON().url, 'https://schema.example.invalid/page');
     if (schemaOutcome === 'error') return route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ error: 'Synthetic schema fetch unavailable. Try again.' }) });
-    const entities = schemaOutcome === 'faq' ? [{ type: 'FAQPage', source: { block: 2, pointer: '/@graph/0' }, rulesChecked: true, missingRequired: [], missingRecommended: [] }] : schemaFixtures[schemaOutcome].entities;
+    const entities = schemaOutcome === 'faq' ? [{ type: 'FAQPage', faqEntryCount: 1, source: { block: 2, pointer: '/@graph/0' }, rulesChecked: true, missingRequired: [], missingRecommended: [] }] : schemaFixtures[schemaOutcome].entities;
     const types = entities.map(entity => entity.type);
     const blocks = schemaOutcome === 'absent' ? [] : [{ index: 1, valid: true, types }];
     if (['located', 'deep', 'long', 'faq'].includes(schemaOutcome)) {
@@ -1241,7 +1241,9 @@ try {
     await checkFAQ.press('Enter');
     await comparison.getByText('With field issues 1 → 0').waitFor();
     const pairs = comparison.locator('p span');
-    assert.equal(await pairs.count(), 3);
+    await comparison.getByText(/mainEntity entries 2 → 1/).waitFor();
+    await comparison.getByText(/Fewer entries/).waitFor();
+    assert.equal(await pairs.count(), 4);
     // A single rendered line can contain several inline fragments.
     assert(await pairs.evaluateAll(items => items.every(item => {
       const lines = new Set(Array.from(item.getClientRects(), rect => Math.round(rect.top)));

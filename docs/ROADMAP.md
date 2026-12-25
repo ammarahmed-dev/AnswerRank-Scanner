@@ -40,6 +40,8 @@ Publish three distinct new guides per Karachi week across all jobs. Count verifi
 
 ## FAQ validator
 
+- [x] Show when the same URL returns fewer FAQ entries even if its declaration count stays constant.
+
 - [x] Show the first three affected questions per FAQ declaration and count any remaining issues.
 
 - [x] Recognize a single node under @graph and preserve its exact source in paste and URL checks.
