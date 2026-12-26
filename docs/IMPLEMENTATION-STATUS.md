@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-26 - Enquiry validation focus
+
+A synthetic mobile retry reproduced the focus timeout from PR #150. The shared contact form attempted to focus a disabled input. Consume the pending field once after the errors render and the inputs are enabled. Verify keyboard retries and correction without changing submission, routing or tracking. Keep consent and receipt checks open. Measure qualified enquiries and delivery contribution separately from software activation and retention.
+
 ## 2026-12-25 - FAQ retest coverage
 
 Removing a question with a blank answer cleared the warning in a synthetic retest. Compare raw [mainEntity](https://schema.org/mainEntity) entries across parsed FAQ declarations, including references and malformed items. Check visible questions before restoring omitted markup and retesting for free. Counts cannot establish identity or completeness. Keep optional implementation separate from monitoring.

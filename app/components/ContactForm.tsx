@@ -57,6 +57,15 @@ export default function ContactForm({ services = false }: { services?: boolean }
   const isServiceForm = services || values.subject === "Optimization services";
 
   const isDisabled = status === "loading";
+  const pendingErrorFocus = useRef<string | null>(null);
+
+  // A frame can run before React commits the error text and re-enables inputs.
+  useEffect(() => {
+    if (status !== "idle" || !pendingErrorFocus.current) return;
+    const id = pendingErrorFocus.current;
+    pendingErrorFocus.current = null;
+    document.getElementById(id)?.focus();
+  }, [status, errors]);
 
   useEffect(() => {
     if (!isUpgradeRequest) return;
@@ -104,7 +113,7 @@ export default function ContactForm({ services = false }: { services?: boolean }
           setErrors(data.errors);
           const ids: Record<string, string> = { name: "contact-name", email: "contact-email", subject: "contact-subject", message: "contact-message", website: "service-website", platform: "service-platform", engagement: "service-engagement" };
           const first = Object.keys(data.errors).find(key => ids[key]);
-          if (first) window.requestAnimationFrame(() => document.getElementById(ids[first])?.focus());
+          pendingErrorFocus.current = first ? ids[first] : null;
         } else {
           setErrors({
             form: data?.error || "Something went wrong. Please try again or email us at hello@aeocheck.co",

@@ -211,7 +211,17 @@ try {
   await submit.click();
   await page.locator('#contact-name-error').waitFor();
   await until(() => page.locator('#contact-name').evaluate(el => el === document.activeElement), 'name error focus');
+  // Repeat the same validation result. Focus must work even when the error text is unchanged.
+  await page.locator('#contact-email').focus();
+  const retry = page.waitForResponse(response => response.url() === origin + '/api/contact');
+  await submit.press('Enter');
+  assert.equal((await retry).status(), 400);
+  await until(() => page.locator('#contact-name').evaluate(el =>
+    document.activeElement === el && !el.disabled && el.getAttribute('aria-invalid') === 'true'
+    && !!document.getElementById('contact-name-error')?.textContent), 'enabled invalid name on retry');
   await page.locator('#contact-name').fill('Synthetic Fixture');
+  await page.locator('#contact-name-error').waitFor({ state: 'detached' });
+  assert(await page.locator('#contact-name').evaluate(el => document.activeElement === el), 'editing must not jump to the next error');
   await page.locator('#contact-email').fill('fixture@example.invalid');
   await page.locator('#service-website').fill('https://example.invalid/?private=not-a-real-token');
   await page.locator('#contact-message').fill('Synthetic local browser fixture for implementation enquiry.');

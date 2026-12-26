@@ -30,6 +30,8 @@
 Publish three distinct new guides per Karachi week across all jobs. Count verified live additions only. Check draft PRs, review unmet reader tasks and write directly when the selector skips. Keep publication checks and source review. The schema hub enables follow-up guides on distinct questions.
 
 ## Implementation requests
+
+- [x] Focus the first invalid enquiry field after controls are enabled. Retest the same error with the keyboard and preserve focus while editing.
 - [x] Add an owner-only qualification worksheet and unsent scope draft for confirmed enquiries.
 - [ ] When Content Draft skips, privately compare unmatched editorial tasks and missing prerequisite hubs against existing tool intent before expanding the topic map.
 
