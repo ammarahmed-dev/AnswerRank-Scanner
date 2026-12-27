@@ -44,6 +44,8 @@ Publish three distinct new guides per Karachi week across all jobs. Count verifi
 
 ## FAQ validator
 
+- [x] Separate template fragments from page scripts in both URL checks and explain how to retest rendered markup.
+
 - [x] Show when the same URL returns fewer FAQ entries even if its declaration count stays constant.
 
 - [x] Show the first three affected questions per FAQ declaration and count any remaining issues.

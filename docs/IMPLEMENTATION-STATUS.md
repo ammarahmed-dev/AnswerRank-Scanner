@@ -1,5 +1,11 @@
 # Audit implementation status
 
+## 2026-12-27 - Template coverage in URL checks
+
+An FAQ inside an HTML template passed the fetched-page checklist. [HTML template contents](https://html.spec.whatwg.org/multipage/scripting.html#the-template-element) occupy a separate fragment. Exclude those scripts from checks and block numbering, report their count and defer add-markup suggestions until the rendered page is reviewed. Retest the published URL after a source repair. Local paste and scanner scores are unchanged.
+
+Compare finalized FAQ validation intent by device. Consent, routing, completed tasks, qualified enquiries and paid outcomes remain unverified. Review parser dependency compatibility separately.
+
 ## 2026-12-26 - Enquiry validation focus
 
 A synthetic mobile retry reproduced the focus timeout from PR #150. The shared contact form attempted to focus a disabled input. Consume the pending field once after the errors render and the inputs are enabled. Verify keyboard retries and correction without changing submission, routing or tracking. Keep consent and receipt checks open. Measure qualified enquiries and delivery contribution separately from software activation and retention.

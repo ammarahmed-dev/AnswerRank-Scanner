@@ -20,6 +20,8 @@ export type SchemaEntity = {
   missingRecommended: string[];
 };
 export type SchemaCheckResult = {
+  /** Fetched HTML only. Excluded template scripts are never parsed or numbered. */
+  templateBlocks?: number;
   blocks: SchemaBlock[];
   entities: SchemaEntity[];
   types: string[];
