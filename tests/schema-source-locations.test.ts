@@ -131,3 +131,44 @@ describe("single-node JSON-LD graphs", () => {
     }
   });
 });
+
+describe("HTML template fragments in fetched schema", () => {
+  const faq = script({ "@type": "FAQPage", mainEntity: { name: "When?", acceptedAnswer: { text: "Today" } } });
+  const broken = '<script type="application/ld+json">{broken}</script>';
+
+  it("does not pass an unpublished FAQ or suggest duplicate markup", () => {
+    const result = checkSchema(`<template>${faq}</template>`);
+    expect(result).toMatchObject({ templateBlocks: 1, blocks: [], entities: [], types: [], suggestions: [] });
+    expect(checkSchema(faq)).not.toHaveProperty("templateBlocks");
+    expect(checkSchema(faq).entities[0].missingRequired).toEqual([]);
+  });
+
+  it("counts nested and sibling template scripts without parsing them", () => {
+    const result = checkSchema(`<body>${script(org)}<template><div>${broken}${faq}</div><template>${faq}</template></template><template>${faq}</template>${faq}`);
+    expect(result.templateBlocks).toBe(4);
+    expect(result.blocks).toEqual(checkSchema(script(org) + faq).blocks);
+    expect(result.entities.map(e => [e.type, e.source?.block])).toEqual([["Organization", 1], ["FAQPage", 2]]);
+    expect(result.suggestions).toEqual([]);
+  });
+
+  it("preserves syntax repair for document scripts and ignores non-JSON templates", () => {
+    const result = checkSchema(`<template>${faq}</template>${broken}`);
+    expect(result.blocks).toHaveLength(1);
+    expect(result.suggestions[0]).toContain("fail to parse");
+    expect(checkSchema('<template><script type="application/json">{}</script></template>' + faq)).toEqual(checkSchema(faq));
+  });
+
+  it("returns only a count for excluded content through the URL route", async () => {
+    const { fetchHtml } = await import("@/lib/scrape");
+    const { POST } = await import("@/app/api/tools/schema-checker/route");
+    vi.mocked(fetchHtml).mockResolvedValueOnce(`<template>${script({ "@type": "TemplateMarker" })}</template>${faq}`);
+    const response = await POST(new Request("https://example.invalid/api/tools/schema-checker", {
+      method: "POST", body: JSON.stringify({ url: "https://example.invalid/page" }),
+    }));
+    expect(response.status).toBe(200);
+    const data = await response.json();
+    expect(data.templateBlocks).toBe(1);
+    expect(JSON.stringify(data)).not.toContain("TemplateMarker");
+    expect(data.entities[0].source.block).toBe(1);
+  });
+});

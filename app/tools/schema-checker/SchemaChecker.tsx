@@ -137,6 +137,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
     }
   }
 
+  const templateBlocks = mode === "url" ? result?.templateBlocks ?? 0 : 0;
   const invalid = result?.blocks.filter((b) => !b.valid) ?? [];
   const faqEntities = result?.entities.filter((entity) => entity.type === "FAQPage") ?? [];
   const shownEntities = focus === "faq" ? faqEntities : result?.entities ?? [];
@@ -200,7 +201,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
           {mode === "paste" && <p ref={sourceNote} className="schema-paste-source">Source: pasted JSON-LD (one input block), not a fetched page. Pointers refer to this input. Page content and deployed markup are unverified.</p>}
           <div className={`crawler-verdict crawler-verdict-${tone}`}>
             <strong {...(mode === "paste" ? { ref: feedback, tabIndex: -1, className: "schema-feedback" } : {})}>
-              {focus === "faq"
+              {templateBlocks > 0 && !result.blocks.length ? "JSON-LD found only inside HTML templates" : focus === "faq"
                 ? !result.blocks.length
                   ? "No JSON-LD blocks found"
                   : !faqEntities.length
@@ -213,6 +214,12 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
                 : summary?.title}
             </strong>
             {editButton}
+            {templateBlocks > 0 && (
+              <p className="crawler-verdict-meta">
+                Excluded {templateBlocks} JSON-LD {templateBlocks === 1 ? "script" : "scripts"} inside <code>&lt;template&gt;</code>. Block numbers count only scripts outside templates.
+                {" "}Check whether JavaScript inserts the markup into the rendered page before adding another copy. If it belongs in the source HTML, publish it outside the template and retest this URL.
+              </p>
+            )}
             {focus === "faq" ? (
               <>
                 <p>{faqEntities.length
