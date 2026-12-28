@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { checkSchema } from "@/lib/schema-check";
 vi.mock("@/lib/auth-server", () => ({ getAuthContext: vi.fn().mockResolvedValue({ user: null, plan: "free" }) }));
 vi.mock("@/lib/usage-limits", () => ({ reserveUsage: vi.fn().mockResolvedValue({ allowed: true, reserved: true }), commitUsage: vi.fn(), releaseUsage: vi.fn(), getClientKey: () => "fixture" }));
-vi.mock("@/lib/scrape", async (original) => ({ ...await original<typeof import("@/lib/scrape")>(), fetchHtml: vi.fn() }));
+vi.mock("@/lib/scrape", async (original) => ({ ...await original<typeof import("@/lib/scrape")>(), fetchHtmlPage: vi.fn() }));
 vi.mock("@/lib/url-safety", async (original) => ({ ...await original<typeof import("@/lib/url-safety")>(), assertPublicUrl: vi.fn().mockResolvedValue(undefined) }));
 const script = (value: unknown) => `<script type="application/ld+json">${JSON.stringify(value)}</script>`;
 const org = { "@type": "Organization", name: "Example", url: "https://example.invalid" };
@@ -51,8 +51,8 @@ describe("schema finding source locations", () => {
     expect(result.entities.at(-1)?.source?.pointer).toBe("");
   });
   it("preserves derived locations through the real API response with mocked fetch and usage", async () => {
-    const { fetchHtml } = await import("@/lib/scrape");
-    vi.mocked(fetchHtml).mockResolvedValue(script(org) + script({ "@graph": [org] }));
+    const { fetchHtmlPage } = await import("@/lib/scrape");
+    vi.mocked(fetchHtmlPage).mockResolvedValue({ html: script(org) + script({ "@graph": [org] }), finalUrl: "https://example.invalid/page" });
     const { POST } = await import("@/app/api/tools/schema-checker/route");
     const response = await POST(new Request("https://example.invalid/api/tools/schema-checker", { method: "POST", body: JSON.stringify({ url: "https://example.invalid/page" }) }));
     expect(response.status).toBe(200);
@@ -64,14 +64,14 @@ describe("schema finding source locations", () => {
   });
 
   it("locates the first non-text FAQ answer within a fetched graph and clears it on retest", async () => {
-    const { fetchHtml } = await import("@/lib/scrape");
+    const { fetchHtmlPage } = await import("@/lib/scrape");
     const { POST } = await import("@/app/api/tools/schema-checker/route");
     for (const text of [false, "On Friday."]) {
       const faq = { "@type": "FAQPage", mainEntity: [
         { name: "Where?", acceptedAnswer: { text: "Here." } },
         { name: "When?", acceptedAnswer: { text } },
       ] };
-      vi.mocked(fetchHtml).mockResolvedValueOnce(script(org) + script({ "@graph": [org, faq] }));
+      vi.mocked(fetchHtmlPage).mockResolvedValueOnce({ html: script(org) + script({ "@graph": [org, faq] }), finalUrl: "https://example.invalid/page" });
       const response = await POST(new Request("https://example.invalid/api/tools/schema-checker", {
         method: "POST", body: JSON.stringify({ url: "https://example.invalid/page" }),
       }));
@@ -106,9 +106,9 @@ describe("single-node JSON-LD graphs", () => {
   });
 
   it("returns the original pointer without a synthetic zero in a fetched named graph", async () => {
-    const { fetchHtml } = await import("@/lib/scrape");
+    const { fetchHtmlPage } = await import("@/lib/scrape");
     const { POST } = await import("@/app/api/tools/schema-checker/route");
-    vi.mocked(fetchHtml).mockResolvedValueOnce(script(org) + script([{ "@id": "https://example.com/faq", "@graph": faq("Today.") }]));
+    vi.mocked(fetchHtmlPage).mockResolvedValueOnce({ html: script(org) + script([{ "@id": "https://example.com/faq", "@graph": faq("Today.") }]), finalUrl: "https://example.invalid/page" });
     const response = await POST(new Request("https://example.invalid/api/tools/schema-checker", {
       method: "POST", body: JSON.stringify({ url: "https://example.invalid/page" }),
     }));
@@ -159,9 +159,9 @@ describe("HTML template fragments in fetched schema", () => {
   });
 
   it("returns only a count for excluded content through the URL route", async () => {
-    const { fetchHtml } = await import("@/lib/scrape");
+    const { fetchHtmlPage } = await import("@/lib/scrape");
     const { POST } = await import("@/app/api/tools/schema-checker/route");
-    vi.mocked(fetchHtml).mockResolvedValueOnce(`<template>${script({ "@type": "TemplateMarker" })}</template>${faq}`);
+    vi.mocked(fetchHtmlPage).mockResolvedValueOnce({ html: `<template>${script({ "@type": "TemplateMarker" })}</template>${faq}`, finalUrl: "https://example.invalid/page" });
     const response = await POST(new Request("https://example.invalid/api/tools/schema-checker", {
       method: "POST", body: JSON.stringify({ url: "https://example.invalid/page" }),
     }));
@@ -171,4 +171,17 @@ describe("HTML template fragments in fetched schema", () => {
     expect(JSON.stringify(data)).not.toContain("TemplateMarker");
     expect(data.entities[0].source.block).toBe(1);
   });
+});
+
+it.each(["", "/login?private=marker", "?private=marker"])("reports only destination change for suffix %s", async suffix => {
+  const { fetchHtmlPage } = await import("@/lib/scrape");
+  const { POST } = await import("@/app/api/tools/schema-checker/route");
+  const url = "https://example.invalid/page";
+  const html = script({ ...org, destinationChanged: !suffix });
+  vi.mocked(fetchHtmlPage).mockResolvedValueOnce({ html, finalUrl: url + suffix });
+  const response = await POST(new Request("https://example.invalid/api/tools/schema-checker", {
+    method: "POST", body: JSON.stringify({ url, destinationChanged: !suffix }),
+  }));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ url, ...checkSchema(html), destinationChanged: Boolean(suffix) });
 });

@@ -31,6 +31,7 @@ describe("FAQ schema guide", () => {
     const blank = stale.replace("Collect your rental by 6 pm on Friday.", "");
     const page = (...items: string[]) => ({
       url: "https://example.invalid/",
+      destinationChanged: false,
       ...checkSchema(items.map(item => `<script type="application/ld+json">${item}</script>`).join("")),
     });
     for (const item of [current, stale, blank]) {

@@ -3,17 +3,14 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, CircleHelp, Code2, Loader2, XCircle } from "lucide-react";
-import type { SchemaCheckResult } from "@/lib/schema-check-core";
 import { checkPastedSchema, SCHEMA_PASTE_MAX_LENGTH } from "@/lib/schema-paste";
 import { canOfferScannerDraft, prepareScannerDraft } from "@/lib/scanner-handoff";
-import { compareFaqChecks } from "@/lib/faq-retest";
+import { compareFaqChecks, type UrlCheck as Result } from "@/lib/faq-retest";
 import { schemaCheckSummary } from "@/lib/schema-check-summary";
 import SchemaRepairHelp from "./SchemaRepairHelp";
 import SchemaRepairExamples from "./SchemaRepairExamples";
 
 const CLIENT_STORAGE_KEY = "aeocheck_client_id_v1";
-
-type Result = SchemaCheckResult & { url: string };
 
 function getClientId(): string | undefined {
   try {
@@ -142,7 +139,8 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
   const faqEntities = result?.entities.filter((entity) => entity.type === "FAQPage") ?? [];
   const shownEntities = focus === "faq" ? faqEntities : result?.entities ?? [];
   const faqNeedsFixes = faqEntities.some((entity) => entity.missingRequired.length > 0);
-  const scannerDraft = focus === "faq" && mode === "url" && !localOnly && result &&
+  const directPage = mode === "url" && result?.destinationChanged === false;
+  const scannerDraft = focus === "faq" && directPage && !localOnly && result &&
     faqEntities.length > 0 && !invalid.length && !faqNeedsFixes &&
     faqEntities.every(entity => entity.rulesChecked === true) && canOfferScannerDraft(result.url)
     ? result.url : null;
@@ -214,6 +212,15 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
                 : summary?.title}
             </strong>
             {editButton}
+            {mode === "url" && !directPage && (
+              <p className="crawler-verdict-meta">
+                {result.destinationChanged
+                  ? "This URL redirected. The findings describe the destination page."
+                  : "The fetched destination is unconfirmed."}
+                {" "}Open the intended public page and check its final URL directly before changing markup.
+                {focus === "faq" && " To compare counts, check that URL twice without a redirect."}
+              </p>
+            )}
             {templateBlocks > 0 && (
               <p className="crawler-verdict-meta">
                 Excluded {templateBlocks} JSON-LD {templateBlocks === 1 ? "script" : "scripts"} inside <code>&lt;template&gt;</code>. Block numbers count only scripts outside templates.
@@ -227,7 +234,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
                   : invalid.length
                     ? "Invalid JSON can hide FAQPage markup. Fix the syntax in the flagged block, then retest before adding another FAQ."
                     : `${mode === "paste" ? "The pasted input" : "The page"} may contain other JSON-LD types, but no FAQPage declaration was detected.`}</p>
-                {mode === "url" && !comparison && <p className="crawler-verdict-meta">Check the same URL again in this tab to compare results. Editing the URL or switching modes clears the comparison.</p>}
+                {directPage && !comparison && <p className="crawler-verdict-meta">Check the same URL again in this tab to compare results. Editing the URL or switching modes clears the comparison.</p>}
                 <p className="crawler-verdict-meta">This is a JSON-LD field check, not a full schema.org validation or a Google rich-result eligibility test.</p>
               </>
             ) : (
@@ -294,7 +301,7 @@ export default function SchemaChecker({ focus = "all", initialCode, localOnly = 
             </ul>
           )}
 
-          {mode === "url" && !localOnly && <SchemaRepairHelp result={result} focus={focus} />}
+          {directPage && !localOnly && <SchemaRepairHelp result={result} focus={focus} />}
           <div className="llms-tool-cta">
             <p>{scannerDraft
               ? "Review the same page for crawlability, metadata and content. Open the scanner in this tab to prefill the URL, then review it before starting a scan."

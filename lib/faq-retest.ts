@@ -1,6 +1,6 @@
 import type { SchemaCheckResult } from "./schema-check-core";
 
-type UrlCheck = SchemaCheckResult & { url: string };
+export type UrlCheck = SchemaCheckResult & { url: string; destinationChanged?: boolean };
 
 function counts(result: UrlCheck) {
   const faq = result.entities.filter(entity => entity.type === "FAQPage");
@@ -17,6 +17,7 @@ function counts(result: UrlCheck) {
 // Never retain the input or infer that two declarations are the same entity.
 export function compareFaqChecks(previous: UrlCheck | null, current: UrlCheck) {
   if (!previous?.url || previous.url !== current.url) return null;
+  if (previous.destinationChanged !== false || current.destinationChanged !== false) return null;
   const before = counts(previous);
   const after = counts(current);
   if (before.unknown || after.unknown) return null;

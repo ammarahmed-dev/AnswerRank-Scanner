@@ -6,9 +6,19 @@ const good = JSON.stringify({ "@type": "FAQPage", mainEntity: [
   { "@type": "Question", name: "Where?", acceptedAnswer: { "@type": "Answer", text: "Here." } },
 ] });
 const bad = JSON.stringify({ "@type": "FAQPage", mainEntity: [] });
-const page = (...blocks: string[]) => ({ url: "https://example.invalid/", ...checkJsonLdBlocks(blocks) });
+const page = (...blocks: string[]) => ({ destinationChanged: false, url: "https://example.invalid/", ...checkJsonLdBlocks(blocks) });
 
 describe("FAQ URL retests", () => {
+  it("requires a confirmed matching destination on both attempts", () => {
+    const first = page(bad);
+    const second = page(good);
+    for (const destinationChanged of [true, undefined]) {
+      expect(compareFaqChecks({ ...first, destinationChanged }, second)).toBeNull();
+      expect(compareFaqChecks(first, { ...second, destinationChanged })).toBeNull();
+      expect(compareFaqChecks({ ...first, destinationChanged }, { ...second, destinationChanged })).toBeNull();
+    }
+  });
+
   it("compares checked FAQ declarations only, without retaining page data", () => {
     const result = compareFaqChecks(page(bad, good, '{"@type":"Organization"}'), page(good, good));
     expect(result?.before).toMatchObject({ found: 2, flagged: 1 });
