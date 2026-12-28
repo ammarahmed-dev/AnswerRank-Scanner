@@ -2,7 +2,7 @@
   "$schema": "./topical-map.schema.json",
   "site": "https://www.aeocheck.co",
   "blogBasePath": "/blog/",
-  "updated": "2026-12-25",
+  "updated": "2026-12-28",
   "pillars": [
     {
       "id": "aeo-core",
@@ -690,11 +690,11 @@
     },
     {
       "slug": "javascript-rendering-ai-crawlers",
-      "title": "Do AI Crawlers Render JavaScript? (Test Results)",
+      "title": "Can AI Crawlers Read Your FAQ Before a Click?",
       "pillar": "technical",
       "role": "spoke",
       "tier": 2,
-      "status": "planned",
+      "status": "published",
       "targetQueries": [
         "do ai crawlers render javascript",
         "gptbot javascript",
@@ -704,7 +704,7 @@
         "Article",
         "FAQPage"
       ],
-      "notes": "Run actual tests - original research, linkable."
+      "notes": "Chromium FAQ panel test with and without JavaScript. No provider crawl inferred."
     },
     {
       "slug": "server-side-rendering-aeo",

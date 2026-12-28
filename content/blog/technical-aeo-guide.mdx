@@ -91,7 +91,7 @@ AI retrieval systems typically fetch your page and read the HTML that comes back
 
 Check this yourself: load the page with JavaScript disabled, or view the raw page source rather than the rendered DOM. If the important text is missing, move it to server-side rendering or static generation. Frameworks such as Next.js, Nuxt and Astro make this the default; single-page apps usually need a pre-rendering step.
 
-Also watch for content hidden behind interactions. Text inside tabs and accordions is fine as long as it exists in the HTML on load. Content that is fetched only after a click is invisible to most crawlers.
+A collapsed panel can already contain its answer. Try the [three-panel FAQ test](/blog/javascript-rendering-ai-crawlers) to distinguish an answer delivered in HTML from one inserted on load or only after a click.
 
 ## Step 3: Send clean, consistent metadata
 

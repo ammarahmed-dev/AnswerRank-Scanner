@@ -1,0 +1,119 @@
+---
+title: "Can AI Crawlers Read Your FAQ Before a Click?"
+description: "Test whether an FAQ answer arrives in HTML, appears when JavaScript runs or needs a click. Reproduce three cases and fix a CMS accordion."
+date: "2026-12-28"
+slug: "javascript-rendering-ai-crawlers"
+author: "AEOCheck Team"
+tags: ["JavaScript", "FAQ", "Technical SEO", "AI crawlers"]
+coverImage: "/images/blog/javascript-rendering-ai-crawlers.png"
+coverImageAlt: "Can AI Crawlers Read Your FAQ Before a Click?"
+faqs:
+  - question: "Do I have to leave every answer expanded?"
+    answer: "No. A closed details element can contain the full answer. Check that the answer exists before interaction and that a keyboard user can reveal it."
+  - question: "Does a passing FAQ schema check settle this?"
+    answer: "No. A JSON-LD script can contain an answer while the page has an empty panel. Compare the actual panel text with the structured answer."
+  - question: "Can this test prove that ChatGPT saw the answer?"
+    answer: "No. It shows when the answer becomes available in your test browser. To document a citation, inspect an actual answer and record the linked source and date."
+---
+
+A customer asks where to collect an order. Your FAQ opens and says **Collect at the east desk.** You find the sentence in the page source, too. Yet a reader that loads the page without clicking can get an empty answer.
+
+The clue is **where the sentence occurs**. In one version below, it appears inside a JavaScript function. The function can sit in a fully loaded browser all day without putting a single word into the answer panel.
+
+## What can you tell about an AI crawler?
+
+[OpenAI describes its crawlers](https://developers.openai.com/api/docs/bots) by purpose, including OAI-SearchBot for search and GPTBot for training. Permission to fetch a URL tells you little about which controls a visitor will activate. A browser with a different user-agent string still runs your browser engine.
+
+Even a system that renders JavaScript can miss a click-dependent answer. Google documents [how Search renders JavaScript](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) and [why loading content should work without clicks](https://developers.google.com/search/docs/crawling-indexing/javascript/lazy-loading). Those instructions apply to Google Search. We tested the page behavior in Chromium without sending requests to AI providers.
+
+## Run the three-panel test
+
+Save the following as a local HTML file. Open it in a fresh tab. All three questions start closed. Each represents a different way a CMS might deliver the same fictional pickup instruction.
+
+```html
+<!doctype html>
+<meta charset="utf-8">
+<title>Pickup test</title>
+<details id="click">
+  <summary>A. Where do I collect?</summary>
+  <p></p>
+</details>
+<details id="load">
+  <summary>B. Where do I collect?</summary>
+  <p></p>
+</details>
+<details id="html">
+  <summary>C. Where do I collect?</summary>
+  <p>Collect at the east desk.</p>
+</details>
+<script>
+  const answer = "Collect at the east desk."
+  const panel = id => document.querySelector("#" + id + " p")
+  panel("load").textContent = answer
+  document.querySelector("#click summary")
+    .addEventListener("click", () => {
+      panel("click").textContent = answer
+    })
+</script>
+```
+
+In the browser console, run this read-only check before you open anything. Run it again after opening all three questions. It reads the paragraph inside each panel, so a match in a script or a neighboring answer cannot rescue an empty paragraph.
+
+```js
+Array.from(document.querySelectorAll("details"), item => [
+  item.id,
+  item.querySelector("p").textContent.trim()
+])
+```
+
+We checked A (click handler), B (script on load) and C (plain HTML). “Yes” means the paragraph contains the complete sentence, even if it is collapsed.
+
+| Answer present? | A | B | C |
+| --- | --- | --- | --- |
+| Original HTML | No | No | Yes |
+| Scripts ran, still closed | No | Yes | Yes |
+| Opened with scripts on | Yes | Yes | Yes |
+
+Opening every question before inspecting the page makes all three versions look equally reliable. Reload with JavaScript disabled and open them again. Only C has an answer. The native controls still work. [MDN explains how details and summary work together](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details).
+
+## Fix the dependency in your template
+
+For a public answer that already lives in your CMS, bind the paragraph to the same record as the question when the page is generated. Remove the handler that fills it on demand. Keep the disclosure control and style it as before. Here is the replacement for A in a standalone page.
+
+```html
+<details id="click">
+  <summary>A. Where do I collect?</summary>
+  <p>Collect at the east desk.</p>
+</details>
+```
+
+If you edit the original file, remove the click listener as well. Otherwise the old JavaScript could overwrite a fresh CMS value when the visitor opens the panel. For a useful regression check, change the CMS answer to **Collect at the west desk.** Verify that it still says west after opening, closing and reopening. A stale handler would switch it back to east.
+
+Keep personalized pickup codes and account information behind their existing access controls. This repair is for public instructions only.
+
+## Retest the deployed page
+
+1. Open the public URL in a fresh session. Inspect the final document response in the Network panel. Locate the question and read its answer element. Ignore matches inside scripts.
+2. In Elements, inspect that same panel after the page initializes and before any interaction. If a paragraph disappears, investigate the component that replaces the initial HTML.
+3. Focus the question with Tab and press Enter. Read the answer, then repeat with JavaScript disabled. Test a second CMS record with a different answer to catch shared defaults.
+4. If the page publishes FAQPage JSON-LD, compare its answer with the opened panel. The [free FAQ validator](/tools/faq-schema-validator) checks selected fields. You can paste JSON-LD locally, edit it and retest before publishing. For a disagreement between two scripts, follow the [duplicate answer walkthrough](/blog/faq-schema-ai-search).
+
+If the paragraph is correct in all three states, leave the accordion alone. Check [crawler access](/tools/ai-crawler-checker) and the [technical AEO guide](/blog/technical-aeo-guide) next. Record a blocked path separately from a missing answer.
+
+## Frequently asked questions
+
+### Do I have to leave every answer expanded?
+
+No. A closed details element can contain the full answer. Check that the answer exists before interaction and that a keyboard user can reveal it.
+
+### Does a passing FAQ schema check settle this?
+
+No. A JSON-LD script can contain an answer while the page has an empty panel. Compare the actual panel text with the structured answer.
+
+### Can this test prove that ChatGPT saw the answer?
+
+No. It shows when the answer becomes available in your test browser. To document a citation, inspect an actual answer and record the linked source and date.
+
+## After the repair
+
+[Run a free page scan](/#scanner) for broader readiness checks. For repeat client reviews, [compare monitoring plans](/pricing). If several pages share a broken component and you need implementation help, [review the Fixes Sprint scope](/services/aeo-geo-implementation#scope).

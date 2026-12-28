@@ -21,6 +21,8 @@
 
 ## Editorial cadence
 
+- [x] Compare FAQ panel text in the HTML response, after script execution and after opening. Retest with scripting disabled.
+
 - [x] Test a shared profile fallback and distinguish sameAs from parentOrganization across two company records.
 
 - [x] Test a stale BreadcrumbList parent against a second CMS page and document the repair.
