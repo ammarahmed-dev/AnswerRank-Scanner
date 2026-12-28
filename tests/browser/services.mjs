@@ -1125,6 +1125,7 @@ try {
   checks.push('Runnable schema repair gallery at 1280/390/320: actual syntax/FAQ/graph findings, keep-or-replace confirmation, exact fixed input/export, stale-result clearing, honest unassessed neighbor and zero requests');
 
   // Schema coverage is different from JSON syntax. All responses are synthetic and local.
+  let destinationChanged = false;
   let schemaOutcome = 'unsupported';
   let templateBlocks;
   const checkedEntity = { type: 'Organization', source: { block: 1, pointer: '' }, rulesChecked: true, missingRequired: [], missingRecommended: [] };
@@ -1154,7 +1155,7 @@ try {
       if (schemaOutcome === 'located') blocks.push({ index: 3, valid: true, types: ['Organization'] });
     }
     if (schemaOutcome === 'syntax') blocks.push({ index: 2, valid: false, types: [], error: 'Synthetic JSON parse error' });
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ url: 'https://schema.example.invalid/page', blocks, types, entities, suggestions: [], templateBlocks }) });
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ url: 'https://schema.example.invalid/page', destinationChanged, blocks, types, entities, suggestions: [], templateBlocks }) });
   });
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -1263,12 +1264,27 @@ try {
     assert.equal(await help.count(), 0);
     await noOverflow();
     await comparison.screenshot({ path: `${output}/faq-retest-${width}.png`, animations: 'disabled' });
+    destinationChanged = true;
+    schemaOutcome = 'faqMissing';
+    await checkFAQ.click();
+    const redirectNote = page.getByText(/This URL redirected/);
+    await redirectNote.waitFor();
+    assert.equal(await comparison.count(), 0);
+    assert.equal(await help.count(), 0);
+    await noOverflow();
+    schemaOutcome = 'faq';
+    await checkFAQ.click();
+    await redirectNote.waitFor();
+    assert.equal(await page.getByText('Use URL in scanner', { exact: true }).count(), 0);
+    assert.equal(await comparison.count(), 0);
+    destinationChanged = false;
     schemaOutcome = 'absent';
     templateBlocks = 1;
     await checkFAQ.click();
     await page.getByText('JSON-LD found only inside HTML templates', { exact: true }).waitFor();
     const templateNote = page.getByText(/Excluded 1 JSON-LD script inside/);
     await templateNote.waitFor();
+    assert.equal(await comparison.count(), 0);
     assert.equal(await help.count(), 0);
     assert.equal(await page.getByText('Use URL in scanner', { exact: true }).count(), 0);
     await noOverflow();

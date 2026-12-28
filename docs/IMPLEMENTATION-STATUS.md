@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-28 - FAQ comparisons after redirects
+
+Two requests for the same URL can land on different pages. Compare counts only when both final URLs match the requested URL. Return a boolean without the redirect target. Keep findings visible and ask users to check the final public page directly before offering repair help or scanner prefill. The free local editor is unchanged. Verify direct retests and redirected results separately. Consent, analytics delivery and qualified enquiry receipts remain unverified.
+
 ## 2026-12-27 - Template coverage in URL checks
 
 An FAQ inside an HTML template passed the fetched-page checklist. [HTML template contents](https://html.spec.whatwg.org/multipage/scripting.html#the-template-element) occupy a separate fragment. Exclude those scripts from checks and block numbering, report their count and defer add-markup suggestions until the rendered page is reviewed. Retest the published URL after a source repair. Local paste and scanner scores are unchanged.

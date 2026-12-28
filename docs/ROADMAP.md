@@ -1,5 +1,9 @@
 # AEOCheck Roadmap
 
+## FAQ retests
+
+- [x] Distinguish redirected results before comparing FAQ counts or offering implementation help.
+
 ## Meta checker
 
 - [x] Flag repeated canonical links in the HTML head and offer a free template retest.
