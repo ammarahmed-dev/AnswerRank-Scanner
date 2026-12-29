@@ -11,18 +11,18 @@ import fs from "node:fs";
 import path from "node:path";
 
 const API_KEY = process.env.ANTHROPIC_API_KEY;
-if (!API_KEY) throw new Error("ANTHROPIC_API_KEY env var is required");
 
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-6";
 const BLOG_DIR = process.env.BLOG_DIR || "content/blog";
 const MAP_PATH = path.resolve("content/topical-map.json");
 
-const map = JSON.parse(fs.readFileSync(MAP_PATH, "utf8"));
+// Actions logs are public. Only explicitly constructed diagnostics may cross this boundary.
+class DraftError extends Error {}
 
-function pickSlot() {
+function pickSlot(map) {
   if (process.env.TARGET_SLUG) {
     const slot = map.slots.find((s) => s.slug === process.env.TARGET_SLUG);
-    if (!slot) throw new Error(`Slot not found: ${process.env.TARGET_SLUG}`);
+    if (!slot) throw new DraftError("Requested topic not found.");
     return slot;
   }
   const candidates = map.slots
@@ -41,7 +41,7 @@ function pickSlot() {
   return candidates[0];
 }
 
-function buildInternalLinkBrief(slot) {
+function buildInternalLinkBrief(slot, map) {
   const pillar = map.pillars.find((p) => p.id === slot.pillar);
   const hub = map.slots.find((s) => s.slug === pillar.hubSlug);
   const siblings = map.slots
@@ -64,8 +64,8 @@ function buildInternalLinkBrief(slot) {
   return links;
 }
 
-async function generate(slot) {
-  const links = buildInternalLinkBrief(slot);
+async function generate(slot, map) {
+  const links = buildInternalLinkBrief(slot, map);
   const wordTarget = slot.role === "hub" ? "2800-3500" : "1400-1900";
   const isRefresh = slot.status === "refresh";
 
@@ -128,8 +128,8 @@ The faqs frontmatter must mirror the FAQ section in the body (used to auto-gener
   });
 
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Anthropic API error (${res.status}): ${text}`);
+    // Never read or print a provider error body, even for authentication failures.
+    throw new DraftError(`Anthropic HTTP ${res.status}. Check provider configuration and availability.`);
   }
   const data = await res.json();
   const text = data.content
@@ -139,16 +139,18 @@ The faqs frontmatter must mirror the FAQ section in the body (used to auto-gener
     .trim();
 
   if (!text.startsWith("---")) {
-    throw new Error("Generated content missing frontmatter; aborting to avoid bad commit.");
+    throw new DraftError("Generated content missing frontmatter; aborting to avoid bad commit.");
   }
   return text;
 }
 
 async function main() {
-  const slot = pickSlot();
-  console.log(`Generating draft: ${slot.slug} (tier ${slot.tier}, ${slot.role}, status ${slot.status})`);
+  if (!API_KEY) throw new DraftError("ANTHROPIC_API_KEY is required.");
+  const map = JSON.parse(fs.readFileSync(MAP_PATH, "utf8"));
+  const slot = pickSlot(map);
+  console.log("Generating selected draft.");
 
-  const mdx = await generate(slot);
+  const mdx = await generate(slot, map);
 
   fs.mkdirSync(BLOG_DIR, { recursive: true });
   const outPath = path.join(BLOG_DIR, `${slot.slug}.mdx`);
@@ -159,7 +161,7 @@ async function main() {
   delete slot.refreshReason;
   fs.writeFileSync(MAP_PATH, JSON.stringify(map, null, 2) + "\n");
 
-  console.log(`Draft written: ${outPath}`);
+  console.log("Draft written.");
   // Expose slug to the workflow for PR title
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `slug=${slot.slug}\ntitle=${slot.title}\n`);
@@ -167,6 +169,7 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error(err);
+  const reason = err instanceof DraftError ? err.message : "Check topic data, provider response and file access.";
+  console.error("Draft failed:", reason);
   process.exit(1);
 });

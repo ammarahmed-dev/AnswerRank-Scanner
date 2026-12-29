@@ -1,5 +1,9 @@
 # Audit implementation status
 
+## 2026-12-29 - Content Draft error privacy
+
+The scheduled generator printed a provider error body after topic selection. Keep the HTTP status, suppress response bodies and unexpected exceptions, and fail before writing a draft on provider rejection. Synthetic CLI tests exercise failure and success without credentials or network requests. [Issue 88](https://github.com/ammarahmed-dev/AnswerRank-Scanner/issues/88) still needs owner-side credential review and a successful generation receipt. Historical logs remain outside this change.
+
 ## 2026-12-28 - FAQ comparisons after redirects
 
 Two requests for the same URL can land on different pages. Compare counts only when both final URLs match the requested URL. Return a boolean without the redirect target. Keep findings visible and ask users to check the final public page directly before offering repair help or scanner prefill. The free local editor is unchanged. Verify direct retests and redirected results separately. Consent, analytics delivery and qualified enquiry receipts remain unverified.

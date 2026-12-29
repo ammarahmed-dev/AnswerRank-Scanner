@@ -1,5 +1,9 @@
 # AEOCheck Roadmap
 
+## Content Draft
+
+- [x] Keep provider error bodies and exceptions out of public generator logs while preserving failure status.
+
 ## FAQ retests
 
 - [x] Distinguish redirected results before comparing FAQ counts or offering implementation help.
