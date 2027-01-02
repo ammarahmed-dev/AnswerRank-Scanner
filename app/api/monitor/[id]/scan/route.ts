@@ -1,6 +1,7 @@
 import { authUnavailableResponse } from "@/lib/auth-response";
 import { loadScanRows } from "@/lib/scan-resource";
-import { saveMonitorSnapshot, snapshotMethodology } from "@/lib/monitor-persistence";
+import { snapshotMethodology } from "@/lib/monitor-methodology";
+import { saveMonitorSnapshot } from "@/lib/monitor-persistence";
 import { NextResponse } from "next/server";
 import { getAuthContext } from "@/lib/auth-server";
 import { isProUser } from "@/lib/access";

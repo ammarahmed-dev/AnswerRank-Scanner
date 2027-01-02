@@ -1,4 +1,5 @@
-import { saveMonitorSnapshot, snapshotMethodology } from "@/lib/monitor-persistence";
+import { snapshotMethodology } from "@/lib/monitor-methodology";
+import { saveMonitorSnapshot } from "@/lib/monitor-persistence";
 // Add CRON_SECRET to Vercel environment variables (any random string).
 // Schedule: daily at 9am UTC (see vercel.json). Each monitor is still scanned and emailed only
 // when due (weekly: 6+ days, monthly: 28+ days since the last scan); running daily spreads the
