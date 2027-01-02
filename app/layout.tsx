@@ -33,9 +33,6 @@ export const metadata: Metadata = {
       "AEO scanner, AI search readiness scanner, AI visibility scanner, AI SEO audit, answer engine optimization tool, ChatGPT visibility checker, Perplexity visibility checker, Google AI results optimization, AI search visibility checker, schema audit for AI search, GEO scanner, generative engine optimization checker, Webflow AEO",
     "msvalidate.01": "9B4C2F424809ACD0BE84EEB08CB2B2BD",
   },
-  alternates: {
-    canonical: absoluteUrl("/"),
-  },
   icons: {
     icon: "/icons/icon-512.png",
     apple: "/apple-icon.png",

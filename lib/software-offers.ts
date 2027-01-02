@@ -40,7 +40,7 @@ const DEFINITIONS: readonly SoftwarePlanDefinition[] = [
     highlights: [
       "1 full report URL · preview on all others",
       `${PLAN_LIMITS.onetime.auditPages}-page audit runs`,
-      `${PLAN_LIMITS.onetime.monitorUrls} monitored URLs`,
+      `${PLAN_LIMITS.onetime.monitorUrls} monitored URL${PLAN_LIMITS.onetime.monitorUrls === 1 ? "" : "s"}`,
       `${PLAN_LIMITS.onetime.auditRescans} re-scan snapshots`,
       "PDF export included",
     ],
