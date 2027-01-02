@@ -1,6 +1,6 @@
 import { authUnavailableResponse } from "@/lib/auth-response";
 import { loadScanRows } from "@/lib/scan-resource";
-import { saveMonitorSnapshot } from "@/lib/monitor-persistence";
+import { saveMonitorSnapshot, snapshotMethodology } from "@/lib/monitor-persistence";
 import { NextResponse } from "next/server";
 import { getAuthContext } from "@/lib/auth-server";
 import { isProUser } from "@/lib/access";
@@ -68,7 +68,7 @@ export async function POST(req: Request, { params }: RouteContext) {
   try {
     const snapshot = await saveMonitorSnapshot({
       monitorId: id, userId: auth.user.id, score,
-      categoryScores: categoryScores as Record<string, number>, methodologyVersion: scanResult.methodology?.version,
+      categoryScores: categoryScores as Record<string, number>, methodologyVersion: snapshotMethodology(scanResult.methodology),
     });
     return NextResponse.json({ snapshot, score }, { status: 201 });
   } catch {

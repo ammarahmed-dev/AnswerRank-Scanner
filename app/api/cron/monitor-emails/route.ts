@@ -1,4 +1,4 @@
-import { saveMonitorSnapshot } from "@/lib/monitor-persistence";
+import { saveMonitorSnapshot, snapshotMethodology } from "@/lib/monitor-persistence";
 // Add CRON_SECRET to Vercel environment variables (any random string).
 // Schedule: daily at 9am UTC (see vercel.json). Each monitor is still scanned and emailed only
 // when due (weekly: 6+ days, monthly: 28+ days since the last scan); running daily spreads the
@@ -90,7 +90,8 @@ async function getLastSnapshots(monitoredUrlId: string): Promise<Snapshot[]> {
   const params = new URLSearchParams({
     monitored_url_id: `eq.${monitoredUrlId}`,
     order: "scanned_at.desc",
-    limit: "2",
+    // Enough history to find the last scan of the same kind behind a few limited ones.
+    limit: "10",
     select: "score,category_scores,scanned_at,methodology_version",
   });
   const res = await fetch(`${supabaseUrl}/rest/v1/monitor_snapshots?${params.toString()}`, {
@@ -148,10 +149,12 @@ export async function GET(req: Request) {
 
       // 2. Get previous snapshots before saving the new one
       const previousSnapshots = await getLastSnapshots(row.id);
-      const previousScore = previousSnapshots[0]?.score ?? null;
+      const methodologyVersion = snapshotMethodology(scanResult.methodology);
+      const previous = previousSnapshots.find((s) => s.methodology_version === methodologyVersion) ?? previousSnapshots[0];
+      const previousScore = previous?.score ?? null;
 
       // 3. Save snapshot + update last_scanned_at
-      await saveMonitorSnapshot({ monitorId: row.id, userId: row.user_id, score, categoryScores: categoryScores as Record<string, number>, methodologyVersion: scanResult.methodology?.version });
+      await saveMonitorSnapshot({ monitorId: row.id, userId: row.user_id, score, categoryScores: categoryScores as Record<string, number>, methodologyVersion });
 
       // 4. Send email if Resend is configured
       if (resend) {
@@ -174,10 +177,11 @@ export async function GET(req: Request) {
               frequency: row.frequency,
               score,
               previousScore,
-              methodologyVersion: scanResult.methodology?.version,
-              previousMethodologyVersion: previousSnapshots[0]?.methodology_version,
+              methodologyVersion,
+              previousMethodologyVersion: previous?.methodology_version,
               categoryScores: categoryScores as Record<string, number>,
-              previousCategoryScores: previousSnapshots[0]?.category_scores ?? null,
+              previousCategoryScores: previous?.category_scores ?? null,
+              limited: scanResult.methodology?.evidence?.pageSource === "reader",
             });
 
             const delivery = await resend.emails.send({

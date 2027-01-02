@@ -99,15 +99,23 @@ export async function GET(req: Request) {
     }
 
     try {
-      await resend.emails.send({
+      // Resend reports rejected messages in the result instead of throwing.
+      const delivery = await resend.emails.send({
         from: "AEOCheck <hello@aeocheck.co>",
         to: profile.email,
         subject: followupEmailSubject,
         html: followupEmailHtml(profile.email),
       });
+      if (delivery.error) throw new Error(delivery.error.message);
       sent++;
     } catch (err) {
       console.error(`[cron/followup-email] send failed for ${profile.id}:`, err);
+      // Give the next run another attempt.
+      await fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${profile.id}`, {
+        method: "PATCH",
+        headers: { ...headers, Prefer: "return=minimal" },
+        body: JSON.stringify({ followup_email_sent: false }),
+      }).catch(() => console.error(`[cron/followup-email] unmark failed for ${profile.id}`));
     }
 
     await sleep(200);
