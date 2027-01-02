@@ -50,6 +50,8 @@ export type MonitorEmailInput = {
   previousMethodologyVersion?: string | null;
   categoryScores: Record<string, number>;
   previousCategoryScores?: Record<string, number> | null;
+  /** The site blocked direct access, so only fallback text was scored. */
+  limited?: boolean;
 };
 
 export function categoryDrops(current: Record<string, number>, previous?: Record<string, number> | null) {
@@ -104,6 +106,15 @@ export function buildMonitorEmail(input: MonitorEmailInput): { subject: string; 
         </tr>`
     : "";
 
+  const limitedHtml = input.limited
+    ? `
+        <tr>
+          <td style="padding:0 28px 20px;">
+            <p style="margin:0;color:#cbd5e1;font-size:13px;line-height:1.55;">This site blocked direct access during the scan, so several signals could not be read and this score is not comparable with full scans.</p>
+          </td>
+        </tr>`
+    : "";
+
   const catRows = Object.entries(categoryScores)
     .filter(([, v]) => typeof v === "number")
     .map(([key, val]) => {
@@ -154,7 +165,7 @@ export function buildMonitorEmail(input: MonitorEmailInput): { subject: string; 
             </table>
           </td>
         </tr>
-        ${alertHtml}
+        ${alertHtml}${limitedHtml}
         ${catRows ? `
         <tr>
           <td style="padding:0 28px 20px;">
