@@ -143,7 +143,7 @@ describe("Buying from a report", () => {
   it("carries the report through checkout and returns the buyer to it", async () => {
     const attributes = await checkout({ plan: "onetime", reportId });
     expect(attributes.checkout_data.custom).toEqual({ user_id: "owner", report_id: reportId });
-    expect(attributes.product_options.redirect_url).toMatch(new RegExp(`/report\\?id=${reportId}$`));
+    expect(attributes.product_options.redirect_url).toMatch(new RegExp(`/report\\?id=${reportId}&payment=1$`));
   });
   it.each([{ plan: "onetime", reportId: "../admin" }, { plan: "pro", reportId }])("ignores a report id that does not apply: %j", async body => {
     const attributes = await checkout(body);

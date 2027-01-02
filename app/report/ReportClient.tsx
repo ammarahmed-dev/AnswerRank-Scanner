@@ -9,6 +9,7 @@ import ReportSectionNew from "../components/ReportSectionNew";
 import SiteFooter from "../components/SiteFooter";
 import SiteHeader from "../components/SiteHeader";
 import { getBrowserAccessToken } from "@/lib/supabase-browser-lazy";
+import { loadUntilUnlocked } from "@/lib/report-unlock-wait";
 import { ScanResult } from "@/types/index";
 
 const LOADING_STEP_TIMES = [900, 1800, 3000, 4700, 6800, 8600];
@@ -73,13 +74,19 @@ export default function ReportClient() {
         try {
           const token = await getBrowserAccessToken();
           if (redactedFallback && !token) return;
-          const res = await fetch(`/api/reports/${encodeURIComponent(reportId)}`, {
-            headers: token ? { Authorization: `Bearer ${token}` } : {},
-            signal: controller.signal,
-          });
-          const data = (await res.json()) as ScanResult & { error?: string };
+          let ok = true;
+          const load = async () => {
+            const res = await fetch(`/api/reports/${encodeURIComponent(reportId)}`, {
+              headers: token ? { Authorization: `Bearer ${token}` } : {},
+              signal: controller.signal,
+            });
+            ok = res.ok;
+            return (await res.json()) as ScanResult & { error?: string };
+          };
+          // Returning from checkout: the unlock may still be on its way.
+          const data = forceRefresh && token ? await loadUntilUnlocked(load) : await load();
 
-          if (!res.ok || data.error) {
+          if (!ok || data.error) {
             if (redactedFallback) return;
             setErrorMsg(data.error ?? "Report not found.");
             setState("error");
