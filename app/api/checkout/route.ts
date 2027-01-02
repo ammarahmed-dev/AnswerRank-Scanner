@@ -62,7 +62,7 @@ export async function POST(req: Request) {
             custom: { user_id: auth.user.id, ...(reportId ? { report_id: reportId } : {}) },
           },
           product_options: {
-            redirect_url: reportId ? `${baseUrl}/report?id=${reportId}` : `${baseUrl}/dashboard?upgraded=1`,
+            redirect_url: reportId ? `${baseUrl}/report?id=${reportId}&payment=1` : `${baseUrl}/dashboard?upgraded=1`,
           },
         },
         relationships: {
