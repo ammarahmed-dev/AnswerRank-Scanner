@@ -13,27 +13,61 @@ function normalizeSchemaTypeLabel(value: string): string {
   return splitOnSlash.trim();
 }
 
-function extractSchemaTypesFromDom($: cheerio.CheerioAPI): string[] {
-  const schemaTypes: string[] = [];
+type JsonLdNode = Record<string, unknown>;
 
-  // JSON-LD
+/** Every top-level JSON-LD node, including those in arrays and @graph containers. */
+function jsonLdNodes($: cheerio.CheerioAPI): JsonLdNode[] {
+  const nodes: JsonLdNode[] = [];
+  const visit = (value: unknown, depth: number) => {
+    if (depth > 4 || !value || typeof value !== "object") return;
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item, depth + 1);
+      return;
+    }
+    const node = value as JsonLdNode;
+    nodes.push(node);
+    visit(node["@graph"], depth + 1);
+  };
   $('script[type="application/ld+json"]').each((_, el) => {
     try {
-      const parsed = JSON.parse($(el).html() || "");
-      const rootItems = Array.isArray(parsed) ? parsed : [parsed];
-      const graphItems = Array.isArray(parsed?.["@graph"]) ? parsed["@graph"] : [];
-      [...rootItems, ...graphItems].forEach((item: { "@type"?: string | string[] }) => {
-        if (!item?.["@type"]) return;
-        const values = Array.isArray(item["@type"]) ? item["@type"] : [item["@type"]];
-        values.forEach((value) => {
-          const normalized = normalizeSchemaTypeLabel(String(value));
-          if (normalized) schemaTypes.push(normalized);
-        });
-      });
+      visit(JSON.parse($(el).html() || ""), 0);
     } catch {
       // ignore malformed JSON-LD
     }
   });
+  return nodes;
+}
+
+/**
+ * Removes each `<tag ...>...</tag>` span in one pass over the HTML. A pattern match here is
+ * quadratic on pages with many unclosed tags.
+ */
+function stripElements(html: string, tag: string): string {
+  const open = new RegExp(`<${tag}\\b`, "gi");
+  const close = new RegExp(`</${tag}>`, "gi");
+  let kept = "";
+  let from = 0;
+  for (let start = open.exec(html); start; start = open.exec(html)) {
+    close.lastIndex = open.lastIndex;
+    if (!close.exec(html)) break;
+    kept += html.slice(from, start.index);
+    from = open.lastIndex = close.lastIndex;
+  }
+  return kept + html.slice(from);
+}
+
+function extractSchemaTypesFromDom($: cheerio.CheerioAPI): string[] {
+  const schemaTypes: string[] = [];
+
+  // JSON-LD
+  for (const node of jsonLdNodes($)) {
+    const type = node["@type"];
+    if (!type) continue;
+    for (const value of Array.isArray(type) ? type : [type]) {
+      const normalized = normalizeSchemaTypeLabel(String(value));
+      if (normalized) schemaTypes.push(normalized);
+    }
+  }
 
   // Microdata itemtype
   $("[itemtype]").each((_, el) => {
@@ -452,12 +486,7 @@ export function parseHtmlToScrapedData(
 
   // Body text - strip nav/footer/header/script/style first
   const bodyHtml = html; // Keep original for extraction
-  const cleanHtml = spaceTextBreaks(bodyHtml)
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
-    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, "")
-    .replace(/<nav\b[^<]*(?:(?!<\/nav>)<[^<]*)*<\/nav>/gi, "")
-    .replace(/<footer\b[^<]*(?:(?!<\/footer>)<[^<]*)*<\/footer>/gi, "")
-    .replace(/<header\b[^<]*(?:(?!<\/header>)<[^<]*)*<\/header>/gi, "");
+  const cleanHtml = ["script", "style", "nav", "footer", "header"].reduce(stripElements, spaceTextBreaks(bodyHtml));
 
   const $clean = cheerio.load(cleanHtml);
   const rawText = $clean("body").text().replace(/\s+/g, " ").trim();
@@ -491,7 +520,7 @@ export function parseHtmlToScrapedData(
   const hasPersonSchema = schemaTypes.some((t) =>
     ["Person", "author"].includes(t)
   );
-  if (hasPersonSchema) hasAuthor = true;
+  if (hasPersonSchema || jsonLdNodes($).some((node) => Boolean(node.author))) hasAuthor = true;
 
   // 2. About/Contact page detection from links
   let hasAboutPage = false;
@@ -529,18 +558,10 @@ export function parseHtmlToScrapedData(
     || "";
 
   // Check schema for dates
-  $('script[type="application/ld+json"]').each((_, el) => {
-    try {
-      const parsed = JSON.parse($(el).html() || "");
-      const items = Array.isArray(parsed) ? parsed : [parsed];
-      items.forEach((item: Record<string, string>) => {
-        if (item.datePublished && !datePublished) datePublished = item.datePublished;
-        if (item.dateModified && !dateModified) dateModified = item.dateModified;
-      });
-    } catch {
-      // ignore
-    }
-  });
+  for (const node of jsonLdNodes($)) {
+    if (!datePublished && typeof node.datePublished === "string") datePublished = node.datePublished;
+    if (!dateModified && typeof node.dateModified === "string") dateModified = node.dateModified;
+  }
 
   // Check time elements
   if (!datePublished) {

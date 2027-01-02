@@ -42,7 +42,7 @@ describe("resource diagnostics preserve scoring",()=>{
             "robots": "pass",
             "sitemap": "pass",
           },
-          "version": "aeocheck-2026-10-24-v1",
+          "version": "aeocheck-2027-01-02-v1",
         },
         {
           "categories": {
@@ -62,7 +62,7 @@ describe("resource diagnostics preserve scoring",()=>{
             "robots": "fail",
             "sitemap": "fail",
           },
-          "version": "aeocheck-2026-10-24-v1",
+          "version": "aeocheck-2027-01-02-v1",
         },
         {
           "categories": {
@@ -82,7 +82,7 @@ describe("resource diagnostics preserve scoring",()=>{
             "robots": "warn",
             "sitemap": "warn",
           },
-          "version": "aeocheck-2026-10-24-v1",
+          "version": "aeocheck-2027-01-02-v1",
         },
         {
           "categories": {
@@ -102,7 +102,7 @@ describe("resource diagnostics preserve scoring",()=>{
             "robots": "warn",
             "sitemap": "warn",
           },
-          "version": "aeocheck-2026-10-24-v1",
+          "version": "aeocheck-2027-01-02-v1",
         },
         {
           "categories": {
@@ -122,7 +122,7 @@ describe("resource diagnostics preserve scoring",()=>{
             "robots": "warn",
             "sitemap": "warn",
           },
-          "version": "aeocheck-2026-10-24-v1",
+          "version": "aeocheck-2027-01-02-v1",
         },
         {
           "categories": {
@@ -142,7 +142,7 @@ describe("resource diagnostics preserve scoring",()=>{
             "robots": "warn",
             "sitemap": "warn",
           },
-          "version": "aeocheck-2026-10-24-v1",
+          "version": "aeocheck-2027-01-02-v1",
         },
         {
           "categories": {
@@ -162,7 +162,7 @@ describe("resource diagnostics preserve scoring",()=>{
             "robots": "warn",
             "sitemap": "warn",
           },
-          "version": "aeocheck-2026-10-24-v1",
+          "version": "aeocheck-2027-01-02-v1",
         },
       ]
     `);

@@ -2,7 +2,7 @@
 
 ## Versioned reports
 
-New manual scans, competitor results, comparison results and successful audit-page JSON results record `methodology.version` (`aeocheck-2026-10-24-v1`). Their recorded checks retain the per-check weights and outcomes; `categoryScores` is the category snapshot produced with that method. The report reader and print presentation use that snapshot for versioned reports, including zero values. Missing or invalid snapshot values remain unavailable rather than being recomputed using a later policy.
+New manual scans, competitor results, comparison results and successful audit-page JSON results record `methodology.version` (`aeocheck-2027-01-02-v1`). Their recorded checks retain the per-check weights and outcomes; `categoryScores` is the category snapshot produced with that method. The report reader and print presentation use that snapshot for versioned reports, including zero values. Missing or invalid snapshot values remain unavailable rather than being recomputed using a later policy.
 
 The overall score remains the stored `score`. Existing reports are not migrated or assigned an invented original methodology. Unversioned legacy reports retain their current category-reading behavior; pinning that compatibility behavior before future algorithm changes remains necessary.
 

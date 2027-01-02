@@ -428,6 +428,7 @@ const CHECKS_CONFIG: CheckConfig[] = [
       try {
         const date = new Date(dateStr);
         const ageMonths = (Date.now() - date.getTime()) / (1000 * 60 * 60 * 24 * 30);
+        if (Number.isNaN(ageMonths)) return "warn";
         if (ageMonths <= 12) return "pass";
         if (ageMonths <= 24) return "warn";
         return "fail";
@@ -442,6 +443,7 @@ const CHECKS_CONFIG: CheckConfig[] = [
       try {
         const date = new Date(dateStr);
         const ageMonths = Math.round((Date.now() - date.getTime()) / (1000 * 60 * 60 * 24 * 30));
+        if (Number.isNaN(ageMonths)) return "Date format unrecognized - use ISO 8601 format (YYYY-MM-DD)";
         if (ageMonths <= 12) return `Content is fresh (updated ${ageMonths} months ago)`;
         if (ageMonths <= 24) return `Content is ${ageMonths} months old - consider updating`;
         return `Content is ${ageMonths} months old - AI engines deprioritize stale content`;
