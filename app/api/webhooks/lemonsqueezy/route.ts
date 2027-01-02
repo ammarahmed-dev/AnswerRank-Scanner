@@ -1,6 +1,7 @@
 import { BodyTooLargeError, readBoundedText } from "@/lib/bounded-body";
 import { applyBillingEvent } from "@/lib/billing-persistence";
 import { requestBillingJson } from "@/lib/billing-storage";
+import { grantOnetimeScans } from "@/lib/onetime-entitlement";
 import { NextResponse } from "next/server";
 import { createHash, createHmac, timingSafeEqual } from "crypto";
 
@@ -64,7 +65,7 @@ async function patchProfile(userId: string, fields: Record<string, unknown>, eve
   console.info(applied ? "[ls-webhook] mutation committed" : "[ls-webhook] exact replay ignored");
 }
 
-async function handleOrderCreated(userId: string, attrs: Record<string, unknown>, eventId: string) {
+async function handleOrderCreated(userId: string, attrs: Record<string, unknown>, eventId: string, reportId: string | null) {
   const firstItem = (attrs.first_order_item ?? {}) as Record<string, unknown>;
   const plan = variantToPlan(String(firstItem.variant_id ?? ""));
   if (plan !== "onetime") return; // subscription orders are handled by subscription_* events
@@ -76,6 +77,7 @@ async function handleOrderCreated(userId: string, attrs: Record<string, unknown>
     console.info(`[ls-webhook] order_created skipped: user ${userId} already on ${currentPlan}`);
     return;
   }
+  await grantOnetimeScans({ eventId, userId, reportId });
   await patchProfile(userId, { plan: "onetime", plan_expires_at: null }, eventId, profile);
 }
 
@@ -201,7 +203,7 @@ export async function POST(req: Request) {
   try {
     switch (eventName) {
       case "order_created":
-        await handleOrderCreated(userId, attrs, eventId);
+        await handleOrderCreated(userId, attrs, eventId, String(event.meta?.custom_data?.report_id ?? "") || null);
         break;
       case "order_refunded":
         await handleOrderRefunded(userId, attrs, eventId);
