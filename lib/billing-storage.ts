@@ -14,7 +14,7 @@ export async function requestBillingJson(path: string, init: RequestInit = {}): 
   });
   const work = async () => {
     const response = await fetch(`${getSupabaseServerUrl()}${path}`, {
-      ...init, headers: getSupabaseServiceHeaders(), cache: "no-store", redirect: "error", signal,
+      ...init, headers: { ...getSupabaseServiceHeaders(), ...(init.headers as Record<string, string> | undefined) }, cache: "no-store", redirect: "error", signal,
     });
     if (signal.aborted || !response.ok || response.redirected) {
       void response.body?.cancel().catch(() => undefined);

@@ -12,6 +12,8 @@ type Props = {
   children?: React.ReactNode;
   className?: string;
   plan: UpgradePlan;
+  /** For a one-time purchase: the report it should unlock. */
+  reportId?: string;
   disabled?: boolean;
   isCurrentPlan?: boolean;
   includedInPlan?: boolean;
@@ -22,6 +24,7 @@ export default function UpgradeButton({
   children = "Upgrade",
   className = "btn btn-primary",
   plan,
+  reportId,
   disabled = false,
   isCurrentPlan = false,
   includedInPlan = false,
@@ -37,9 +40,10 @@ export default function UpgradeButton({
     try {
       const token = await getBrowserAccessToken();
       if (!token) {
-        const returnTo = typeof window !== "undefined"
-          ? window.location.pathname + window.location.search
-          : "/";
+        // Come back to the report being bought, not to an empty scanner.
+        const returnTo = reportId
+          ? `/report?id=${encodeURIComponent(reportId)}`
+          : window.location.pathname + window.location.search;
         window.location.href = `/login?next=${encodeURIComponent(returnTo)}`;
         return;
       }
@@ -49,7 +53,7 @@ export default function UpgradeButton({
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ plan }),
+        body: JSON.stringify({ plan, reportId }),
       });
       const data = (await res.json()) as { checkoutUrl?: string; error?: string };
       if (!res.ok || !data.checkoutUrl) {

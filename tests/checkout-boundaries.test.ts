@@ -130,3 +130,24 @@ describe("Checkout provider boundary", () => {
     expect(cancel).toHaveBeenCalled();
   });
 });
+
+describe("Buying from a report", () => {
+  const reportId = "11111111-1111-4111-8111-111111111111";
+  async function checkout(body: Record<string, unknown>) {
+    vi.stubEnv("LEMONSQUEEZY_VARIANT_ONETIME", "synthetic-onetime");
+    const fetch = vi.fn(async () => Response.json({ data: { attributes: { url: valid } } }));
+    vi.stubGlobal("fetch", fetch);
+    expect((await POST(new Request("https://aeocheck.co/api/checkout", { method: "POST", body: JSON.stringify(body) }))).status).toBe(200);
+    return JSON.parse((fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).data.attributes;
+  }
+  it("carries the report through checkout and returns the buyer to it", async () => {
+    const attributes = await checkout({ plan: "onetime", reportId });
+    expect(attributes.checkout_data.custom).toEqual({ user_id: "owner", report_id: reportId });
+    expect(attributes.product_options.redirect_url).toMatch(new RegExp(`/report\\?id=${reportId}$`));
+  });
+  it.each([{ plan: "onetime", reportId: "../admin" }, { plan: "pro", reportId }])("ignores a report id that does not apply: %j", async body => {
+    const attributes = await checkout(body);
+    expect(attributes.checkout_data.custom).toEqual({ user_id: "owner" });
+    expect(attributes.product_options.redirect_url).toMatch(/\/dashboard\?upgraded=1$/);
+  });
+});

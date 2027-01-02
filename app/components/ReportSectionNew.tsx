@@ -962,6 +962,7 @@ const downloadPdf = async () => {
               </ul>
               <UpgradeButton
                 plan="onetime"
+                reportId={report.reportId}
                 className="btn btn-secondary upgrade-choice-button"
                 disabled={!canUnlockSpecificReport}
               >

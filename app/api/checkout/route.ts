@@ -5,6 +5,7 @@ import { getAuthContext } from "@/lib/auth-server";
 
 import { PAID_SOFTWARE_PLANS } from "@/lib/software-offers";
 import { trustedCheckoutUrl } from "@/lib/checkout-url";
+import { isUuid } from "@/lib/uuid";
 
 export const runtime = "nodejs";
 
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
     if (authUnavailable) return authUnavailable;
     if (!auth.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    let body: { plan?: unknown };
+    let body: { plan?: unknown; reportId?: unknown };
     try {
       body = await readJsonObject(req);
     } catch (error) {
@@ -49,16 +50,19 @@ export async function POST(req: Request) {
 
     const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://aeocheck.co").replace(/\/$/, "");
 
+    // A one-time purchase made from a report unlocks that report.
+    const reportId = plan === "onetime" && typeof body.reportId === "string" && isUuid(body.reportId) ? body.reportId : null;
+
     const payload = {
       data: {
         type: "checkouts",
         attributes: {
           checkout_data: {
             email: auth.user.email ?? undefined,
-            custom: { user_id: auth.user.id },
+            custom: { user_id: auth.user.id, ...(reportId ? { report_id: reportId } : {}) },
           },
           product_options: {
-            redirect_url: `${baseUrl}/dashboard?upgraded=1`,
+            redirect_url: reportId ? `${baseUrl}/report?id=${reportId}` : `${baseUrl}/dashboard?upgraded=1`,
           },
         },
         relationships: {
