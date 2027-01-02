@@ -1,3 +1,14 @@
+## 2027-01-02 - Purchase, scoring, monitor and limit fixes
+
+- Newer Supabase key formats are supported (#156).
+- A one-time purchase made from a report unlocks it; a repeat purchase refills the scans (#157).
+- JSON-LD in `@graph` and arrays is read; tag stripping is linear; new scoring method version (#158).
+- Fallback-text scans no longer raise false monitor drop alerts; rejected follow-up emails are retried (#159).
+- Guests sharing one IP address share five visitor allowances (#160).
+- Pages without their own metadata no longer declare the homepage as canonical; copy corrections and dependency patches (#161).
+
+Not verified: no live purchase or scheduled monitor run has been exercised.
+
 ## 2026-12-22 - Historical study coverage
 
 Compare search rules with and without failed homepage observations. Add an offline calculation, category CSV and citation anchor. Retain the original data and comparison.
