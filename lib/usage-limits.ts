@@ -30,6 +30,20 @@ function currentMonthUsageDateKey() {
   return `${year}-${month}-01`;
 }
 
+/** Guests on one IP address share this many visitor allowances, however they identify themselves. */
+const NETWORK_ALLOWANCE = 5;
+const NETWORK_SUFFIX = /([a-f0-9]{64})\|net=([a-f0-9]{64})$/;
+
+const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
+
+/** Splits a guest key into the visitor's counter and the counter shared by their IP address. */
+function usageKeys(clientKey: string): { visitor: string; network: string | null } {
+  const match = NETWORK_SUFFIX.exec(clientKey);
+  if (!match) return { visitor: clientKey, network: null };
+  const prefix = clientKey.slice(0, match.index);
+  return { visitor: `${prefix}${match[1]}`, network: `${prefix}net:${match[2]}` };
+}
+
 export function getClientKey(rawClientId: string | undefined, req: Request) {
   const forwardedFor = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const userAgent = req.headers.get("user-agent") ?? "";
@@ -37,7 +51,7 @@ export function getClientKey(rawClientId: string | undefined, req: Request) {
   // IP+UA is the primary key - prevents trivial UUID rotation bypass of guest limits.
   // Fall back to client-supplied ID only when the IP is undetectable (e.g. local dev).
   const source = ip !== "unknown-ip" ? `${ip}:${userAgent}` : (rawClientId?.trim() || `unknown:${userAgent}`);
-  return createHash("sha256").update(source).digest("hex");
+  return ip !== "unknown-ip" ? `${sha256(source)}|net=${sha256(ip)}` : sha256(source);
 }
 
 export function getPlanLimit(plan: "guest" | "free" | "onetime" | "pro" | "agency") {
@@ -94,7 +108,7 @@ async function readUsageCount(clientKey: string) {
 }
 
 export async function getUsageCount(clientKey: string) {
-  return readUsageCount(clientKey);
+  return readUsageCount(usageKeys(clientKey).visitor);
 }
 
 
@@ -105,6 +119,17 @@ export async function getUsageCount(clientKey: string) {
  * to a read-then-write path that can overrun limits under concurrent requests.
  */
 export async function reserveUsage(clientKey: string, limit: number): Promise<UsageReservation> {
+  const { visitor, network } = usageKeys(clientKey);
+  const own = await reserveCounter(visitor, limit);
+  if (!network || !own.allowed || !own.reserved) return own;
+
+  const shared = await reserveCounter(network, limit * NETWORK_ALLOWANCE);
+  if (shared.allowed) return own;
+  await releaseCounter(visitor, own.usageDate);
+  return shared.unavailable ? shared : { ...own, allowed: false, reserved: false, count: limit, remaining: 0 };
+}
+
+async function reserveCounter(clientKey: string, limit: number): Promise<UsageReservation> {
   const usageDate = currentMonthUsageDateKey();
   const unavailable = (): UsageReservation => ({ allowed: false, unavailable: true, count: 0, remaining: 0, limit, reserved: false, usageDate });
   if (!Number.isSafeInteger(limit) || limit < 1) return unavailable();
@@ -146,10 +171,16 @@ export async function commitUsage(_clientKey: string, reservation: UsageReservat
 /** Gives back an atomic reservation when the work failed. */
 export async function releaseUsage(clientKey: string, reservation: UsageReservation): Promise<void> {
   if (!reservation.reserved || !hasSupabaseConfig()) return;
+  const { visitor, network } = usageKeys(clientKey);
+  await releaseCounter(visitor, reservation.usageDate);
+  if (network) await releaseCounter(network, reservation.usageDate);
+}
+
+async function releaseCounter(clientKey: string, usageDate: string): Promise<void> {
   try {
     await withUsageResponse("rpc/release_scan_usage", {
       method: "POST",
-      body: JSON.stringify({ p_client_key: clientKey, p_usage_date: reservation.usageDate }),
+      body: JSON.stringify({ p_client_key: clientKey, p_usage_date: usageDate }),
     }, async res => {
       if (!res.ok) console.error("Supabase release_scan_usage failed:", res.status);
     });
