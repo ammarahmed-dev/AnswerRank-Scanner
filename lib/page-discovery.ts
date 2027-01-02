@@ -40,12 +40,19 @@ const EXCLUDED_EXTENSIONS = [
   ".zip",
 ];
 
+/** Child sitemaps read from a sitemap index. */
+const MAX_CHILD_SITEMAPS = 5;
+const CRAWL_BUDGET_MS = 30_000;
+
+/** "example.com" and "www.example.com" are the same site. */
+const siteHost = (url: URL) => url.hostname.replace(/^www\./, "");
+
 function normalizeUrl(href: string, base: URL): string | null {
   try {
     const resolved = new URL(href, base);
     resolved.hash = "";
     resolved.search = "";
-    if (resolved.hostname !== base.hostname) return null;
+    if (siteHost(resolved) !== siteHost(base)) return null;
     if (resolved.protocol !== "http:" && resolved.protocol !== "https:") return null;
 
     const path = resolved.pathname.toLowerCase();
@@ -132,8 +139,12 @@ function extractSitemapUrls(xml: string, base: URL, maxPages: number): string[] 
   return results;
 }
 
+// Listed rather than "any two letters": sections such as /ai, /vs or /go are real pages.
+const LANGUAGES = new Set("ar bg cs da de el en es et fi fr he hi hr hu id it ja ko lt lv ms nl no pl pt ro ru sk sl sv th tr uk vi zh".split(" "));
+
 function isLocaleSegment(segment: string): boolean {
-  return /^[a-z]{2}(-[a-z]{2,4})?$/i.test(segment);
+  const [language, region, ...rest] = segment.toLowerCase().split("-");
+  return rest.length === 0 && LANGUAGES.has(language) && (region === undefined || /^[a-z]{2,4}$/.test(region));
 }
 
 function getPathTemplate(pathname: string): string {
@@ -152,7 +163,7 @@ function dedupeLocaleVariants(urls: string[]): string[] {
   for (const url of urls) {
     try {
       const u = new URL(url);
-      const template = u.hostname + getPathTemplate(u.pathname);
+      const template = siteHost(u) + getPathTemplate(u.pathname);
       if (!seenTemplates.has(template)) {
         seenTemplates.add(template);
         result.push(url);
@@ -199,14 +210,24 @@ export async function discoverPages(
   //    get all their URLs in the queue before BFS begins
   const sitemapXml = await fetchHtml(`${base.origin}/sitemap.xml`, 8000);
   if (sitemapXml) {
-    const sitemapUrls = extractSitemapUrls(sitemapXml, base, DISCOVERY_CAP);
+    let sitemaps = [sitemapXml];
+    if (/<sitemapindex[\s>]/i.test(sitemapXml)) {
+      const children = [...sitemapXml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)]
+        .map((match) => match[1])
+        .filter((loc) => URL.canParse(loc) && siteHost(new URL(loc)) === siteHost(base))
+        .slice(0, MAX_CHILD_SITEMAPS);
+      sitemaps = (await Promise.all(children.map((child) => fetchHtml(child, 8000)))).filter((xml) => xml !== null);
+    }
+    const sitemapUrls = extractSitemapUrls(sitemaps.join("\n"), base, DISCOVERY_CAP);
     for (const u of dedupeLocaleVariants(sitemapUrls)) enqueue(u);
   }
 
   // 3. BFS - process queue in batches of CONCURRENCY
   //    BFS order = shallowest pages first because we enqueue children
   //    only after visiting the parent, and queue is FIFO.
-  while (queue.length > 0 && visited.size < DISCOVERY_CAP) {
+  // Crawling only adds pages, so stop once there are plenty; large sites would otherwise time out.
+  const deadline = Date.now() + CRAWL_BUDGET_MS;
+  while (queue.length > 0 && visited.size < DISCOVERY_CAP && discovered.size < DISCOVERY_CAP && Date.now() < deadline) {
     const batch = queue.splice(0, CONCURRENCY);
     await Promise.all(
       batch.map(async (url) => {
