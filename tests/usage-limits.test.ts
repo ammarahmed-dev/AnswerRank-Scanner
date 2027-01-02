@@ -6,10 +6,10 @@ function req(headers: Record<string, string>) {
 }
 
 describe("getClientKey", () => {
-  it("is a stable sha256 hex digest", () => {
+  it("is a stable pair of sha256 digests: the visitor and their network", () => {
     const a = getClientKey(undefined, req({ "x-forwarded-for": "1.2.3.4", "user-agent": "UA" }));
     const b = getClientKey(undefined, req({ "x-forwarded-for": "1.2.3.4", "user-agent": "UA" }));
-    expect(a).toMatch(/^[0-9a-f]{64}$/);
+    expect(a).toMatch(/^[0-9a-f]{64}\|net=[0-9a-f]{64}$/);
     expect(a).toBe(b);
   });
 
