@@ -7,9 +7,9 @@ export default function AiSnapshotSection() {
         <div className="snapshot-grid">
           <div className="snapshot-intro">
             <p className="launch-eyebrow">AI Answer Snapshot</p>
-            <h2 className="section-heading">See exactly how AI describes your brand</h2>
+            <h2 className="section-heading">See how an AI model describes your page</h2>
             <p className="snapshot-subheading">
-              Every full report includes a live snapshot of how AI assistants like ChatGPT and Perplexity understand your page, what context
+              Every full report includes a live snapshot of how an AI model understands your page, what context
               they miss, and what may prevent them from citing you.
             </p>
 
@@ -20,7 +20,7 @@ export default function AiSnapshotSection() {
                 </div>
                 <div>
                   <div className="snapshot-feature-title">AI Summary</div>
-                  <div className="snapshot-feature-desc">See the exact summary an AI assistant would generate about your page right now.</div>
+                  <div className="snapshot-feature-desc">Read the summary an AI model writes from your page right now.</div>
                 </div>
               </div>
 

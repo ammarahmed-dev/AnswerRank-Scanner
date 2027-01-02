@@ -66,7 +66,7 @@ export default function AboutPage() {
             AEOCheck started as an internal tool for auditing client websites before submitting them for AI-powered directories and citations. The same issues kept coming up: missing schema, thin metadata, no FAQ blocks, no clear entity definition. It was repetitive work that deserved automation.
           </p>
           <p>
-            Once the scanner was reliable enough to catch real issues consistently, it made sense to open it up. Hundreds of marketers, developers, and agency teams now use AEOCheck to understand how AI engines see their pages - and what to fix to show up in AI-generated answers.
+            Once the scanner was reliable enough to catch real issues consistently, it made sense to open it up. Marketers, developers, and agency teams use AEOCheck to understand how AI engines see their pages - and what to fix to show up in AI-generated answers.
           </p>
           <p>
             If you want to test your own site, start with the <Link href="/#scanner">free homepage scanner</Link>. You can also <a href="/sample-report">view a sample report</a> before running your first scan.
