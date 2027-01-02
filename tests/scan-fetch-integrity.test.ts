@@ -34,7 +34,7 @@ describe("scan fetch integrity", () => {
     expect(result.scrapedData.url).toBe("https://www.final.test:8443/private/page?x=1");
     expect(result.methodology.evidence.resources).toEqual({ robots: {state:"available",httpStatus:200}, sitemap: {state:"available",httpStatus:200}, llms: {state:"available",httpStatus:200} });
     expect(result.methodology).toMatchObject({
-      version: "aeocheck-2026-10-24-v1",
+      version: "aeocheck-2027-01-02-v1",
       overall: { aggregation: "weighted", statusCredit: { pass: 1, warn: 0.5, fail: 0 } },
       evidence: { requestedUrl: "http://old.test:8080/start", resolvedUrl: "https://www.final.test:8443/private/page?x=1", finalUrlVerified: true, pageSpeed: "unavailable" },
     });
